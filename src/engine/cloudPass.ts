@@ -1,0 +1,204 @@
+import {
+  DomainId,
+  ExtractedItem,
+  NaiveClaim,
+  RedactionResult,
+  RejectedClaim,
+  RequirementCategory,
+  RequirementStatus,
+} from '../types/brief';
+import { mapRedactedOffsetToOriginal } from './piiRedactor';
+import { verifyCandidateSpan } from './verificationGate';
+
+export interface CloudCandidateItem {
+  fieldKey?: string;
+  category?: RequirementCategory;
+  label?: string;
+  status?: RequirementStatus;
+  normalizedValue?: string;
+  verbatimQuote?: string | null;
+  reason?: string;
+}
+
+export interface CloudWorkerResponse {
+  model: string;
+  items?: CloudCandidateItem[];
+  naiveClaims?: Array<{ field: string; value: string; invented?: boolean; reason?: string }>;
+}
+
+export interface CloudPassResult {
+  status: 'ok' | 'unavailable' | 'rate_limited' | 'error';
+  message: string;
+  model: string | null;
+  durationMs: number;
+  verifiedItems: ExtractedItem[];
+  rejectedClaims: RejectedClaim[];
+  naiveClaims: NaiveClaim[] | null;
+}
+
+const VALID_CATEGORIES = new Set<RequirementCategory>([
+  'Deliverable',
+  'Feature',
+  'Constraint',
+  'Date',
+  'Responsibility',
+]);
+
+const VALID_STATUSES = new Set<RequirementStatus>(['confirmed', 'unclear', 'missing']);
+
+export function getCloudWorkerUrl(): string {
+  const envUrl = import.meta.env?.VITE_CLOUD_WORKER_URL;
+  return typeof envUrl === 'string' ? envUrl.trim() : '';
+}
+
+export async function runCloudPass(
+  originalText: string,
+  redaction: RedactionResult,
+  domain: DomainId,
+  signal?: AbortSignal,
+): Promise<CloudPassResult> {
+  const workerUrl = getCloudWorkerUrl();
+  if (!workerUrl) {
+    return {
+      status: 'unavailable',
+      message: 'No cloud endpoint configured. Local verification remains active.',
+      model: null,
+      durationMs: 0,
+      verifiedItems: [],
+      rejectedClaims: [],
+      naiveClaims: null,
+    };
+  }
+
+  const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  try {
+    const res = await fetch(`${workerUrl.replace(/\/$/, '')}/api/review`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text: redaction.redactedText,
+        domain,
+      }),
+      signal,
+    });
+
+    const elapsed = Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0);
+
+    if (res.status === 429) {
+      return {
+        status: 'rate_limited',
+        message: 'Cloud check rate limit reached. Local verification remains active.',
+        model: null,
+        durationMs: elapsed,
+        verifiedItems: [],
+        rejectedClaims: [],
+        naiveClaims: null,
+      };
+    }
+
+    if (!res.ok) {
+      return {
+        status: 'error',
+        message: `Cloud check returned HTTP ${res.status}. Local verification remains active.`,
+        model: null,
+        durationMs: elapsed,
+        verifiedItems: [],
+        rejectedClaims: [],
+        naiveClaims: null,
+      };
+    }
+
+    const data = (await res.json()) as CloudWorkerResponse;
+    const rawItems = Array.isArray(data.items) ? data.items : [];
+    const verifiedItems: ExtractedItem[] = [];
+    const rejectedClaims: RejectedClaim[] = [];
+
+    for (let i = 0; i < rawItems.length; i++) {
+      const cand = rawItems[i];
+      const summary = String(cand.normalizedValue || cand.label || '').trim();
+      const quote = typeof cand.verbatimQuote === 'string' ? cand.verbatimQuote.trim() : '';
+      const status: RequirementStatus = VALID_STATUSES.has(cand.status as RequirementStatus)
+        ? (cand.status as RequirementStatus)
+        : 'unclear';
+      const category: RequirementCategory = VALID_CATEGORIES.has(cand.category as RequirementCategory)
+        ? (cand.category as RequirementCategory)
+        : 'Constraint';
+
+      if (status === 'missing') continue;
+
+      // Map redacted quote position back to original text if available
+      const redIdx = quote ? redaction.redactedText.indexOf(quote) : -1;
+      const hintStart = redIdx >= 0 ? mapRedactedOffsetToOriginal(redIdx, redaction.offsetMap) : null;
+      const hintEnd =
+        redIdx >= 0 && hintStart !== null ? hintStart + quote.length : null;
+
+      const verdict = verifyCandidateSpan(originalText, quote, hintStart, hintEnd, {
+        requirePositivePolarity: status === 'confirmed',
+      });
+
+      if (!verdict.ok) {
+        rejectedClaims.push({
+          id: `cloud-rej-${i + 1}`,
+          attemptedSummary: summary || 'Unnamed claim',
+          attemptedQuote: quote,
+          rejectionReason: verdict.reason,
+          source: 'cloud_ai',
+          detail: verdict.detail,
+        });
+        continue;
+      }
+
+      verifiedItems.push({
+        id: `cloud-${i + 1}`,
+        fieldKey: cand.fieldKey ? String(cand.fieldKey) : `cloud_${i + 1}`,
+        category,
+        label: String(cand.label || summary || 'Cloud finding'),
+        status,
+        impactTier: status === 'unclear' ? 'medium' : 'high',
+        normalizedValue: summary || verdict.span.quote,
+        verbatimQuote: verdict.span.quote,
+        startOffset: verdict.span.start,
+        endOffset: verdict.span.end,
+        messageIndex: null,
+        reason: String(cand.reason || 'Verified verbatim quote from optional cloud check.'),
+        source: 'cloud_ai',
+      });
+    }
+
+    const naiveClaims: NaiveClaim[] | null = Array.isArray(data.naiveClaims)
+      ? data.naiveClaims
+          .filter((c) => c && typeof c.field === 'string' && typeof c.value === 'string')
+          .map((c, idx) => ({
+            id: `cloud-nv-${idx + 1}`,
+            field: c.field,
+            value: c.value,
+            invented: Boolean(c.invented),
+            reason: c.reason || (c.invented ? 'Not stated in client text.' : 'Matches client text.'),
+          }))
+      : null;
+
+    return {
+      status: 'ok',
+      message: `Cloud check verified ${verifiedItems.length} quote${verifiedItems.length === 1 ? '' : 's'} and rejected ${rejectedClaims.length}.`,
+      model: data.model || 'Workers AI',
+      durationMs: elapsed,
+      verifiedItems,
+      rejectedClaims,
+      naiveClaims,
+    };
+  } catch (err) {
+    const elapsed = Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0);
+    const aborted = err instanceof DOMException && err.name === 'AbortError';
+    return {
+      status: 'error',
+      message: aborted
+        ? 'Cloud check cancelled.'
+        : 'Cloud check unreachable offline. Local verification remains active.',
+      model: null,
+      durationMs: elapsed,
+      verifiedItems: [],
+      rejectedClaims: [],
+      naiveClaims: null,
+    };
+  }
+}

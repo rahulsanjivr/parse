@@ -1,0 +1,145 @@
+import { useState } from 'react';
+import { BriefField } from '../types/brief';
+
+interface EditableBriefPanelProps {
+  fields: BriefField[];
+  onUpdateField: (fieldId: string, value: string, isTbc: boolean) => void;
+}
+
+export function EditableBriefPanel({ fields, onUpdateField }: EditableBriefPanelProps) {
+  const [editingTbcId, setEditingTbcId] = useState<string | null>(null);
+  const [draftVal, setDraftVal] = useState('');
+  const [guardedId, setGuardedId] = useState<string | null>(null);
+
+  const triggerGuardPulse = (id: string) => {
+    setGuardedId(id);
+    window.setTimeout(() => setGuardedId((cur) => (cur === id ? null : cur)), 320);
+  };
+
+  return (
+    <section className="section-block" aria-labelledby="brief-heading">
+      <div className="section-head">
+        <h2 className="section-title" id="brief-heading">
+          Editable Brief
+        </h2>
+        <span className="card-meta">Confirmed values only</span>
+      </div>
+
+      <table className="brief-table">
+        <thead className="sr-only">
+          <tr>
+            <th>Field</th>
+            <th>Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          {fields.map((field) => {
+            const isEditingTbc = editingTbcId === field.id;
+            return (
+              <tr key={field.id} className="brief-row">
+                <th scope="row" className="brief-cell-label">
+                  {field.label}
+                </th>
+                <td className="brief-cell-value">
+                  {field.isTbc && !isEditingTbc ? (
+                    <button
+                      type="button"
+                      className={`tbc-chip ${guardedId === field.id ? 'tbc-chip-guard' : ''}`}
+                      onClick={() => {
+                        setEditingTbcId(field.id);
+                        setDraftVal('');
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Backspace' || e.key === 'Delete') {
+                          e.preventDefault();
+                          triggerGuardPulse(field.id);
+                        }
+                      }}
+                      aria-label={`${field.label}: To be confirmed. Click to enter a confirmed value.`}
+                    >
+                      To be confirmed
+                    </button>
+                  ) : field.isTbc && isEditingTbc ? (
+                    <div className="brief-input-row">
+                      <label htmlFor={`tbc-in-${field.id}`} className="sr-only">
+                        Confirm {field.label}
+                      </label>
+                      <input
+                        id={`tbc-in-${field.id}`}
+                        type="text"
+                        className="brief-input"
+                        value={draftVal}
+                        onChange={(e) => setDraftVal(e.target.value)}
+                        placeholder={`Enter confirmed ${field.label.toLowerCase()}…`}
+                        autoFocus
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            if (draftVal.trim()) {
+                              onUpdateField(field.id, draftVal.trim(), false);
+                              setEditingTbcId(null);
+                            } else {
+                              triggerGuardPulse(field.id);
+                            }
+                          } else if (e.key === 'Escape') {
+                            setEditingTbcId(null);
+                          }
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-primary"
+                        onClick={() => {
+                          if (draftVal.trim()) {
+                            onUpdateField(field.id, draftVal.trim(), false);
+                            setEditingTbcId(null);
+                          }
+                        }}
+                      >
+                        Set
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-quiet"
+                        onClick={() => setEditingTbcId(null)}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="brief-input-row">
+                      <label htmlFor={`bf-in-${field.id}`} className="sr-only">
+                        {field.label}
+                      </label>
+                      <input
+                        id={`bf-in-${field.id}`}
+                        type="text"
+                        className="brief-input"
+                        value={field.value}
+                        onChange={(e) => onUpdateField(field.id, e.target.value, false)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Backspace' && field.value === '') {
+                            e.preventDefault();
+                            onUpdateField(field.id, '', true);
+                          }
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-quiet"
+                        onClick={() => onUpdateField(field.id, '', true)}
+                        aria-label={`Mark ${field.label} as To be confirmed`}
+                      >
+                        TBC
+                      </button>
+                    </div>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
+  );
+}

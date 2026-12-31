@@ -1,0 +1,15 @@
+node_modules
+dist
+dist-ssr
+build
+.vercel
+.wrangler
+worker/node_modules
+worker/.wrangler
+*.local
+.env
+.env.*
+!.env.example
+playwright-report
+test-results
+docs/pdf/build

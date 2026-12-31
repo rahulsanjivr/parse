@@ -1,0 +1,133 @@
+\begin{tikzpicture}[x=0.98cm, y=0.86cm]
+  % Outer browser viewport shell
+  \draw[RuleStrong, line width=\lwPrimary, rounded corners=3pt, fill=Paper] (1.1, 0.8) rectangle (27.6, 9.8);
+
+  % Top bar
+  \fill[PaperCard] (1.1, 8.95) rectangle (27.6, 9.8);
+  \draw[RuleHair, line width=\lwSecondary] (1.1, 8.95) -- (27.6, 8.95);
+  \node[anchor=west, font=\sffamily\bfseries\fontsize{9.5}{10}\selectfont, text=Ink] at (1.6, 9.38) {PARSE\textcolor{MissingLine}{.}};
+  \draw[RuleHair, fill=PaperSubtle, rounded corners=1.5pt] (3.4, 9.16) rectangle (6.6, 9.6);
+  \node[anchor=west, font=\sffamily\fontsize{7}{8}\selectfont, text=InkBody] at (3.6, 9.38) {Website (auto) v};
+  \draw[RuleHair, fill=PaperSubtle, rounded corners=1.5pt] (19.0, 9.16) rectangle (23.3, 9.6);
+  \node[font=\sffamily\fontsize{6.8}{8}\selectfont, text=Ink] at (20.1, 9.38) {Strict Review};
+  \node[font=\sffamily\fontsize{6.8}{8}\selectfont, text=InkMuted] at (22.25, 9.38) {Typical AI Diff};
+  \draw[RuleHair, fill=PaperCard, rounded corners=1.5pt] (23.6, 9.16) rectangle (25.6, 9.6);
+  \node[font=\sffamily\fontsize{6.8}{8}\selectfont, text=Ink] at (24.6, 9.38) {Cloud Check};
+  \node[font=\sffamily\fontsize{6.8}{8}\selectfont, text=InkMuted] at (26.5, 9.38) {Guide  D};
+
+  % Risk Meter strip
+  \fill[PaperCard] (1.1, 8.15) rectangle (27.6, 8.95);
+  \draw[RuleHair, line width=\lwSecondary] (1.1, 8.15) -- (27.6, 8.15);
+  \node[anchor=west, font=\ttfamily\bfseries\fontsize{8.5}{9}\selectfont, text=Ink] at (1.6, 8.55) {51/100};
+  \node[anchor=west, font=\sffamily\bfseries\fontsize{7.4}{8}\selectfont, text=UnclearFg] at (3.2, 8.55) {Clarify first};
+  \fill[PaperSubtle, rounded corners=1pt] (5.3, 8.46) rectangle (8.7, 8.64);
+  \fill[UnclearLine, rounded corners=1pt] (5.3, 8.46) rectangle (7.03, 8.64);
+  \node[anchor=west, font=\sffamily\fontsize{7}{8}\selectfont, text=InkMuted] at (9.1, 8.55) {4 Confirmed  \textperiodcentered{}  3 Unclear fields  \textperiodcentered{}  5 Missing  \textperiodcentered{}  Formula};
+  \node[anchor=east, font=\ttfamily\fontsize{6.8}{8}\selectfont, text=InkMuted] at (27.1, 8.55) {Local 2.4 ms \textperiodcentered{} Offline ready};
+
+  % Vertical split divider
+  \draw[RuleHair, line width=\lwSecondary] (14.3, 0.8) -- (14.3, 8.15);
+
+  % Left pane: Original request
+  \node[anchor=west, font=\sffamily\bfseries\fontsize{7.8}{9}\selectfont, text=Ink] at (1.6, 7.65) {Original Request};
+  \node[anchor=east, font=\sffamily\fontsize{6.8}{8}\selectfont, text=InkMuted] at (13.8, 7.65) {Edit Message \textperiodcentered{} New Request};
+  \draw[wirePane] (1.6, 4.95) rectangle (13.8, 7.4);
+  \node[anchor=north west, text width=11.6cm, font=\sffamily\fontsize{6.6}{10.0}\selectfont, text=InkBody] at (1.9, 7.22) {
+    {[10:41 AM]} Client: Hi, we need a \colorbox{UnclearTint}{simple modern} e-commerce website \colorbox{UnclearTint}{ASAP} for our clothing brand.\\[2pt]
+    {[10:42 AM]} Client: Budget is around 25k. Actually \colorbox{ConfirmedTint}{switch to WooCommerce} and \colorbox{ConfirmedTint}{keep budget at 18k}. Add \colorbox{ConfirmedTint}{payment gateway} and \colorbox{ConfirmedTint}{user login}, \colorbox{UnclearTint}{we will decide hosting and content later}. Need it \colorbox{UnclearTint}{live by 10/01}.
+  };
+  % Underlines cue
+  \draw[UnclearLine, line width=\lwHair] (1.9, 5.18) -- (3.9, 5.18);
+  \node[anchor=west, font=\sffamily\fontsize{6.4}{7}\selectfont, text=InkMuted] at (1.9, 5.33) {Unclear phrasing};
+  \draw[ConfirmedLine, line width=\lwSecondary] (4.4, 5.18) -- (6.5, 5.18);
+  \node[anchor=west, font=\sffamily\fontsize{6.4}{7}\selectfont, text=InkMuted] at (4.4, 5.33) {Confirmed quote};
+
+  % Left pane: Editable Brief
+  \node[anchor=west, font=\sffamily\bfseries\fontsize{7.8}{9}\selectfont, text=Ink] at (1.6, 4.48) {Editable Brief};
+  \draw[wirePane] (1.6, 2.25) rectangle (13.8, 4.25);
+  \node[anchor=west, font=\sffamily\fontsize{7}{8}\selectfont, text=InkMuted] at (1.9, 3.92) {Page count};
+  \draw[UnclearLine, fill=UnclearTint, rounded corners=1.2pt] (5.3, 3.74) rectangle (7.8, 4.08);
+  \node[font=\sffamily\fontsize{6.6}{7}\selectfont, text=UnclearFg] at (6.55, 3.91) {To be confirmed};
+  \draw[RuleHair] (1.6, 3.55) -- (13.8, 3.55);
+  \node[anchor=west, font=\sffamily\fontsize{7}{8}\selectfont, text=InkMuted] at (1.9, 3.22) {Platform / CMS};
+  \draw[RuleHair, fill=Paper, rounded corners=1.2pt] (5.3, 3.04) rectangle (12.8, 3.38);
+  \node[anchor=west, font=\sffamily\fontsize{7}{8}\selectfont, text=Ink] at (5.5, 3.21) {WooCommerce};
+  \draw[RuleHair] (1.6, 2.86) -- (13.8, 2.86);
+  \node[anchor=west, font=\sffamily\fontsize{7}{8}\selectfont, text=InkMuted] at (1.9, 2.55) {Budget};
+  \draw[RuleHair, fill=Paper, rounded corners=1.2pt] (5.3, 2.38) rectangle (12.8, 2.72);
+  \node[anchor=west, font=\sffamily\fontsize{7}{8}\selectfont, text=Ink] at (5.5, 2.55) {INR 18,000  (updated from 25,000)};
+
+  % Left pane: Checklist bar
+  \node[anchor=west, font=\sffamily\bfseries\fontsize{7.8}{9}\selectfont, text=Ink] at (1.6, 1.85) {Deliverables Checklist};
+  \draw[wirePane] (1.6, 1.1) rectangle (13.8, 1.65);
+  \node[anchor=west, font=\sffamily\fontsize{6.9}{8}\selectfont, text=InkBody] at (1.9, 1.37) {[x] WooCommerce setup   [x] Payment gateway   [ ] Copywriting (To be confirmed)};
+
+  % Right pane: Client Questions
+  \node[anchor=west, font=\sffamily\bfseries\fontsize{7.8}{9}\selectfont, text=Ink] at (14.8, 7.65) {Client Questions (7)};
+  \draw[wirePane] (14.8, 5.15) rectangle (27.1, 7.4);
+  \node[anchor=north west, text width=11.7cm, font=\sffamily\fontsize{7.2}{10.5}\selectfont, text=InkBody] at (15.1, 7.18) {
+    1. Does ``10/01'' mean 10 January or October 1?\\
+    2. Will your team send final copy and photos, or should we quote sourcing?\\
+    3. Standard 5-page setup, or a custom page list?
+  };
+  \draw[Ink, fill=Ink, rounded corners=1.5pt] (15.1, 5.34) rectangle (18.9, 5.74);
+  \node[font=\sffamily\fontsize{6.6}{7}\selectfont, text=Paper] at (17.0, 5.54) {Copy Questions (WhatsApp)};
+  \draw[RuleHair, fill=PaperCard, rounded corners=1.5pt] (19.2, 5.34) rectangle (21.6, 5.74);
+  \node[font=\sffamily\fontsize{6.6}{7}\selectfont, text=Ink] at (20.4, 5.54) {Questions (MD)};
+  \node[anchor=west, font=\sffamily\fontsize{6.6}{7}\selectfont, text=InkMuted] at (22.0, 5.54) {Brief (WA) \textperiodcentered{} Brief (MD)};
+
+  % Right pane: Extracted Review Cards
+  \node[anchor=west, font=\sffamily\bfseries\fontsize{7.8}{9}\selectfont, text=Ink] at (14.8, 4.7) {Extracted Review  \textperiodcentered{}  All 15  |  Confirmed 4  |  Unclear 6  |  Missing 5};
+  % Confirmed card
+  \draw[RuleStrong, line width=\lwSecondary, fill=PaperCard, rounded corners=2pt] (14.8, 3.05) rectangle (27.1, 4.45);
+  \node[anchor=west, font=\sffamily\bfseries\fontsize{6.8}{8}\selectfont, text=ConfirmedFg] at (15.1, 4.18) {Confirmed};
+  \node[anchor=east, font=\ttfamily\fontsize{6.4}{7}\selectfont, text=InkMuted] at (26.8, 4.18) {Constraint \textperiodcentered{} Msg 2 \textperiodcentered{} [171..189]};
+  \node[anchor=west, font=\sffamily\bfseries\fontsize{7.4}{8}\selectfont, text=Ink] at (15.1, 3.8) {Budget: INR 18,000};
+  \node[anchor=west, font=\ttfamily\fontsize{6.8}{8}\selectfont, text=InkBody] at (15.1, 3.45) {``keep budget at 18k''  (Updated from INR 25,000.)};
+  \node[anchor=east, font=\sffamily\fontsize{6.3}{7}\selectfont, text=InkMuted] at (26.8, 3.22) {Manual: [Confirmed] [Unclear] [Missing]};
+
+  % Unclear card
+  \draw[UnclearLine, line width=\lwSecondary, fill=PaperCard, rounded corners=2pt] (14.8, 1.8) rectangle (27.1, 2.85);
+  \node[anchor=west, font=\sffamily\bfseries\fontsize{6.8}{8}\selectfont, text=UnclearFg] at (15.1, 2.58) {Unclear};
+  \node[anchor=east, font=\ttfamily\fontsize{6.4}{7}\selectfont, text=InkMuted] at (26.8, 2.58) {Date \textperiodcentered{} Msg 2 \textperiodcentered{} [277..290]};
+  \node[anchor=west, font=\sffamily\bfseries\fontsize{7.4}{8}\selectfont, text=Ink] at (15.1, 2.2) {Launch deadline --- ``live by 10/01''};
+  \node[anchor=west, font=\sffamily\fontsize{6.7}{8}\selectfont, text=InkBody] at (15.1, 1.94) {Ambiguous date format: 10 January (DD/MM) or October 1 (MM/DD).};
+
+  % Missing card hint
+  \draw[MissingLine, line width=\lwSecondary, fill=PaperCard, rounded corners=2pt] (14.8, 1.1) rectangle (27.1, 1.6);
+  \node[anchor=west, font=\sffamily\bfseries\fontsize{6.8}{8}\selectfont, text=MissingFg] at (15.1, 1.35) {Missing};
+  \node[anchor=west, font=\sffamily\fontsize{7}{8}\selectfont, text=Ink] at (16.8, 1.35) {Page count --- locked as To be confirmed until client replies};
+
+  % ISO 128-22 Numbered Callouts outside viewport margin
+  \draw[calloutLeader] (0.55, 9.38) -- (1.1, 9.38);
+  \node[calloutTag] at (0.35, 9.38) {1};
+
+  \draw[calloutLeader] (0.55, 8.55) -- (1.1, 8.55);
+  \node[calloutTag] at (0.35, 8.55) {2};
+
+  \draw[calloutLeader] (0.55, 6.2) -- (1.6, 6.2);
+  \node[calloutTag] at (0.35, 6.2) {3};
+
+  \draw[calloutLeader] (0.55, 3.25) -- (1.6, 3.25);
+  \node[calloutTag] at (0.35, 3.25) {4};
+
+  \draw[calloutLeader] (28.15, 6.3) -- (27.1, 6.3);
+  \node[calloutTag] at (28.35, 6.3) {5};
+
+  \draw[calloutLeader] (28.15, 3.75) -- (27.1, 3.75);
+  \node[calloutTag] at (28.35, 3.75) {6};
+
+  \draw[calloutLeader] (22.25, 10.22) -- (22.25, 9.6);
+  \node[calloutTag] at (22.25, 10.42) {7};
+
+  % Compact legend bar under viewport
+  \node[anchor=west, font=\sffamily\fontsize{7}{8.5}\selectfont, text=InkBody] at (1.1, 0.3) {
+    \textbf{1} Domain router \& theme \quad
+    \textbf{2} Scope Readiness Meter \quad
+    \textbf{3} CSS Custom Highlight API \quad
+    \textbf{4} Guarded TBC chips \quad
+    \textbf{5} $\le$7 WA/MD questions \quad
+    \textbf{6} Offset card + override \quad
+    \textbf{7} Typical AI Diff
+  };
+\end{tikzpicture}
