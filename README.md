@@ -62,7 +62,7 @@ Open `http://localhost:5173`.
 ### Run Deterministic Tests, Build & E2E
 ```bash
 npm run typecheck   # strict tsc --noEmit (0 errors)
-npm test            # 40 Vitest unit, 16-language, typo, glossary, and KPI tests (7 files)
+npm test            # 44 Vitest unit, 16-language, typo, glossary, and KPI tests (7 files)
 npm run build       # production bundle into dist/
 npm run test:e2e    # 2 Playwright incognito workspace tests against dist/
 ```
@@ -103,11 +103,11 @@ All figures below were measured on the shipped build:
 
 | Metric | Measured Result |
 | :--- | :--- |
-| Automated tests | 42 total (40 Vitest unit/KPI tests in 7 files + 2 Playwright E2E tests), 0 TypeScript errors |
+| Automated tests | 46 total (44 Vitest unit/KPI tests in 7 files + 2 Playwright E2E tests), 0 TypeScript errors |
 | 16-language end-to-end check | 16/16 passed (English, Hinglish, Tanglish, Manglish, Tenglish, Kanglish, Marathi, Gujarati, Bengali, Punjabi, Spanish, French, German, Portuguese, Arabizi, Indonesian/Malay) + native-word exclusions |
 | Scenario exact-quote accuracy (`S00`-`S10`) | 58/58 UTF-16 spans (100.0%) |
 | False-confirmation rate (`S00`-`S10`) | 0% |
-| Warm local latency (`S00`-`S10`) | 6.9 ms P50 / 27.8 ms P95 |
+| Warm local latency (`S00`-`S10`) | 6.3 ms P50 / 32.4 ms P95 |
 | Initial bundle payload (`dist/`) | 139.93 kB gzip initial JS (145.22 kB total with CSS) |
 | Idle-loaded NLP chunk (`wink-nlp` + model) | 1,037.19 kB gzip via `requestIdleCallback` |
 | 20 x ~10,000-char Chrome stress test | 204,076 chars total, 618/618 exact quotes (100.0%), 11.7 to 57.6 ms local latency, 0 console/page errors, 0 XSS |
