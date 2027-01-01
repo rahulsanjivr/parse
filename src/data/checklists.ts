@@ -49,11 +49,11 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
       { pattern: /\bseo\b/i, term: 'SEO', weight: 2 },
       { pattern: /\blanding\s+page\b/i, term: 'landing page', weight: 2 },
       { pattern: /\be-?commerce\b/i, term: 'e-commerce', weight: 2 },
-      { pattern: /\bwebsite\b|\bweb\s*site\b|\bsite\b/i, term: 'website', weight: 2 },
+      { pattern: /\b(?:sitio\s+web|site\s+web|website|web\s*site|site)\b/i, term: 'website', weight: 2 },
       { pattern: /\bblog\b/i, term: 'blog', weight: 1 },
-      { pattern: /\bpages?\b/i, term: 'page', weight: 1 },
-      { pattern: /\bdomain\b/i, term: 'domain', weight: 1 },
-      { pattern: /\bhosting\b/i, term: 'hosting', weight: 1 },
+      { pattern: /\b(?:pages?|p[aá]ginas?|seiten?|halaman)\b/i, term: 'page', weight: 1 },
+      { pattern: /\b(?:domain|dom[ií]nio|domaine)\b/i, term: 'domain', weight: 1 },
+      { pattern: /\b(?:hosting|h[eé]bergement|hospedagem)\b/i, term: 'hosting', weight: 1 },
       { pattern: /\bportfolio\b/i, term: 'portfolio', weight: 1 },
       { pattern: /\bstore\b/i, term: 'store', weight: 1 },
     ],
@@ -69,11 +69,11 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
           'Are you looking for a standard 5-page setup (Home, About, Services/Shop, FAQ, Contact), or a custom page list?',
         whyItMatters: 'Without a fixed count, page scope expands freely during build.',
         patterns: [
-          /\b(?:~|approx\.?|around)\s*(\d{1,3})\s*pages?\b/i,
-          /\b(\d{1,3})\s*(?:-|–|to)\s*(\d{1,3})\s*pages?\b/i,
-          /\b(\d{1,3})\+\s*pages?\b/i,
-          /\b(\d{1,3})\s*(?:-\s*)?pages?\b(?:\s*\(([^)]{2,80})\)|\s*:\s*([^.;\n]{3,80}))?/i,
-          /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:-\s*)?pages?\b/i,
+          /\b(?:~|approx\.?|around)\s*(\d{1,3})\s*(?:pages?|p[aá]ginas?|seiten?|halaman|muka\s+surat|saf[h7]at|safha)\b/i,
+          /\b(\d{1,3})\s*(?:-|–|to)\s*(\d{1,3})\s*(?:pages?|p[aá]ginas?|seiten?|halaman|muka\s+surat|saf[h7]at|safha)\b/i,
+          /\b(\d{1,3})\+\s*(?:pages?|p[aá]ginas?|seiten?|halaman|muka\s+surat|saf[h7]at|safha)\b/i,
+          /\b(\d{1,3})\s*(?:-\s*)?(?:pages?|p[aá]ginas?|seiten?|halaman|muka\s+surat|saf[h7]at|safha)\b(?:\s*\(([^)]{2,80})\)|\s*:\s*([^.;\n]{3,80}))?/i,
+          /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:-\s*)?(?:pages?|p[aá]ginas?|seiten?|halaman|muka\s+surat|saf[h7]at|safha)\b/i,
           /\b(\d{1,3})\s*pgs?\b/i,
           /\bsingle[\s-]+page\b|\bone[\s-]+page\b|\blanding\s+page\b/i,
           /\bmulti[- ]?page\b/i,
@@ -89,7 +89,7 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
           if (/^(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i.test(clean)) {
             return `${parseCountToken(clean)} pages`;
           }
-          if (/^\d{1,3}\s*pgs?$/i.test(clean)) {
+          if (/^\d{1,3}\s*(?:pgs?|p[aá]ginas?|seiten?|halaman|muka\s+surat|saf[h7]at|safha)$/i.test(clean)) {
             return `${extractFirstNumber(clean)} pages`;
           }
           if (/^(?:home|about|services|products|shop|pricing|portfolio|blog|faq|contact)\b/i.test(clean)) {
@@ -139,16 +139,17 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
         patterns: [
           /\b(?:godaddy|namecheap|cloudflare|vercel|netlify|aws|gcp|azure|hostinger|bluehost|siteground|digitalocean|render|railway|firebase|bigrock)(?:\s+[a-z0-9-]+)?\s+(?:domain|hosting)(?:\s+(?:and|&)\s+(?:(?:godaddy|namecheap|cloudflare|vercel|netlify|aws|gcp|azure|hostinger|bluehost|siteground|digitalocean|render|railway|firebase|bigrock)(?:\s+[a-z0-9-]+)?\s+)?(?:domain|hosting))?(?:\s+(?:ready|set\s+up|owned|active|available))?\b/i,
           /\b(?:client|we|our\s+team)\s+(?:already\s+)?(?:owns?|manages?|handles?|hosts?)\s+(?:[\w.-]+\.(?:com|in|org|net|io|co|ai|dev|app|xyz|me|example)|(?:its|our|the)\s+(?:own\s+)?(?:domain|hosting)|(?:aws|gcp|azure|vercel|cloudflare|netlify|digitalocean|godaddy|namecheap|hostinger)(?:\s+[a-z0-9-]+)?\s+hosting)\b/i,
-          /\b(?:hosting|domains?)\s+(?:aap\s+(?:dekh\s+lena|sambhal\s+lena|khud\s+kar\s+lena)|tum\s+kardo|neenga\s+paathukonga|neengale\s+pannidunga|ungalodathu|your\s+side|you\s+(?:handle|manage))\b/i,
-          /\b(?:you\s+(?:handle|manage)|please\s+take\s+care\s+of|can\s+you\s+manage|your\s+side\s+(?:will\s+)?(?:handle|manage))\s+(?:the\s+)?(?:hosting|domains?)\b/i,
+          /\b(?:hosting|domains?|h[eé]bergement|hospedagem|dom[ií]nio|domaine)\s+(?:aap\s+(?:dekh\s+lena|sambhal\s+lena|khud\s+kar\s+lena)|tum\s+kardo|neenga\s+paathukonga|neengale\s+pannidunga|ungalodathu|your\s+side|you\s+(?:handle|manage)|tu\s+te\s+encargas|vous\s+g[eé]rez|ihr\s+k[uü]mmert\s+euch|voc[eê]\s+cuida|kalian\s+urus)\b/i,
+          /\b(?:you\s+(?:handle|manage)|please\s+take\s+care\s+of|can\s+you\s+manage|your\s+side\s+(?:will\s+)?(?:handle|manage))\s+(?:the\s+)?(?:hosting|domains?|h[eé]bergement|hospedagem|dom[ií]nio|domaine)\b/i,
           /\bour\s+side\s+(?:will\s+)?(?:handle|manage|provide)s?\s+(?:the\s+)?(?:domains?|hosting)\b/i,
-          /\b(?:hosting|domains?)\s+(?:humara|hamara|hamari|meri|humaari\s+taraf\s+se|mere\s+paas\s+hai|engalodathu|engaloda|namma\s+kitta(?:\s+irukku)?|naanga\s+tharom|njangalude|maadi|nammadu|aapla|amcha|amaru|amader|saada|ours|included|ready|provided|on\s+us)\b/i,
+          /\b(?:hosting|domains?|h[eé]bergement|hospedagem|dom[ií]nio|domaine)\s+(?:humara|hamara|hamari|meri|humaari\s+taraf\s+se|mere\s+paas\s+hai|engalodathu|engaloda|namma\s+kitta(?:\s+irukku)?|naanga\s+tharom|njangalude|njangal\s+tharam|maadi|nammadu|aapla|amcha|amche|amaru|amader|saada|sada|(?:es\s+)?nuestr[oa]|propi[oa]|de\s+nuestra\s+parte|inclus\s+par\s+nous|fourni\s+par\s+nous|chez\s+nous|haben\s+wir(?:\s+schon)?|stellen\s+wir|bringen\s+wir\s+mit|(?:[eé]\s+)?noss[oa]|pr[oó]pri[oa]|3andena|3andna|andena|andna|min\s+3andena|mawjood|sudah\s+ada|udah\s+ada|dari\s+kami|punya\s+kami|ours|included|ready|provided|on\s+us)\b/i,
+          /\bya\s+tenemos\s+(?:el\s+)?(?:hosting|dom[ií]nio)\b|\bnous\s+avons\s+(?:d[eé]j[aà]\s+)?(?:le\s+|l['’])?(?:hosting|h[eé]bergement|domaine)\b|\bwir\s+haben(?:\s+schon)?\s+(?:ein\s+|das\s+)?(?:hosting|domain)\b|\bj[aá]\s+temos\s+(?:a\s+|o\s+)?(?:hospedagem|hosting|dom[ií]nio)\b|\bkami\s+(?:sudah\s+)?punya\s+(?:hosting|domain)\b/i,
           /\b(?:we|i|client)\s+(?:will\s+)?(?:provide|have|own|manage|handle)\s+(?:the\s+)?(?:domains?|hosting|domain\s*(?:and|&|\/)\s*hosting)\b/i,
           /\bown\s+(?:our\s+)?(?:domains?|hosting)\b/i,
         ],
         valueExtractor: (m) => {
           if (
-            /aap\s+|tum\s+kardo|neenga|ungalodathu|your\s+side|you\s+(?:handle|manage)|take\s+care\s+of|can\s+you\s+manage/i.test(
+            /aap\s+|tum\s+kardo|neenga|ungalodathu|your\s+side|you\s+(?:handle|manage)|take\s+care\s+of|can\s+you\s+manage|tu\s+te\s+encargas|vous\s+g[eé]rez|ihr\s+k[uü]mmert\s+euch|voc[eê]\s+cuida|kalian\s+urus/i.test(
               m,
             )
           ) {
@@ -189,12 +190,18 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
           'Will your team send the final text copy and product details, or should copywriting be quoted separately?',
         whyItMatters: 'Unassigned copy stalls delivery or shifts writing onto the builder.',
         patterns: [
-          /\b(?:content|copy|text)\s+(?:aap\s+(?:dekh\s+lena|likh\s+dena|sambhal\s+lena)|tum\s+kardo|neenga\s+paathukonga|neengale\s+pannidunga|ungalodathu|your\s+side|you\s+(?:handle|write))\b/i,
-          /\b(?:you\s+(?:handle|write)|please\s+take\s+care\s+of)\s+(?:the\s+)?(?:content|copy|text)\b/i,
+          /\b(?:content|copy|text(?:os?|es?|e)?|contenido|contenu|inhalte?|conte[uú]do|konten|mohtawa)\s+(?:aap\s+(?:dekh\s+lena|likh\s+dena|sambhal\s+lena)|tum\s+kardo|neenga\s+paathukonga|neengale\s+pannidunga|ungalodathu|your\s+side|you\s+(?:handle|write))\b/i,
+          /\b(?:you\s+(?:handle|write)|please\s+take\s+care\s+of)\s+(?:the\s+)?(?:content|copy|text(?:os?|es?|e)?|contenido|contenu|inhalte?|conte[uú]do|konten|mohtawa)\b/i,
           /\b(?:hum|we)\s+(?:will\s+)?(?:bhej\s+denge|de\s+denge|send|share|provide)\s+(?:the\s+)?(?:final\s+)?(?:written\s+)?(?:content|copy|text)\b/i,
           /\bour\s+side\s+(?:will\s+)?(?:handle|provide|send|share)\s+(?:the\s+)?(?:content|copy|text)\b/i,
-          /\b(?:content|copy|text)(?:\s+(?:and|&)\s+(?:photos?|images?|pictures?|logos?|brand\s+(?:assets?|colors?)|assets?))?\s+(?:is\s+on\s+us|from\s+our\s+(?:side|end)|(?:main\s+|naan\s+|nanga\s+|naanga\s+|njan\s+|nenu\s+|naanu\s+|hum\s+|our\s+team\s+|enga\s+team\s+|hamari\s+team\s+|ma\s+team\s+|namma\s+team\s+)?(?:kal\s+)?(?:bhej\s+(?:dunga|denge|degi)|anupu(?:vanga|vom|ren)|send\s+pan(?:ren|nuvom)|tharom|ayakkam|tharam|pampist(?:a|am|undi)|istanu|kalist(?:ini|are)|kodtini|will\s+(?:send|share|provide)|provided|ready|attached|included|by\s+us|from\s+our\s+(?:side|end)))\b/i,
-          /\b(?:we|i|our\s+team|enga\s+team|hamari\s+team|ma\s+team|namma\s+team)\s+(?:will\s+)?(?:provide|send|supply|share|handle)\s+(?:the\s+)?(?:final\s+)?(?:written\s+)?(?:content|copy|text)\b/i,
+          /\b(?:content|copy|text(?:os?|es?|e)?|contenido|contenu|inhalte?|conte[uú]do|konten|mohtawa)(?:\s+(?:and|&|\/|aur|aani|ane|aar|te|y|e|et|und|dan|w)\s+(?:(?:les?\s+|las?\s+|los?\s+|die\s+|the\s+|brand\s+)?(?:photos?|fotos?|images?|im[aá]genes?|bilder|pictures?|logos?|brand\s+(?:assets?|colors?)|assets?)))?\s+(?:is\s+on\s+us|from\s+our\s+(?:side|end)|(?:main\s+|naan\s+|nanga\s+|naanga\s+|njan\s+|njangal\s+|nenu\s+|naanu\s+|hum\s+|amhi\s+|mi\s+|aamhi\s+|ame\s+|hu\s+|amra\s+|ami\s+|asi\s+|our\s+team\s+|enga\s+team\s+|hamari\s+team\s+|ma\s+team\s+|namma\s+team\s+|amchi\s+team\s+|amari\s+team\s+|amader\s+team\s+|saadi\s+team\s+)?(?:kal\s+)?(?:bhej\s+(?:dunga|denge|degi|dange|danga|devange)|de\s+(?:dange|danga)|anupu(?:vanga|vom|ren)|send\s+pan(?:ren|nuvom)|tharom|ayakkam|tharam|pampist(?:a|am|undi)|istanu|kalist(?:ini|are)|kodtini|pathvu|pathvin|pathavto|deu|denar|moklishu|moklish|mokalsu|aapishu|pathabo|debo|dibo|will\s+(?:send|share|provide)|provided|ready|attached|included|by\s+us|from\s+our\s+(?:side|end)))\b/i,
+          /\b(?:we|i|our\s+team|enga\s+team|hamari\s+team|ma\s+team|namma\s+team|amchi\s+team|amari\s+team|amader\s+team|saadi\s+team)\s+(?:will\s+)?(?:provide|send|supply|share|handle)\s+(?:the\s+)?(?:final\s+)?(?:written\s+)?(?:content|copy|text)\b/i,
+          /\bnosotros\s+(?:enviamos|damos|proveemos|mandamos|entregamos)\s+(?:el\s+|los\s+|las\s+)?(?:contenido|textos?|copy)\b/i,
+          /\bnous\s+(?:fournissons|envoyons|donnons)\s+(?:le\s+|la\s+|les\s+)?(?:contenu|textes?|copy)\b/i,
+          /\b(?:inhalte?|texte?|content)(?:\s+(?:und|&)\s+(?:fotos?|bilder|logos?))?\s+(?:liefern|stellen|schicken|senden)\s+wir\b|\bwir\s+(?:liefern|stellen|schicken|senden)\s+(?:die\s+|den\s+|das\s+)?(?:inhalte?|texte?|content)\b/i,
+          /\bn[oó]s\s+(?:enviamos|fornecemos|mandamos)\s+(?:o\s+|a\s+|os\s+|as\s+)?(?:conte[uú]do|textos?|copy)\b/i,
+          /\b(?:content|mohtawa)(?:\s+(?:w|and|&)\s+(?:photos?|fotos?|images?|logos?))?\s+e7na\s+(?:haneb3at(?:o|hom)?|hanb3at(?:o|hom)?|3andena)\b/i,
+          /\b(?:konten|teks|content)(?:\s+(?:dan|&)\s+(?:foto|gambar|logo))?\s+(?:kami\s+(?:kirim|sediakan|kasih|siapkan)|dari\s+kami)\b|\bkami\s+(?:kirim|sediakan|kasih|siapkan)\s+(?:konten|teks|content)\b/i,
           /\bassets?\s+attached\b/i,
         ],
         valueExtractor: (m) =>
@@ -215,12 +222,18 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
           'Do you have final logos and high-resolution photos ready, or should stock sourcing be included?',
         whyItMatters: 'Missing photography forces hours of unpaid sourcing or placeholders.',
         patterns: [
-          /\b(?:photos?|images?|logos?|brand\s+assets?|assets?)\s+(?:aap\s+(?:dekh\s+lena|sambhal\s+lena)|neenga\s+paathukonga|ungalodathu|your\s+side)\b/i,
+          /\b(?:photos?|fotos?|images?|im[aá]genes?|bilder|logos?|brand\s+assets?|assets?)\s+(?:aap\s+(?:dekh\s+lena|sambhal\s+lena)|neenga\s+paathukonga|ungalodathu|your\s+side)\b/i,
           /\b(?:we\s+need\s+a\s+new\s+logo|stock\s+photos?\s+needed)\b/i,
-          /\bwill\s+(?:share|send|provide)\s+(?:the\s+)?(?:final\s+)?(?:photos?|images?|pictures?|logos?|brand\s+(?:guidelines|assets|colors?)|assets?)\b/i,
+          /\bwill\s+(?:share|send|provide)\s+(?:the\s+)?(?:final\s+)?(?:(?:content|copy|text)\s+(?:and|&|\/)\s+)?(?:photos?|fotos?|images?|im[aá]genes?|bilder|pictures?|logos?|brand\s+(?:guidelines|assets|colors?)|assets?)\b/i,
           /\b(?:humara|hamara|our)\s+brand\s+guidelines\b/i,
-          /\b(?:photos?|images?|pictures?|logos?|brand\s+colors?|assets?)(?:\s+(?:and|&)\s+(?:brand\s+)?(?:copy|content|text|logos?|images?|photos?|assets?))?\s+(?:(?:naan|nanga|naanga|njan|nenu|naanu|hum|main|our\s+team|enga\s+team|hamari\s+team|ma\s+team|namma\s+team)\s+)?(?:anupu(?:vanga|vom|ren)|send\s+pan(?:ren|nuvom)|ayakkam|tharam|pampist(?:a|am|undi)|kalist(?:ini|are)|bhej\s+(?:dunga|denge|degi)|will\s+(?:send|share|provide)|are\s+(?:attached|ready|included|provided|on\s+us)|is\s+on\s+us|from\s+our\s+(?:side|end)|attached|ready|included|provided)\b/i,
-          /\b(?:we|i|our\s+team|enga\s+team|hamari\s+team|ma\s+team|namma\s+team)(?:'ll|\s+will)?\s+(?:be\s+)?(?:send|sending|provide|share|handle)\s+(?:over\s+)?(?:the\s+)?(?:final\s+)?(?:photos?|images?|pictures?|logos?|brand\s+colors?|assets?)\b/i,
+          /\b(?:(?:content|copy|text(?:os?|es?|e)?|contenido|contenu|inhalte?|conte[uú]do|konten|mohtawa)\s+(?:and|&|\/|aur|aani|ane|aar|te|y|e|et|und|dan|w)\s+)?(?:photos?|fotos?|images?|im[aá]genes?|bilder|pictures?|logos?|brand\s+colors?|assets?)(?:\s+(?:and|&|\/|aur|aani|ane|aar|te|y|e|et|und|dan|w)\s+(?:brand\s+)?(?:copy|content|text(?:os?|es?|e)?|contenido|contenu|inhalte?|conte[uú]do|konten|mohtawa|logos?|images?|photos?|fotos?|bilder|assets?))?\s+(?:(?:naan|nanga|naanga|njan|njangal|nenu|naanu|hum|main|amhi|mi|aamhi|ame|hu|amra|ami|asi|our\s+team|enga\s+team|hamari\s+team|ma\s+team|namma\s+team|amchi\s+team|amari\s+team|amader\s+team|saadi\s+team)\s+)?(?:anupu(?:vanga|vom|ren)|send\s+pan(?:ren|nuvom)|ayakkam|tharam|pampist(?:a|am|undi)|kalist(?:ini|are)|bhej\s+(?:dunga|denge|degi|dange|danga|devange)|de\s+(?:dange|danga)|pathvu|pathvin|pathavto|deu|denar|moklishu|moklish|mokalsu|aapishu|pathabo|debo|dibo|will\s+(?:send|share|provide)|are\s+(?:attached|ready|included|provided|on\s+us)|is\s+on\s+us|from\s+our\s+(?:side|end)|attached|ready|included|provided)\b/i,
+          /\b(?:we|i|our\s+team|enga\s+team|hamari\s+team|ma\s+team|namma\s+team)(?:'ll|\s+will)?\s+(?:be\s+)?(?:send|sending|provide|share|handle)\s+(?:over\s+)?(?:the\s+)?(?:final\s+)?(?:(?:content|copy|text)\s+(?:and|&|\/)\s+)?(?:photos?|fotos?|images?|pictures?|logos?|brand\s+colors?|assets?)\b/i,
+          /\bnosotros\s+(?:enviamos|damos|proveemos|mandamos|entregamos)\s+(?:(?:el\s+|los\s+|las\s+)?(?:contenido|textos?|copy)\s+(?:y|e|&)\s+)?(?:las?\s+|los?\s+)?(?:fotos?|im[aá]genes?|logos?)\b/i,
+          /\bnous\s+(?:fournissons|envoyons|donnons)\s+(?:(?:le\s+|la\s+|les\s+)?(?:contenu|textes?|copy)\s+(?:et|&)\s+)?(?:les?\s+)?(?:photos?|images?|logos?)\b/i,
+          /\b(?:(?:inhalte?|texte?|content)\s+(?:und|&)\s+)?(?:fotos?|bilder|images?|logos?)\s+(?:liefern|stellen|schicken|senden)\s+wir\b|\bwir\s+(?:liefern|stellen|schicken|senden)\s+(?:(?:die\s+|den\s+|das\s+)?(?:inhalte?|texte?|content)\s+(?:und|&)\s+)?(?:die\s+)?(?:fotos?|bilder|images?|logos?)\b/i,
+          /\bn[oó]s\s+(?:enviamos|fornecemos|mandamos)\s+(?:(?:o\s+|a\s+|os\s+|as\s+)?(?:conte[uú]do|textos?|copy)\s+(?:e|&)\s+)?(?:as?\s+|os?\s+)?(?:fotos?|imagens?|logos?)\b/i,
+          /\b(?:(?:content|mohtawa)\s+(?:w|and|&)\s+)?(?:photos?|fotos?|images?|logos?)\s+e7na\s+(?:haneb3at(?:o|hom)?|hanb3at(?:o|hom)?|3andena)\b/i,
+          /\b(?:(?:konten|teks|content)\s+(?:dan|&)\s+)?(?:foto|gambar|photos?|logos?)\s+(?:kami\s+(?:kirim|sediakan|kasih|siapkan)|dari\s+kami)\b|\bkami\s+(?:kirim|sediakan|kasih|siapkan)\s+(?:(?:konten|teks|content)\s+(?:dan|&)\s+)?(?:foto|gambar|photos?|logos?)\b/i,
           /\bwe\s+have\s+(?:some\s+)?(?:photos?|images?|pictures?|logos?)\b/i,
         ],
         valueExtractor: (m) => {
@@ -242,8 +255,8 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
           'Does 2 consolidated rounds of revisions fit your review process before handover?',
         whyItMatters: 'Uncapped tweaks turn fixed quotes into open-ended loops.',
         patterns: [
-          /\b(\d{1,2})\s*(?:consolidated\s+)?(?:rounds?\s+of\s+)?(?:revisions?|iterations?|feedback\s+rounds?|edits?)\b/i,
-          /\b(one|two|three|four|five)\s*(?:consolidated\s+)?(?:rounds?\s+of\s+)?(?:revisions?|iterations?|feedback\s+rounds?|edits?)\b/i,
+          /\b(\d{1,2})\s*(?:consolidated\s+)?(?:rounds?\s+of\s+)?(?:revis(?:i(?:ons?|ones?|onen)?|[oõ]es)|r[eé]visions?|iterations?|feedback\s+rounds?|edits?)\b/i,
+          /\b(one|two|three|four|five)\s*(?:consolidated\s+)?(?:rounds?\s+of\s+)?(?:revis(?:i(?:ons?|ones?|onen)?|[oõ]es)|r[eé]visions?|iterations?|feedback\s+rounds?|edits?)\b/i,
           /\brevisions?\s*:\s*(\d{1,2})\b/i,
         ],
         valueExtractor: (m) => `${parseCountToken(m)} revision round(s)`,
@@ -284,6 +297,7 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
         whyItMatters: 'Checkout adds webhook, refund, tax, and compliance work.',
         patterns: [
           /\bpayment\s+gateway(?:\s+(?:integrate(?:\s+karna\s+hai)?|venum|chahiye|kavali|beku))?\b/i,
+          /\b(?:pasarela\s+de\s+pago|pagos?\s+en\s+l[ií]nea|paiement\s+en\s+ligne|zahlungs(?:gateway|abwicklung)|pagamento\s+online|pembayaran\s+online)\b/i,
           /\b(?:stripe|razorpay|paypal|cashfree)\b/i,
           /\b(?:upi|gpay|phonepe|paytm)\s+(?:payment|checkout|integration)\b/i,
           /\b(?:handle\s+all\s+the\s+payments?|online\s+payments?|checkout)\b/i,
@@ -303,6 +317,7 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
         whyItMatters: 'Each integration and login flow adds testing and error states.',
         patterns: [
           /\b(?:user\s+)?login(?:\s+accounts?)?\b/i,
+          /\b(?:inicio\s+de\s+sesi[oó]n|cuentas?\s+de\s+usuario|connexion\s+utilisateur|benutzerlogin|login\s+de\s+usu[aá]rio|akun\s+pengguna)\b/i,
           /\bcontact\s+form\b/i,
           /\b(?:connects?\s+to\s+(?:our\s+)?(?:mailchimp|hubspot|crm|analytics|zapier)|mailchimp|hubspot|accounting\s+software\s+plugin)\b/i,
           /\badmin\s+dashboard\b/i,

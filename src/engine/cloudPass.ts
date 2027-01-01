@@ -1,7 +1,7 @@
 import {
+  BaselineClaim,
   DomainId,
   ExtractedItem,
-  NaiveClaim,
   RedactionResult,
   RejectedClaim,
   RequirementCategory,
@@ -33,7 +33,7 @@ export interface CloudPassResult {
   durationMs: number;
   verifiedItems: ExtractedItem[];
   rejectedClaims: RejectedClaim[];
-  naiveClaims: NaiveClaim[] | null;
+  baselineClaims: BaselineClaim[] | null;
 }
 
 const VALID_CATEGORIES = new Set<RequirementCategory>([
@@ -66,21 +66,79 @@ export async function runCloudPass(
       durationMs: 0,
       verifiedItems: [],
       rejectedClaims: [],
-      naiveClaims: null,
+      baselineClaims: null,
     };
   }
 
   const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const CLOUD_TIMEOUT_MS = 20000;
+  let timedOut = false;
+  let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+  let fallbackController: AbortController | null = null;
+  let effectiveSignal: AbortSignal | undefined = signal;
+
   try {
-    const res = await fetch(`${workerUrl.replace(/\/$/, '')}/api/review`, {
+    if (
+      typeof AbortSignal !== 'undefined' &&
+      typeof AbortSignal.timeout === 'function'
+    ) {
+      const timeoutSig = AbortSignal.timeout(CLOUD_TIMEOUT_MS);
+      effectiveSignal =
+        signal && typeof AbortSignal.any === 'function'
+          ? AbortSignal.any([signal, timeoutSig])
+          : signal ?? timeoutSig;
+      if (signal && typeof AbortSignal.any !== 'function') {
+        fallbackController = new AbortController();
+        const relay = () => fallbackController?.abort(signal.reason);
+        signal.addEventListener('abort', relay, { once: true });
+        fallbackTimer = setTimeout(() => {
+          timedOut = true;
+          fallbackController?.abort();
+        }, CLOUD_TIMEOUT_MS);
+        effectiveSignal = fallbackController.signal;
+      }
+    } else {
+      fallbackController = new AbortController();
+      if (signal) {
+        if (signal.aborted) fallbackController.abort(signal.reason);
+        else {
+          signal.addEventListener('abort', () => fallbackController?.abort(signal.reason), {
+            once: true,
+          });
+        }
+      }
+      fallbackTimer = setTimeout(() => {
+        timedOut = true;
+        fallbackController?.abort();
+      }, CLOUD_TIMEOUT_MS);
+      effectiveSignal = fallbackController.signal;
+    }
+
+    const payload = JSON.stringify({
+      text: redaction.redactedText,
+      domain,
+    });
+    const preferSameOrigin =
+      typeof window !== 'undefined' && /^https?:$/.test(window.location.protocol);
+    const primaryEndpoint = preferSameOrigin
+      ? '/api/review'
+      : `${workerUrl.replace(/\/$/, '')}/api/review`;
+
+    let res = await fetch(primaryEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        text: redaction.redactedText,
-        domain,
-      }),
-      signal,
+      body: payload,
+      signal: effectiveSignal,
     });
+
+    if (preferSameOrigin && (res.status === 404 || res.status === 405) && workerUrl) {
+      res = await fetch(`${workerUrl.replace(/\/$/, '')}/api/review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        signal: effectiveSignal,
+      });
+    }
 
     const elapsed = Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0);
 
@@ -92,7 +150,7 @@ export async function runCloudPass(
         durationMs: elapsed,
         verifiedItems: [],
         rejectedClaims: [],
-        naiveClaims: null,
+        baselineClaims: null,
       };
     }
 
@@ -104,7 +162,7 @@ export async function runCloudPass(
         durationMs: elapsed,
         verifiedItems: [],
         rejectedClaims: [],
-        naiveClaims: null,
+        baselineClaims: null,
       };
     }
 
@@ -165,11 +223,11 @@ export async function runCloudPass(
       });
     }
 
-    const naiveClaims: NaiveClaim[] | null = Array.isArray(data.naiveClaims)
+    const baselineClaims: BaselineClaim[] | null = Array.isArray(data.naiveClaims)
       ? data.naiveClaims
           .filter((c) => c && typeof c.field === 'string' && typeof c.value === 'string')
           .map((c, idx) => ({
-            id: `cloud-nv-${idx + 1}`,
+            id: `cloud-bl-${idx + 1}`,
             field: c.field,
             value: c.value,
             invented: Boolean(c.invented),
@@ -184,21 +242,28 @@ export async function runCloudPass(
       durationMs: elapsed,
       verifiedItems,
       rejectedClaims,
-      naiveClaims,
+      baselineClaims,
     };
   } catch (err) {
     const elapsed = Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0);
-    const aborted = err instanceof DOMException && err.name === 'AbortError';
+    const isTimeout =
+      timedOut ||
+      (typeof err === 'object' && err !== null && 'name' in err && (err as { name: string }).name === 'TimeoutError');
+    const aborted = !isTimeout && err instanceof DOMException && err.name === 'AbortError';
     return {
       status: 'error',
-      message: aborted
-        ? 'Cloud check cancelled.'
-        : 'Cloud check unreachable offline. Local verification remains active.',
+      message: isTimeout
+        ? 'Cloud check timed out after 20s. Local verification remains active.'
+        : aborted
+          ? 'Cloud check cancelled.'
+          : 'Cloud check unreachable offline. Local verification remains active.',
       model: null,
       durationMs: elapsed,
       verifiedItems: [],
       rejectedClaims: [],
-      naiveClaims: null,
+      baselineClaims: null,
     };
+  } finally {
+    if (fallbackTimer !== null) clearTimeout(fallbackTimer);
   }
 }

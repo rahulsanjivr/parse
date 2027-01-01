@@ -1099,7 +1099,7 @@ export const HINGLISH_LEXICON: LexiconEntry[] = [
   },
   {
     term: 'baad ch dekhangey',
-    pattern: /\bbaad\s+(?:ch\s+dekhangey|vich)\b/gi,
+    pattern: /\bbaad\s+(?:(?:ch|vich)\s+dekhang(?:ey|ay|e)|vich)\b/gi,
     category: 'deferred_decision',
     reason: 'Deferred decision (Punjabi).',
     clarifyQuestion: 'Should we keep this To be confirmed until you decide?',
@@ -1147,7 +1147,7 @@ export const HINGLISH_LEXICON: LexiconEntry[] = [
   },
   {
     term: 'à définir',
-    pattern: /\b(?:on\s+verra\s+plus\s+tard|[aà]\s+d[eé]finir)\b/gi,
+    pattern: /(?:\bon\s+verra\s+plus\s+tard\b|(?<![\p{L}\p{N}_])[aà]\s+d[eé]finir\b)/giu,
     category: 'deferred_decision',
     reason: 'Deferred decision (French).',
     clarifyQuestion: 'Should we keep this To be confirmed until you decide?',
@@ -1212,7 +1212,7 @@ export const HINGLISH_LEXICON: LexiconEntry[] = [
   },
   {
     term: 'nanti dulu',
-    pattern: /\b(?:ba3dain|nanti\s+dulu)\b/gi,
+    pattern: /\b(?:ba3d(?:e|a)i?n(?:\s+neshof)?|nanti\s+dulu)\b/gi,
     category: 'deferred_decision',
     reason: 'Deferred decision.',
     clarifyQuestion: 'Should we keep this To be confirmed until you decide?',
@@ -1281,7 +1281,6 @@ export const NEGATION_WORDS = new Set([
   'mat',
   'never',
   'vendam',
-  'venam',
   'venda',
   'vaddu',
   'oddu',
@@ -1295,11 +1294,14 @@ export const NEGATION_WORDS = new Set([
   'kein',
   'keine',
   'ohne',
+  'nicht',
   'sem',
+  'não',
+  'nao',
   'tidak',
   'gak',
   'mush',
 ]);
 
 export const TRAILING_NEGATION_RE =
-  /\b(?:nahi|nahin|mat|rehne\s+do|cancel\s+karo|abhi\s+ke\s+liye\s+nahi|vendam|venam|ippo\s+vena(?:m)?|thevai?\s+illa|vittu\s*d(?:u|a)laam|venda|aavashyam\s+illa|vaddu|oddu|avasarledu|beda|nako|nahi\s+joie|lagbe\s+na|dorkar\s+nei|nahi\s+chahida|no\s+necesito|no\s+hace\s+falta|pas\s+besoin|nicht\s+n[oö]tig|n[aã]o\s+precisa|mush\s+lazem|tidak\s+perlu|ga\s+usah|gak\s+perlu|not\s+needed|not\s+required|no\s+need|not\s+(?:needed\s+)?in\s+phase\s*1)\b/i;
+  /\b(?:nahi|nahin|mat|rehne\s+do|cancel\s+karo|abhi\s+ke\s+liye\s+nahi|vendam|ippo\s+vena(?:m)?|thevai?\s+illa|vittu\s*d(?:u|a)laam|venda|aavashyam\s+illa|vaddu|oddu|avasarledu|beda|nako|nahi\s+joie|lagbe\s+na|dorkar\s+nei|nahi\s+chahida|no\s+necesito|no\s+hace\s+falta|no\s+queremos|pas\s+besoin|pas\s+de|nicht\s+n[oö]tig|nicht\s+erforderlich|n[aã]o\s+precisa|n[aã]o\s+queremos|mush\s+lazem|tidak\s+perlu|tidak\s+butuh|ga\s+usah|gak\s+perlu|not\s+needed|not\s+required|no\s+need|not\s+(?:needed\s+)?in\s+phase\s*1)\b/i;

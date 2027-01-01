@@ -119,7 +119,7 @@ function findBudgetMentions(text: string, turns: ParsedTurn[]): CurrencyMatch[] 
   const seenRanges: Array<[number, number]> = [];
   const overlaps = (s: number, e: number) => seenRanges.some(([a, b]) => s < b && e > a);
   const budgetWordRe =
-    /\b(?:budget|budjet|budeget|bugdet|selavu|kharcha|price|cost|spend|quote|pay|fee|max|under|up\s+to|capped\s+at|finalized\s+at|stretch(?:\s+budget)?\s+to|max\s+cap(?:\s+of)?|rs\.?|dollar|dollars|usd|inr|rupees?|eur|euros?|gbp|pounds?|bucks|lakh|lakhs|lac|lacs|crore|crores|cr|thousand)\b|₹|\$|€|£/i;
+    /\b(?:budget|budjet|budeget|bugdet|selavu|kharcha|kharch|khoroch|presupuesto|or[çc]amento|anggaran|mizaniya|price|cost|spend|quote|pay|fee|max|under|up\s+to|capped\s+at|finalized\s+at|stretch(?:\s+budget)?\s+to|max\s+cap(?:\s+of)?|rs\.?|dollar|dollars|usd|inr|rupees?|eur|euros?|gbp|pounds?|bucks|lakh|lakhs|lac|lacs|crore|crores|cr|thousand)\b|₹|\$|€|£/i;
 
   // 0. Budget ranges (marked approximate / Unclear)
   const rangeRe =
@@ -163,7 +163,7 @@ function findBudgetMentions(text: string, turns: ParsedTurn[]): CurrencyMatch[] 
   }
 
   const patterns: RegExp[] = [
-    /(?:(?:keep|make|change|update|revise)\s+(?:budget|budjet|budeget|bugdet)\s+(?:at|to)\s+|(?:budget|budjet|budeget|bugdet|selavu|kharcha|finalized\s+at|stretch(?:\s+budget)?\s+to|max\s+cap(?:\s+of)?|max|under|up\s+to|capped\s+at)(?:\s+is)?(?:\s+(?:around|about|approx\.?|roughly|somewhere\s+near|~))?\s*:?\s*)(₹|Rs\.?\s*|\$|€|£|INR\s+|USD\s+|EUR\s+|GBP\s+)?\s*(\d[\d,]*(?:\.\d+)?)\s*(crores?|cr|la(?:khs?|cs?)|thousand|l|k)?\b(?:\s*(dollars?|usd|inr|rupees?|eur|euros?|gbp|pounds?|bucks))?/gi,
+    /(?:(?:keep|make|change|update|revise)\s+(?:budget|budjet|budeget|bugdet|presupuesto|or[çc]amento|anggaran|mizaniya)\s+(?:at|to)\s+|(?:budget|budjet|budeget|bugdet|selavu|kharcha|kharch|khoroch|presupuesto|or[çc]amento|anggaran|mizaniya|finalized\s+at|stretch(?:\s+budget)?\s+to|max\s+cap(?:\s+of)?|max|under|up\s+to|capped\s+at)(?:\s+is)?(?:\s+(?:around|about|approx\.?|roughly|somewhere\s+near|~))?\s*:?\s*)(₹|Rs\.?\s*|\$|€|£|INR\s+|USD\s+|EUR\s+|GBP\s+)?\s*(\d[\d,]*(?:\.\d+)?)\s*(crores?|cr|la(?:khs?|cs?)|thousand|l|k)?\b(?:\s*(dollars?|usd|inr|rupees?|eur|euros?|gbp|pounds?|bucks))?/gi,
     /(₹|Rs\.?\s*|\$|€|£|INR\s+|USD\s+|EUR\s+|GBP\s+)\s*(\d[\d,]*(?:\.\d+)?)\s*(crores?|cr|la(?:khs?|cs?)|thousand|l|k)?\b/gi,
     /\b(\d[\d,]*(?:\.\d+)?)\s*(dollars?|usd|inr|rupees?|eur|euros?|gbp|pounds?|bucks)\b/gi,
     /\b(\d[\d,]*(?:\.\d+)?)\s*(crores?|cr|la(?:khs?|cs?)|thousand|l|k)\b/gi,
@@ -303,16 +303,16 @@ function detectExplicitlyDeferredFields(
   const deferred = new Map<string, { start: number; end: number; quote: string }>();
   const deferPatterns = [
     /\b(?:we\s+will\s+|we'll\s+)?decide\s+([^.,;\n]{2,50}?)\s+later\b/gi,
-    /([^.,;\n]{2,36}?)(?:,\s*|\s+)(?:baad\s+(?:mein|me)\s+dekhenge|dekh\s+lenge|adjust\s+kar\s+lenge|abhi\s+ke\s+liye\s+nahi|second\s+phase\s+mein|future\s+mein\s+sochenge|ap+ram\s+(?:paa?kalam|sol+u?ren)|paa?thukalam|adjust\s+pannikalam|adutha\s+phase\s+la|ippo\s+vena(?:m)?|pinne\s+(?:nokkam|parayam)|adjust\s+cheyyam|tarvat(?:h)?a\s+(?:chuddam|chepta)|adjust\s+chesukundam|aa?mele\s+nodona|adjust\s+madona|nantar\s+(?:baghu|tharvu)|pachi\s+(?:joishu|nakki\s+karshu)|pore\s+(?:dekhbo|bolbo)|baad\s+ch\s+dekhangey|maybe\s+later|put\s+on\s+hold|park\s+it|despu[eé]s\s+vemos|luego\s+vemos|por\s+definir|on\s+verra\s+plus\s+tard|[aà]\s+d[eé]finir|sp[aä]ter\s+kl[aä]ren|noch\s+offen|depois\s+vemos|ba3dain|nanti\s+dulu)\b/gi,
+    /([^.,;\n]{2,36}?)(?:,\s*|\s+)(?:baad\s+(?:mein|me)\s+dekhenge|dekh\s+lenge|adjust\s+kar\s+lenge|abhi\s+ke\s+liye\s+nahi|second\s+phase\s+mein|future\s+mein\s+sochenge|ap+ram\s+(?:paa?kalam|sol+u?ren)|paa?thukalam|adjust\s+pannikalam|adutha\s+phase\s+la|ippo\s+vena(?:m)?|pinne\s+(?:nokkam|parayam)|adjust\s+cheyyam|tarvat(?:h)?a\s+(?:chuddam|chepta)|adjust\s+chesukundam|aa?mele\s+nodona|adjust\s+madona|nantar\s+(?:baghu|tharvu)|pachi\s+(?:joishu|nakki\s+karshu)|pore\s+(?:dekhbo|bolbo)|baad\s+(?:ch|vich)\s+dekhang(?:ey|ay|e)|maybe\s+later|put\s+on\s+hold|park\s+it|despu[eé]s\s+vemos|luego\s+vemos|por\s+definir|on\s+verra\s+plus\s+tard|[aà]\s+d[eé]finir|sp[aä]ter\s+kl[aä]ren|noch\s+offen|depois\s+vemos|ba3d(?:e|a)i?n(?:\s+neshof)?|nanti\s+dulu)\b/gi,
   ];
 
   const fieldKeywords: Record<string, RegExp> = {
-    domain_hosting: /\b(?:hosting|domain)\b/i,
-    content_copy: /\b(?:content|copy|text)\b/i,
-    assets_media: /\b(?:photos?|images?|assets?|logo)\b/i,
-    page_count: /\bpages?\b/i,
+    domain_hosting: /\b(?:hosting|domain|h[eé]bergement|hospedagem|dom[ií]nio|domaine)\b/i,
+    content_copy: /\b(?:content|copy|text(?:os?|es?|e)?|contenido|contenu|inhalte?|conte[uú]do|konten|mohtawa)\b/i,
+    assets_media: /\b(?:photos?|fotos?|images?|im[aá]genes?|bilder|assets?|logo)\b/i,
+    page_count: /\b(?:pages?|p[aá]ginas?|seiten?|halaman)\b/i,
     cms_platform: /\b(?:platform|cms|stack)\b/i,
-    budget: /\b(?:budget|budjet|budeget|bugdet|selavu|kharcha)\b/i,
+    budget: /\b(?:budget|budjet|budeget|bugdet|selavu|kharcha|kharch|khoroch|presupuesto|or[çc]amento|anggaran|mizaniya)\b/i,
     timeline: /\b(?:deadline|timeline|date|launch)\b/i,
     revisions: /\brevisions?\b/i,
     payments: /\b(?:payments?|checkout|gateway|billing|stripe|razorpay|upi)\b/i,
@@ -515,6 +515,8 @@ function findDateClashesAndSchedules(
     for (const r of chronoResults) {
       const start = seg.bodyStart + r.index;
       const end = start + r.text.length;
+      if (/\p{L}/u.test(seg.bodyText[r.index + r.text.length] ?? '')) continue;
+      if (/\p{L}/u.test(seg.bodyText[r.index - 1] ?? '')) continue;
       if (overlapsTimeline(start, end)) continue;
       if (/^\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?$/.test(r.text.trim())) continue;
       if (/^20\d{2}[-/.]\d{2}[-/.]\d{2}/.test(r.text.trim())) continue;

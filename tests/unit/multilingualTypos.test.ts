@@ -297,4 +297,147 @@ describe('Multilingual Romanized Cues, Typos, and SOV Trailing Negation', () => 
     expect(hosting?.normalizedValue).toContain('AWS');
     expect(rfp.items.find((i) => i.fieldKey === 'maintenance')?.status).toBe('confirmed');
   });
+
+  it('passes end-to-end extraction across all 16 supported languages with 100% exact quotes and 0 false confirmations', () => {
+    const cases: Array<{ lang: string; text: string; budgetStatus: 'confirmed' | 'unclear' }> = [
+      {
+        lang: 'English',
+        text: 'We need a modern 5-page website on WordPress quickly. We own GoDaddy hosting and our team will provide content and photos. 2 rounds of revisions. Budget 60k, no payment gateway needed, SEO later.',
+        budgetStatus: 'confirmed',
+      },
+      {
+        lang: 'Hinglish',
+        text: 'Bhai ek simple sa 5 pages website chahiye jaldi, WordPress par. Hosting humara hai, content aur photos hum bhej denge. 2 revisions, payment gateway nahi chahiye, budget baad mein dekhenge.',
+        budgetStatus: 'unclear',
+      },
+      {
+        lang: 'Tanglish',
+        text: 'Bro simple ah 5 pages website venum seekiram, WordPress la. Hosting engalodathu, content naan anupuren, photos enga team anupuvanga. 2 revisions, payment gateway vendam, budget apram paakalam.',
+        budgetStatus: 'unclear',
+      },
+      {
+        lang: 'Manglish',
+        text: 'Bro simple aayi oru 5 pages website venam vegam, WordPress il. Hosting njangalude, content njan ayakkam, photos njangal tharam. 2 revisions, payment gateway venda, budget pinne nokkam.',
+        budgetStatus: 'unclear',
+      },
+      {
+        lang: 'Tenglish',
+        text: 'Anna simple ga 5 pages website kavali twaraga, WordPress lo. Hosting maadi, content nenu pampista, photos ma team pampistundi. 2 revisions, payment gateway vaddu, budget tarvata chuddam.',
+        budgetStatus: 'unclear',
+      },
+      {
+        lang: 'Kanglish',
+        text: 'Guru simple aagi 5 pages website beku bega, WordPress alli. Hosting nammadu, content naanu kalistini, photos namma team kalistare. 2 revisions, payment gateway beda, budget aamele nodona.',
+        budgetStatus: 'unclear',
+      },
+      {
+        lang: 'Marathi',
+        text: 'Bhau ek sadha 5 pages website banva lavkar, WordPress var. Hosting amcha ahe, content amhi pathvu, photos amhi deu. 2 revisions, payment gateway nako, budget nantar baghu.',
+        budgetStatus: 'unclear',
+      },
+      {
+        lang: 'Gujarati',
+        text: 'Bhai ek sadu 5 pages website joie fatak, WordPress par. Hosting amaru che, content ame moklishu, photos ame moklishu. 2 revisions, payment gateway nahi joie, budget pachi joishu.',
+        budgetStatus: 'unclear',
+      },
+      {
+        lang: 'Bengali',
+        text: 'Dada ekta shadharon 5 pages website chai taratari, WordPress e. Hosting amader ache, content amra pathabo, photos amra debo. 2 revisions, payment gateway lagbe na, budget pore dekhbo.',
+        budgetStatus: 'unclear',
+      },
+      {
+        lang: 'Punjabi',
+        text: 'Veer ek simple 5 pages website chahidi chheti, WordPress te. Hosting saada hai, content asi bhej dange, photos asi bhej dange. 2 revisions, payment gateway nahi chahida, budget baad ch dekhangay.',
+        budgetStatus: 'unclear',
+      },
+      {
+        lang: 'Spanish',
+        text: 'Hola, necesito un sitio web sencillo y moderno de 5 páginas en WordPress rápido. Hosting nuestro, nosotros enviamos el contenido y fotos. 2 revisiones, no necesito payment gateway, presupuesto por definir.',
+        budgetStatus: 'unclear',
+      },
+      {
+        lang: 'French',
+        text: 'Bonjour, je veux un site web moderne de 5 pages sur WordPress rapide. Hébergement inclus par nous, nous fournissons le contenu et les photos. 2 révisions, pas besoin de payment gateway, budget à définir.',
+        budgetStatus: 'unclear',
+      },
+      {
+        lang: 'German',
+        text: 'Hallo, ich brauche eine einfache Website mit 5 Seiten auf WordPress schnell. Hosting haben wir schon, Inhalte und Fotos liefern wir. 2 Revisionen, payment gateway nicht nötig, Budget noch offen.',
+        budgetStatus: 'unclear',
+      },
+      {
+        lang: 'Portuguese',
+        text: 'Oi, preciso de um site simples de 5 páginas em WordPress o quanto antes. Hospedagem nossa, nós enviamos o conteúdo e fotos. 2 revisões, payment gateway não precisa, orçamento depois vemos.',
+        budgetStatus: 'unclear',
+      },
+      {
+        lang: 'Arabizi',
+        text: 'Salam, 3ayez website 5 pages 3ala WordPress bsor3a. Hosting 3andena, content w photos e7na haneb3ato. 2 revisions, payment gateway mush lazem, budget ba3dein neshof.',
+        budgetStatus: 'unclear',
+      },
+      {
+        lang: 'Indonesian/Malay',
+        text: 'Halo, butuh website 5 halaman pakai WordPress cepet. Hosting sudah ada, konten dan foto kami kirim. 2 revisi, payment gateway tidak perlu, budget nanti dulu.',
+        budgetStatus: 'unclear',
+      },
+    ];
+
+    for (const c of cases) {
+      const res = assertAllQuotesExact(c.text);
+      expect(res.domain, c.lang).toBe('website');
+      expect(res.auditLog.rejectedClaims, `${c.lang} rejectedClaims`).toHaveLength(0);
+
+      const get = (key: string) => res.items.find((i) => i.fieldKey === key);
+      expect(get('page_count')?.status, `${c.lang} page_count`).toBe('confirmed');
+      expect(get('cms_platform')?.status, `${c.lang} cms_platform`).toBe('confirmed');
+      expect(get('cms_platform')?.normalizedValue, `${c.lang} cms`).toBe('WordPress');
+      expect(get('domain_hosting')?.status, `${c.lang} domain_hosting`).toBe('confirmed');
+      expect(get('domain_hosting')?.normalizedValue, `${c.lang} hosting owner`).toContain(
+        'Client provides',
+      );
+      expect(get('content_copy')?.status, `${c.lang} content_copy`).toBe('confirmed');
+      expect(get('content_copy')?.normalizedValue, `${c.lang} copy owner`).toContain(
+        'Client provides',
+      );
+      expect(get('assets_media')?.status, `${c.lang} assets_media`).toBe('confirmed');
+      expect(get('assets_media')?.normalizedValue, `${c.lang} assets owner`).toContain(
+        'Client provides',
+      );
+      expect(get('revisions')?.status, `${c.lang} revisions`).toBe('confirmed');
+      expect(get('revisions')?.normalizedValue, `${c.lang} revision count`).toBe(
+        '2 revision round(s)',
+      );
+      const pay = get('payments');
+      expect(pay?.status, `${c.lang} payments`).toBe('confirmed');
+      expect(pay?.normalizedValue.toLowerCase(), `${c.lang} payments excluded`).toContain(
+        'explicitly excluded',
+      );
+      expect(res.deliverables.some((d) => d.id === 'del-payments'), `${c.lang} pay deliverable`).toBe(
+        false,
+      );
+      expect(
+        res.questions.some((q) => q.fieldKeys.includes('payments')),
+        `${c.lang} pay question`,
+      ).toBe(false);
+      expect(get('budget')?.status, `${c.lang} budget`).toBe(c.budgetStatus);
+      expect(get('timeline')?.status, `${c.lang} timeline`).toBe('unclear');
+    }
+
+    // Native-word payment exclusions across non-English global languages
+    const nativeExclusions = [
+      'Sitio web en WordPress, no necesito pasarela de pago.',
+      'Site web sur WordPress, pas besoin de paiement en ligne.',
+      'Website auf WordPress, Zahlungsabwicklung nicht nötig.',
+      'Site em WordPress, pagamento online não precisa.',
+      'Website pakai WordPress, pembayaran online tidak perlu.',
+    ];
+    for (const text of nativeExclusions) {
+      const res = assertAllQuotesExact(text);
+      const pay = res.items.find((i) => i.fieldKey === 'payments');
+      expect(pay?.status, text).toBe('confirmed');
+      expect(pay?.normalizedValue.toLowerCase(), text).toContain('explicitly excluded');
+      expect(res.deliverables.some((d) => d.id === 'del-payments'), text).toBe(false);
+      expect(res.questions.some((q) => q.fieldKeys.includes('payments')), text).toBe(false);
+    }
+  });
 });
