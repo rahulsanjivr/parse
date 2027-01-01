@@ -140,8 +140,9 @@
     wink-nlp + lite model & Idle-loaded POS check (\texttt{support}) & MIT, 1.01 MB gzip chunk \\
     chrono-node 2.7 & Dual-locale date and clash parsing & MIT, open source \\
     DOMPurify 3.2 & Plain-text XSS sanitization & Apache-2.0 / MPL-2.0 \\
+    pdfjs-dist & Lazy local PDF text extraction & Apache-2.0, open source \\
     Vitest, Playwright & Unit, KPI, and E2E verification & MIT / Apache-2.0 \\
-    Adaption AI & Primary Pass 2 (\texttt{api/review.ts}) & \texttt{gemma-4-26b-a4b-it} \\
+    Adaption AI & Pass 2 (\texttt{api/review.ts}, \texttt{api/ocr.ts}) & \texttt{gemma-4-26b-a4b-it} \\
     Cloudflare Workers AI & Stateless zero-log fallback proxy & Llama 3.1 8B / Mistral Small \\
     Vercel & Static SPA, Node.js API, CSP & Commercial free tier \\
     TeX Gyre Heros, LM Mono & Typesetting for this PDF report & GUST / LPPL \\
@@ -197,16 +198,16 @@
 \noindent
 \begin{minipage}[t]{0.31\textwidth}
   \vspace{0pt}
-  \SubHead{1. Paste}
-  \BodyText{Paste a raw WhatsApp, Slack, or email thread into Source (click inside at any time to edit). Three text-only examples fill the editor without opening stale output.}\par
+  \SubHead{1. Paste or Import}
+  \BodyText{Paste a raw WhatsApp, Slack, or email thread into Source, click \texttt{Import} for local PDF/TXT or consent-gated screenshot OCR, or append updates via \texttt{+ Reply} with a live score delta.}\par
   \vspace{12pt}
 
   \SubHead{2. Audit}
   \BodyText{Box view is default. Each row shows exact UTF-16 quotes, message index, inline status icons, and an Edit button. Highlight any phrase and click \texttt{+ Term} to add local dictionary rules.}\par
   \vspace{12pt}
 
-  \SubHead{3. Brief}
-  \BodyText{Unresolved fields stay locked as dashed \texttt{To be confirmed} chips guarded against accidental Backspace or Delete. Inline edits on Audit cards promote Unclear fields and sync live with an \texttt{EDITED} badge.}\par
+  \SubHead{3. Brief, Share \& Print}
+  \BodyText{Unresolved fields stay locked as guarded \texttt{To be confirmed} chips. Click \texttt{Share} for a redacted \texttt{\#confirm=...} client link or \texttt{Print} for a monochrome A4 verification record.}\par
   \vspace{12pt}
 
   \SubHead{4. Export}

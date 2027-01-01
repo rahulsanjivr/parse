@@ -8,7 +8,7 @@
   \draw[Ink, line width=\lwPrimary, fill=PaperCard] (24.2, 4.4) circle (4.8pt);
 
   % Horizon labels
-  \node[font=\sffamily\bfseries\fontsize{7.8}{9}\selectfont, text=Ink] at (4.2, 5.05) {PHASE 1 \textperiodcentered{} WEEKS 1 TO 3};
+  \node[font=\sffamily\bfseries\fontsize{7.8}{9}\selectfont, text=Ink] at (4.2, 5.05) {PHASE 1 \textperiodcentered{} NEXT 2 TO 4 WEEKS};
   \node[font=\sffamily\bfseries\fontsize{7.8}{9}\selectfont, text=InkBody] at (14.2, 5.05) {PHASE 2 \textperiodcentered{} MONTHS 1 TO 2};
   \node[font=\sffamily\bfseries\fontsize{7.8}{9}\selectfont, text=InkMuted] at (24.2, 5.05) {PHASE 3 \textperiodcentered{} MONTHS 2 TO 4};
 
@@ -19,20 +19,20 @@
 
   % Plain white cards with thin neutral borders (no tint/color)
   \node[rectangle, rounded corners=2pt, draw=RuleHair, line width=\lwSecondary, fill=PaperCard, anchor=north, text width=7.9cm, inner sep=10pt, align=left] at (4.2, 3.6) {
-    {\bfseries\fontsize{9.5}{12}\selectfont\color{Ink}1. Shareable Brief Link}\\[5pt]
-    {\fontsize{8.5}{12}\selectfont\color{InkBody}Encode reviewed briefs and questions into a URL fragment so clients answer open items without accounts.}\\[7pt]
-    {\fontsize{7.8}{10.5}\selectfont\color{InkMuted}Exit: lossless round-trip and warning above 10 KB.}
+    {\bfseries\fontsize{9.5}{12}\selectfont\color{Ink}1. Freelancer User Study}\\[5pt]
+    {\fontsize{8.5}{12}\selectfont\color{InkBody}Run timed trials with 10 to 15 student freelancers on real anonymized WhatsApp and email briefs.}\\[7pt]
+    {\fontsize{7.8}{10.5}\selectfont\color{InkMuted}Exit: measured time saved across 50-case corpus.}
   };
 
   \node[rectangle, rounded corners=2pt, draw=RuleHair, line width=\lwSecondary, fill=PaperCard, anchor=north, text width=7.9cm, inner sep=10pt, align=left] at (14.2, 3.6) {
-    {\bfseries\fontsize{9.5}{12}\selectfont\color{Ink}2. 50-Sample User Study}\\[5pt]
-    {\fontsize{8.5}{12}\selectfont\color{InkBody}Expand tests to 50 real anonymized chats (including Hinglish and Tanglish) with 10 to 15 freelancers.}\\[7pt]
-    {\fontsize{7.8}{10.5}\selectfont\color{InkMuted}Exit: keep 100\% exact quotes, 0\% false confirms.}
+    {\bfseries\fontsize{9.5}{12}\selectfont\color{Ink}2. Multi-Page PDF OCR}\\[5pt]
+    {\fontsize{8.5}{12}\selectfont\color{InkBody}Extend consent-gated \texttt{/api/ocr} beyond page 1 of scanned PDFs with page selection and progress.}\\[7pt]
+    {\fontsize{7.8}{10.5}\selectfont\color{InkMuted}Exit: zero extra initial JS, strict rate limits.}
   };
 
   \node[rectangle, rounded corners=2pt, draw=RuleHair, line width=\lwSecondary, fill=PaperCard, anchor=north, text width=7.9cm, inner sep=10pt, align=left] at (24.2, 3.6) {
-    {\bfseries\fontsize{9.5}{12}\selectfont\color{Ink}3. Client PDF \& Scope Diff}\\[5pt]
-    {\fontsize{8.5}{12}\selectfont\color{InkBody}Export a sign-off PDF in the browser and compare later client replies against the locked brief.}\\[7pt]
-    {\fontsize{7.8}{10.5}\selectfont\color{InkMuted}Exit: zero uploads, export under 200 ms.}
+    {\bfseries\fontsize{9.5}{12}\selectfont\color{Ink}3. Fine-Tuned Adapter \& Diff}\\[5pt]
+    {\fontsize{8.5}{12}\selectfont\color{InkBody}Evaluate a Tanglish/Hinglish Adaption adapter and diff revised client threads side by side.}\\[7pt]
+    {\fontsize{7.8}{10.5}\selectfont\color{InkMuted}Exit: higher recall with 0\% false confirms.}
   };
 \end{tikzpicture}
