@@ -17,10 +17,11 @@
 
 ## Flow
 
-```mermaid
-flowchart LR
-    A[Paste] --> B[Review] --> C[Audit] --> D[Verify] --> E[Brief] --> F[Copy]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/flow-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/flow-light.svg">
+  <img alt="PARSE workflow: Paste → Review → Audit → Verify → Brief → Copy" src="docs/assets/flow-light.svg" width="770">
+</picture>
 
 Quoting a project from a messy WhatsApp chat, Slack thread, or email? `PARSE` replaces guesswork with a flat monochrome split-pane workspace: click-to-edit `Source` intake on the left, exact UTF-16 verified `Audit` cards (`Box` or `List`), a locked `To be confirmed` `Brief` + `Tasks` sheet, and up to 7 editable `Queries` ready for WhatsApp, Markdown, or sanitized JSON. Built for the **BriefReady: Project Brief Review** problem statement at MeetAndHack Hackathon Round 2 (Team DREAM, Rahul Sanjiv R).
 
