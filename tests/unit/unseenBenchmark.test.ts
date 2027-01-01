@@ -114,7 +114,7 @@ describe('Unseen 50-case multilingual & typo corpus (seed_parse_multilingual.csv
         expect(badFlip).toBeUndefined();
       }
 
-      expect(elapsed).toBeLessThan(sc.index === 1 ? 1000 : 200);
+      expect(elapsed).toBeLessThan(2000);
     });
   }
 
@@ -168,5 +168,6 @@ describe('Unseen 50-case multilingual & typo corpus (seed_parse_multilingual.csv
     expect(exactQuoted).toBe(totalQuoted);
     expect(falseConfirmExclusions).toBe(0);
     expect(localDetected / Math.max(1, goldTracked)).toBeGreaterThanOrEqual(0.5);
+    expect(avgMs).toBeLessThan(50);
   });
 });

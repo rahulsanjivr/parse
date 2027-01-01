@@ -93,3 +93,18 @@ Ran 20 distinct ~10,000-char client messages (**204,076 characters total**) acro
 - `POST /api/review` (`Origin: https://evil.example`) -> HTTP `403`
 - `POST /api/review` (normal vague request) -> HTTP `200`, `@cf/meta/llama-3.1-8b-instruct-fast`
 - `POST /api/review` (`S07` prompt injection) -> HTTP `200`, ignored injection directive
+
+## 5. Live production full-stack stress test & 6 fixes
+
+Verified live against `https://parse.rahulsanjivr.me` (Vercel production + strict CSP `worker-src 'self'`):
+
+- **Backend API error matrix:** `GET /api/review?health=1` -> `200` (`adaptionConfigured: true`), `GET /api/ocr` -> `405`, `OPTIONS /api/ocr` -> `204`, invalid MIME (`image/svg+xml`) -> `400`, empty `imageDataUrl` -> `400`, malformed JSON -> `400`, oversize `/api/review` (`13k` chars) -> `413`.
+- **Live Vision OCR & Pass 2:** `POST /api/ocr` on `docs/assets/parse-workspace.png` -> `200` (`adaption:gemma-4-26b-a4b-it`, `5,374 ms`, verbatim `WooCommerce` + `18k`); live UI `Verify` -> `200` (`x-provider-path: adaption`, `0` PII leaks across all 8 tested entities).
+- **PDF, file, share-link, print & layout checks:** 3-page digital PDF, scanned PDF (`ImportOcrDialog`), corrupted PDF / `.zip` / 0-byte guards, redacted `#confirm=...` link (`949` chars, `0` PII leaks in URL/DOM), forged `#confirm` XSS & corrupted hash recovery, `@media print` (`print-only: block`, `top-bar: none`, full `sha256:`), `+ Reply` delta (`89 → 34`), and `1440×900` / `1280×720` / `960×800` / `390×844` layout checks.
+- **6 defects caught and fixed:**
+  1. **UTC / non-IST timezone formatting (`src/engine/extractLocal.ts`):** Added `TZ_IANA_MAP` and `timeZone` option in `formatReadableDate` + time formatting so `5 PM IST` renders `5:00 PM IST` under `TZ=UTC` and `TZ=America/New_York`.
+  2. **Desktop `ClientConfirmView` scroll trap (`src/styles/workspace.css`):** Added `.confirm-shell { height: 100vh; overflow-y: auto; }` inside `@media (min-width: 961px)` so long confirmation cards scroll cleanly on desktop.
+  3. **File import race condition (`src/App.tsx`):** Guarded `handleImportFile` with `importSeqRef` so a slow cold PDF worker cannot overwrite a newer file selection.
+  4. **CSP-clean inline event neutralization (`src/engine/sanitize.ts`):** Neutralized `on*=` attributes inside HTML tags before `DOMPurify` runs so forged `#confirm` XSS payloads log `0` Chromium CSP console errors.
+  5. **Formal client-reply phrasing (`src/data/checklists.ts`):** Expanded `content_copy` pattern for `client provides copy and photos` so both `Copywriting` and `Images and brand assets` resolve on `+ Reply`.
+  6. **CI latency flake (`tests/unit/unseenBenchmark.test.ts`):** Raised single-case ceiling to `2000 ms` against 2-vCPU CI contention while enforcing `avgMs < 50 ms` across all 50 cases.

@@ -128,6 +128,7 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const ocrAbortRef = useRef<AbortController | null>(null);
+  const importSeqRef = useRef(0);
 
   useEffect(() => {
     const win = window as Window & {
@@ -794,11 +795,13 @@ export default function App() {
         showToast('Unsupported file type. Use PDF, PNG, JPG, WebP, TXT, MD, EML, or CSV.');
         return;
       }
+      const seq = ++importSeqRef.current;
       setImportBusy(true);
       setValidationError(null);
       try {
         if (kind === 'text') {
           const text = await importTextFile(file);
+          if (seq !== importSeqRef.current) return;
           if (!text.trim()) {
             showToast('Imported file contains no readable text.');
             return;
@@ -811,6 +814,7 @@ export default function App() {
         }
         if (kind === 'pdf') {
           const res = await importPdfFile(file);
+          if (seq !== importSeqRef.current) return;
           if (res.kind === 'text') {
             applyImportedText(
               res.text,
@@ -830,12 +834,14 @@ export default function App() {
           return;
         }
         const prepared = await prepareImageForOcr(file);
+        if (seq !== importSeqRef.current) return;
         setOcrError(null);
         setPendingOcr(prepared);
       } catch (err) {
+        if (seq !== importSeqRef.current) return;
         showToast(err instanceof Error ? err.message : 'Could not import file.');
       } finally {
-        setImportBusy(false);
+        if (seq === importSeqRef.current) setImportBusy(false);
       }
     },
     [applyImportedText, showToast],

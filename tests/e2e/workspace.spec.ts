@@ -484,8 +484,12 @@ test.describe('Workspace end-to-end verification', () => {
     await confirmPage.goto(shareUrl);
     await expect(confirmPage.getByText('Client Confirmation')).toBeVisible();
     await expect(confirmPage.getByText(/Out of Scope/i)).toBeVisible();
+    const confirmOverflowY = await confirmPage.evaluate(
+      () => getComputedStyle(document.querySelector('.confirm-shell')!).overflowY,
+    );
+    expect(confirmOverflowY).toBe('auto');
     await confirmPage.locator('#confirm-q-0').fill(
-      '5 pages on Next.js, budget Rs. 45,000, launch 2027-02-20, client provides copy.',
+      '5 pages on Next.js, budget Rs. 45,000, launch 2027-02-20, client provides copy and photos.',
     );
     await confirmPage.locator('#confirm-client-name').fill('Arjun');
     await confirmPage.getByTestId('confirm-copy-reply').click();
@@ -505,6 +509,10 @@ test.describe('Workspace end-to-end verification', () => {
     );
     expect(scoreAfter).toBeLessThan(scoreBefore);
     await expect(deltaChip).toContainText(`${scoreBefore} → ${scoreAfter}`);
+    const copywritingRow = page
+      .locator('.brief-row')
+      .filter({ has: page.locator('.brief-cell-label', { hasText: 'Copywriting' }) });
+    await expect(copywritingRow.locator('.brief-input')).toHaveValue(/Client provides content/i);
 
     // 5. Local .txt file import
     await page.getByRole('button', { name: 'Edit', exact: true }).click();

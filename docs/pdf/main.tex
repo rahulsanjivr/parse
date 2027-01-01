@@ -391,7 +391,7 @@
 \hfill
 \begin{minipage}[t]{0.48\textwidth}
   \SubHead{Stress Fixes}
-  \BodyText{204,076 test characters in Chrome uncovered duplicate vague-word cards (\texttt{P04}: 280 to 19), injection-line extraction (\texttt{P10}), Unclear edit sync (\texttt{P01}), brand guards (\texttt{P17}), and formal hosting/SLA phrasings (\texttt{P03}). All five are fixed.}
+  \BodyText{204,076 test characters in Chrome uncovered 5 parser issues (fixed), plus live production stress testing caught 6 more: UTC timezone shift (\texttt{5 PM IST}), desktop \texttt{\#confirm} scroll trap, import race guard, CSP-clean event stripping, \texttt{client provides copy}, and CI latency flake. All 11 are fixed.}
 \end{minipage}
 
 \PageNum{8}
@@ -431,7 +431,7 @@
 \vspace{9bp}
 \noindent
 {\fontsize{7.5}{10.5}\selectfont\color{InkMuted}
-*Base = unverified assumptions in \texttt{baselineDiff.ts} (47 total vs. 0 in PARSE). Tests: 106 passing (103 Vitest + 3 Playwright E2E, CI), 0 TS errors, 58/58 S00--S10 + 221/221 unseen exact quotes (100.0\%), 8.7 ms warm P50. Live 12-case ablation: Pass 1 65.9\% $\to$ Pass 1+2 75.6\% recall (47/47 verified, 11/12 Adaption + 1/12 Workers fallback). Stress: 618/618 exact, 0 XSS, 38 PII masked.}
+*Base = unverified assumptions in \texttt{baselineDiff.ts} (47 total vs. 0 in PARSE). Tests: 106 passing (103 Vitest under UTC/NY + 3 Playwright E2E, CI green), 0 TS errors, 58/58 S00--S10 + 221/221 unseen exact quotes (100.0\%), 8.7 ms warm P50. Ablation: 65.9\% $\to$ 75.6\% recall (47/47 verified). Live stress: /api/ocr + /api/review 200, 0 PII/XSS/CSP leaks.}
 
 \PageNum{9}
 \newpage

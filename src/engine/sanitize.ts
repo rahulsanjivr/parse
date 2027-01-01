@@ -8,8 +8,14 @@ export function sanitizePlainText(raw: string): string {
   const clipped = raw.slice(0, MAX_INPUT_CHARS);
   // Normalize CRLF/CR first so line breaks remain intact during sanitization.
   const lineNormalized = clipped.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-  // Preserve explicit comparisons like "<5" or "< 200ms" while stripping actual HTML tags via DOMPurify.
-  const shielded = lineNormalized.replace(/<(\s*\d)/g, '&lt;$1');
+  // Preserve explicit comparisons like "<5" or "< 200ms" and neutralize raw inline event
+  // handler attributes before DOMPurify parses HTML so strict CSP logs zero console errors.
+  const eventNeutralized = lineNormalized.replace(/<(?![\s\d])([^>]*)>/g, (full, inner: string) =>
+    inner.replace(/\bon[a-z]+\s*=/gi, 'data-stripped=') === inner
+      ? full
+      : `<${inner.replace(/\bon[a-z]+\s*=/gi, 'data-stripped=')}>`,
+  );
+  const shielded = eventNeutralized.replace(/<(\s*\d)/g, '&lt;$1');
   const purified = DOMPurify.sanitize(shielded, {
     ALLOWED_TAGS: [],
     ALLOWED_ATTR: [],

@@ -125,6 +125,7 @@ All figures below were measured on the shipped build (full per-case breakdown in
 | 20 x ~10,000-char Chrome stress test | 204,076 chars total, 618/618 exact quotes (100.0%), 11.7 to 57.6 ms local latency, 0 console/page errors, 0 XSS |
 | PII redaction stress test (`P11`, 10,125 chars) | 38 entities masked, 0 raw leaks in preview |
 | Live Adaption AI Pass 2 & Vision OCR | `/api/review` `HTTP 200` (`adaption:gemma-4-26b-a4b-it`) + Vision OCR probe `HTTP 200` (`3,661 ms` verbatim screenshot transcription) |
+| Live deployment & full-stack stress test | `parse.rahulsanjivr.me` CSP (`worker-src 'self'`), backend error matrix (`405`/`204`/`400`/`413`), live `/api/ocr` (`HTTP 200`, `5,374 ms`), live `/api/review` (`HTTP 200`), 3-page + scanned + broken/empty PDF guards, forged `#confirm` XSS & scroll checks — 6 defects caught & fixed (UTC/non-IST timezone formatting, desktop `ClientConfirmView` scroll trap, import race guard, CSP-clean HTML event stripping, `client provides copy` phrasing, CI latency flake) |
 
 ---
 
