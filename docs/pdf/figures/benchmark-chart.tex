@@ -1,54 +1,54 @@
 \begin{tikzpicture}
-  % Left plot: Scope Readiness Risk Score across S00-S10
+  % Left plot: Scope Readiness Score across S00-S10
   \begin{axis}[
     parseChart,
     name=riskPlot,
-    width=12.9cm,
-    height=5.9cm,
+    width=12.6cm,
+    height=5.7cm,
     ybar=0pt,
-    bar width=16pt,
+    bar width=15pt,
     ymin=0, ymax=112,
     ytick={0,20,40,60,80,100},
-    ylabel={Risk Index (0--100)},
+    ylabel={Risk Index (0 to 100)},
     title={A. Scope Readiness Score by Scenario (measured, n = 11)},
     symbolic x coords={S00,S01,S02,S03,S04,S05,S06,S07,S08,S09,S10},
     xtick=data,
     nodes near coords,
-    every node near coord/.append style={font=\sffamily\fontsize{6.4}{7}\selectfont, text=InkBody, yshift=1pt},
+    every node near coord/.append style={font=\sffamily\fontsize{6.3}{7}\selectfont, text=InkBody, yshift=1.5pt, fill=Paper, inner sep=0.8pt},
   ]
-    \addplot[fill=SlateLine!75, draw=SlateLine] coordinates {
+    \addplot[fill=BarDark, draw=Ink] coordinates {
       (S00,51) (S01,96) (S02,61) (S03,100) (S04,68) (S05,67) (S06,12) (S07,78) (S08,78) (S09,61) (S10,100)
     };
-    % Threshold reference lines labeled cleanly in right margin
-    \draw[ConfirmedLine, line width=\lwSecondary, densely dashed] (axis cs:S00,20) -- (axis cs:S10,20);
-    \node[anchor=west, xshift=12pt, font=\sffamily\fontsize{6.2}{7}\selectfont, text=ConfirmedFg] at (axis cs:S10,20) {Ready $\le$ 20};
-    \draw[MissingLine, line width=\lwSecondary, densely dashed] (axis cs:S00,60) -- (axis cs:S10,60);
-    \node[anchor=west, xshift=12pt, font=\sffamily\fontsize{6.2}{7}\selectfont, text=MissingFg] at (axis cs:S10,60) {High $>$ 60};
+    % Monochrome dashed threshold lines labeled in right margin
+    \draw[RuleStrong, line width=\lwSecondary, densely dashed] (axis cs:S00,20) -- (axis cs:S10,20);
+    \node[anchor=west, xshift=11pt, font=\sffamily\fontsize{6.2}{7}\selectfont, text=InkMuted] at (axis cs:S10,20) {Ready $\le$ 20};
+    \draw[Ink, line width=\lwSecondary, densely dotted] (axis cs:S00,60) -- (axis cs:S10,60);
+    \node[anchor=west, xshift=11pt, font=\sffamily\fontsize{6.2}{7}\selectfont, text=Ink] at (axis cs:S10,60) {High $>$ 60};
   \end{axis}
 
-  % Right plot: Silent inventions vs PARSE unverified claims
+  % Right plot: Unverified baseline assumptions vs PARSE verified claims
   \begin{axis}[
     parseChart,
     at={(riskPlot.south east)},
     anchor=south west,
-    xshift=2.9cm,
-    width=12.1cm,
-    height=5.9cm,
+    xshift=2.8cm,
+    width=12.0cm,
+    height=5.7cm,
     ybar=1pt,
     bar width=7.5pt,
     ymin=0, ymax=7.8,
     ytick={0,2,4,6},
     ylabel={Unverified Claims / Brief},
-    title={B. Typical AI Baseline vs. PARSE Strict Mode},
+    title={B. Baseline Assumptions vs. PARSE Verified},
     symbolic x coords={S00,S01,S02,S03,S04,S05,S06,S07,S08,S09,S10},
     xtick=data,
     legend pos=north east,
   ]
-    \addplot[fill=MissingLine!80, draw=MissingLine] coordinates {
+    \addplot[fill=BarMid, draw=RuleStrong] coordinates {
       (S00,6) (S01,6) (S02,6) (S03,5) (S04,5) (S05,4) (S06,0) (S07,4) (S08,4) (S09,2) (S10,5)
     };
-    \addlegendentry{Typical AI silent inventions (47 total)}
-    \addplot[fill=ConfirmedLine, draw=ConfirmedLine] coordinates {
+    \addlegendentry{Baseline unverified assumptions (47 total)}
+    \addplot[fill=Ink, draw=Ink] coordinates {
       (S00,0) (S01,0) (S02,0) (S03,0) (S04,0) (S05,0) (S06,0) (S07,0) (S08,0) (S09,0) (S10,0)
     };
     \addlegendentry{PARSE unverified claims (0 total)}

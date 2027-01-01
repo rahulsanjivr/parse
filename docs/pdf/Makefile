@@ -1,6 +1,6 @@
 TEX = pdflatex
 FLAGS = -interaction=nonstopmode -halt-on-error -output-directory=build
-OUT = PARSE_Final_Product.pdf
+OUT = Parse_Project.pdf
 
 .PHONY: all clean qa
 
@@ -10,8 +10,8 @@ all: build/$(OUT)
 
 build/$(OUT): main.tex preamble/*.tex figures/*.tex
 	mkdir -p build build/pages
-	$(TEX) $(FLAGS) -jobname=PARSE_Final_Product main.tex
-	$(TEX) $(FLAGS) -jobname=PARSE_Final_Product main.tex
+	$(TEX) $(FLAGS) -jobname=Parse_Project main.tex
+	$(TEX) $(FLAGS) -jobname=Parse_Project main.tex
 
 qa: all
 	pdfinfo build/$(OUT)
@@ -21,7 +21,7 @@ qa: all
 	rm -f build/pages/page-*.png
 	pdftoppm -png -r 150 build/$(OUT) build/pages/page
 	@echo "--- Overfull hbox > 1pt ---"
-	@grep -E "Overfull \\\\hbox \([1-9]|[0-9]{2,}\." build/PARSE_Final_Product.log || echo "NONE"
+	@grep -E "Overfull \\\\hbox \([1-9]|[0-9]{2,}\." build/Parse_Project.log || echo "NONE"
 
 clean:
 	rm -rf build $(OUT)

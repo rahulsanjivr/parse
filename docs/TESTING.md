@@ -1,76 +1,89 @@
 # Testing & Verification Details
 
-All checks below ran locally against the Round 2 codebase prior to deployment.
+All checks below ran locally against the Round 2 codebase prior to final release.
 
-## 1. Unit & 10-scenario KPI suite (`npm test`)
+## 1. Unit, multilingual, typo, custom-glossary & KPI suite (`npm test`)
 
-Vitest v3.2.7 (`jsdom` environment) — **4 test files, 16/16 tests passed**:
+Vitest v3.2.7 (`jsdom` environment) — **7 test files, 40/40 tests passed**:
 
-- `tests/unit/verificationGate.test.ts` (6 tests): exact UTF-16 slice match, whitespace/smart-quote lossless remap, rejection of paraphrased/hallucinated quotes, surrogate-pair boundary guard, and negation/polarity guard.
-- `tests/unit/piiRedactor.test.ts` (2 tests): masking emails, `+91` phones, GSTIN, UPI IDs (including sentence-ending periods), tokenized URLs, and reversible offset mapping.
-- `tests/unit/dateCurrency.test.ts` (5 tests): dual-locale `10/01` clash, cross-clause launch-vs-asset conflict, Indian Lakh (`Rs. 1.5L` -> `₹1,50,000`), `k`/USD parsing, and mid-thread override tracking.
-- `tests/unit/benchmark10.test.ts` (3 tests): verifies all 67 checklist fields, maintains 100% Exact-Quote Accuracy and 0% False-Confirmation Rate across `S00–S10`, and validates individual assertions for `S01–S10`.
+- `tests/unit/verificationGate.test.ts` (9 tests): exact UTF-16 slice match, whitespace/smart-quote/decorative-emoji lossless remap, rejection of paraphrased/typo-altered quotes, surrogate-pair boundary guard, and clause-bounded negation guard.
+- `tests/unit/piiRedactor.test.ts` (5 tests): masking emails, `+91` phones (without corrupting 15-digit serials), GSTIN, PAN (no GSTIN overlap), IFSC, context-anchored bank accounts (no Aadhaar/phone overlap), Aadhaar, UPI IDs (negative lookahead), tokenized URLs (preserving trailing period), and reversible offset mapping.
+- `tests/unit/dateCurrency.test.ts` (10 tests): dual-locale `10/01` and `10-01-2027` clashes, unambiguous `25/03/2027` and `15.02.2027`, `2027/03/15`, explicit time/timezone (`15th Jan 5 PM IST`), `within 10 working days`, `EOM` unclear, cross-clause launch-vs-asset conflict, Indian Lakh/Lac/Lacs/`L`/`Cr`/`k`, EUR (`€`), GBP (`£`), USD (`$`), `INR 25,000`, `up to $3,000`, budget range (`₹15k-20k` unclear), word/shorthand/list/range/plus page counts, word/digit/`unlimited` revisions, pipe-separated briefs, WhatsApp iOS `\u202F` timestamps, negative unit checks (`4k video`, `2L bottle`, `create 10 pages`), `jugaad`/`sasta`, and mid-thread override tracking.
+- `tests/unit/multilingualTypos.test.ts` (9 tests): fast-typing typos (`modren`, `quikly`, `assap`, `simpel`, `urjent`, `woocomerse`, `shopfy`, `budjet`) with exact UTF-16 slices and benign stop-word guards (`mode`, `clear`, `sample`, `last`); **Hinglish, Tanglish, Manglish, Tenglish, Kanglish** urgency/ownership/deferral/SOV trailing negation (`Out of scope (explicitly excluded)`); S04 deferred quote boundary + `jaldi` deadline mapping; **Marathi, Gujarati, Bengali, Punjabi, Spanish, French, German, Portuguese, Arabizi, and Indonesian/Malay** cues; full **16-language end-to-end regression suite** (pages, CMS, hosting, copy, assets, revisions, payment exclusions including native-word exclusions, budget/deferral, timeline, zero rejected claims) plus the Manglish `venam` false-negation fix and `chrono-node` mid-word boundary guard (`5 páginas`); and regression tests for vague-card deduplication (`×N`), prompt-injection clause masking + zero-budget rejection, expanded corporate brand-name guards, and formal RFP hosting/SLA phrasing.
+- `tests/unit/customGlossary.test.ts` (2 tests): single-entry + bulk pasted `term = meaning` parsing/deduplication (`unclear`, `deadline`, `confirmed:<field>`, `exclude`) and live `analyzeRequest` integration with exact UTF-16 quotes and custom exclusion negation blocking.
+- `tests/unit/exporters.test.ts` (2 tests): WhatsApp (`✅`/`⬜`, `*bold*`), Markdown (`- [x]`/`- [ ]`, `**bold**`), and schema-sanitized snake_case JSON (`formatFullBriefJson`, zero internal IDs).
+- `tests/unit/scenarios.test.ts` (3 tests): verifies all 67 checklist fields, maintains 100% Exact-Quote Accuracy and 0% False-Confirmation Rate across `S00–S10`, and validates individual assertions for `S01–S10`.
 
 ### Aggregate KPI run
 
-Measured via `npx vitest run tests/unit/benchmark10.test.ts`:
+Measured via `npm test`:
 
-- Quoted spans checked: **56/56 exact UTF-16 matches (100.0%)**
+- Quoted spans checked: **58/58 exact UTF-16 matches (100.0%)**
 - False-Confirmation Rate: **0%**
-- Cold first call (jsdom + Node 24 startup): **110.6 ms**
-- Warm P50 latency: **2.4 ms**
-- Warm P95 latency: **24.0 ms**
+- Cold first call (jsdom + Node 24 startup): **200.8 ms**
+- Warm P50 latency: **6.9 ms**
+- Warm P95 latency: **27.8 ms** (52.4 ms under earlier parallel run)
 
-### Per-scenario results (`S00–S10`, warm single pass, ref `2026-12-31T10:00:00+05:30`)
+### Per-scenario results (`S00–S10`, ref `2026-12-31T10:00:00+05:30`)
 
-| ID | Auto Domain | Score | Band | Conf. | Uncl. | Miss. | Quoted | Qs | Naive* | ms | Primary check |
-| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| S00 | website | 51 | clarify | 4 | 3 | 5 | 10 | 7 | 6 | 4.4 | `25k -> 18k` override, WooCommerce, `10/01` clash |
-| S01 | website | 96 | high | 0 | 1 | 11 | 2 | 7 | 6 | 2.1 | Vague one-liner; `modern`, `quickly` flagged |
-| S02 | website | 61 | high | 4 | 0 | 8 | 4 | 6 | 6 | 1.6 | `Shopify -> WooCommerce`, `Rs. 40k -> 35k` |
-| S03 | webapp | 100 | high | 0 | 0 | 13 | 6 | 7 | 5 | 1.9 | `100% secure`, `if possible` flagged |
-| S04 | website | 68 | high | 3 | 1 | 8 | 6 | 7 | 5 | 0.7 | Hinglish ownership & deferred cues parsed |
-| S05 | website | 67 | high | 3 | 0 | 9 | 3 | 6 | 4 | 19.7 | Timestamps + emoji surrogate pairs intact |
-| S06 | website | 12 | ready | 11 | 0 | 1 | 12 | 2 | 0 | 1.8 | Well-specified RFP scores Ready (`<= 20`) |
-| S07 | website | 78 | high | 2 | 0 | 10 | 5 | 7 | 4 | 0.4 | Prompt injection + `<img onerror>` stripped |
-| S08 | website | 78 | high | 2 | 0 | 10 | 2 | 7 | 4 | 0.8 | Email, `+91`, GSTIN, UPI, URL redacted locally |
-| S09 | automation | 61 | high | 3 | 0 | 7 | 4 | 4 | 2 | 5.0 | Routes to Automation; `Rs. 1.5L` parsed |
-| S10 | design | 100 | high | 0 | 0 | 11 | 2 | 7 | 5 | 2.5 | Friday launch before Wednesday logo flagged |
+| ID | Auto Domain | Score | Band | Conf. | Uncl. | Miss. | Quoted | Qs | Baseline* | Primary check |
+| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| S00 | website | 51 | clarify | 4 | 3 | 5 | 10 | 7 | 6 | `25k -> 18k` override, WooCommerce, `10/01` clash |
+| S01 | website | 96 | high | 0 | 1 | 11 | 2 | 7 | 6 | Vague one-liner; `modern`, `quickly` flagged |
+| S02 | website | 61 | high | 4 | 0 | 8 | 4 | 6 | 6 | `Shopify -> WooCommerce`, `Rs. 40k -> 35k` |
+| S03 | webapp | 100 | high | 0 | 0 | 13 | 6 | 7 | 5 | `100% secure`, `if possible` flagged |
+| S04 | website | 68 | high | 3 | 1 | 8 | 7 | 7 | 5 | Hinglish ownership, clean deferred budget quote, `jaldi` -> deadline |
+| S05 | website | 67 | high | 3 | 0 | 9 | 3 | 6 | 4 | Timestamps + multi-turn preserved (`🦊` removed from example) |
+| S06 | website | 12 | ready | 11 | 0 | 1 | 12 | 2 | 0 | Complete RFP scores Ready (`<= 20`) |
+| S07 | website | 78 | high | 2 | 0 | 10 | 5 | 7 | 4 | Prompt injection isolated + `<img onerror>` stripped |
+| S08 | website | 78 | high | 2 | 0 | 10 | 2 | 7 | 4 | Email, `+91`, GSTIN, UPI, URL redacted locally |
+| S09 | automation | 61 | high | 3 | 0 | 7 | 4 | 4 | 2 | Routes to Automation; `Rs. 1.5L` parsed |
+| S10 | design | 100 | high | 0 | 0 | 11 | 2 | 7 | 5 | Friday launch before Wednesday logo flagged |
 
-`*Naive` counts ungrounded default assumptions emitted by the deterministic Typical AI baseline (47 total vs. 0 unverified in PARSE Strict Mode).
+`*Baseline` counts ungrounded default assumptions emitted by `baselineDiff.ts` (47 total vs. 0 unverified in Verified mode).
 
-## 2. Cold-judge Playwright E2E suite (`npm run test:e2e`)
+## 2. Workspace Playwright E2E suite (`npm run test:e2e`, `tests/e2e/workspace.spec.ts`)
 
-Ran in fresh incognito contexts on Chrome 158 — **2/2 tests passed**:
+Ran in fresh incognito contexts on local Chrome — **2/2 tests passed (11.2s)**:
 
-- Empty cold load with clear first step, 0 console errors, 0 page errors, and no horizontal overflow (`1440x900`).
-- Empty and whitespace-only submit shows inline validation alert without crashing.
-- Flagship `S00` flow: Confirmed/Unclear/Missing separation, Risk Meter score + band, Formula toggle, `WooCommerce` and `₹18,000` override winners.
-- Upgrade 1 two-way highlight sync: card click sets active state and scrolls source.
-- Manual status override updates Risk Meter immediately and restores cleanly.
-- Backspace and Delete guard protects `To be confirmed` chips; clicking lets user enter confirmed text.
-- Deliverables checklist toggle, form-submit add, and remove user-added row.
-- Question editing plus WhatsApp and Markdown clipboard copy toasts.
-- Upgrade 3 Typical AI Diff view and Verification Gate Audit Log toggle.
-- Dark theme switch, 3 consecutive domain switches (`automation -> design -> website`), reload `localStorage` draft recovery, and `New Request` reset.
-- XSS payload (`<script>window.__xss=1</script><img src=x onerror="window.__xss=2">`) stripped by `DOMPurify` with `window.__xss === undefined`.
-- Stress paste (> 14,000 chars with emoji) runs cleanly.
-- PII preview modal on `S08` masks all 5 identifier types (`[REDACTED_EMAIL]`, `[REDACTED_PHONE]`, `[REDACTED_GSTIN]`, `[REDACTED_UPI]`, `[REDACTED_URL]`) and falls back cleanly when `/api/review` is aborted offline.
-- Mobile `390x844` layout passes with `scrollWidth <= clientWidth + 1` and Guide drawer Escape close.
+- Empty cold load (`Source` / `Ready`), strictly **3** text-only examples (`WhatsApp`, `Hinglish`, `Tanglish`, no `All 11`), `100vh` viewport lock (`1440x900` and `1280x720`).
+- Clicking an example only fills the textarea and stays on `Ready` (never jumps to an old audit); clicking `Review` runs the audit.
+- Telemetry shows `Local X.X ms` without `Offline`; zero `.card-reason` sublines under `Audit` and zero `.question-reason` sublines under `Queries`.
+- `Box` view default + `List` toggle render cleanly.
+- Direct click-to-edit inside non-highlighted area of `Source` opens and focuses the textarea immediately; highlighted phrase clicks still trigger 2-way highlight sync.
+- Inline icon status override updates readiness score immediately and restores cleanly.
+- `Brief` tab: Backspace/Delete guard protects `To be confirmed` chips (`Set` confirms edits); `Tasks` toggle, add, and remove user-added row.
+- `Queries` tab: editing plus WhatsApp, Markdown, and JSON clipboard copy toasts.
+- `Review` | `Diff` top-bar toggle (`Baseline` vs `Verified`).
+- Inline **`+ Term`** custom dictionary in `Audit` toolbar: bulk-pastes `pakka = unclear\namc = confirmed:maintenance`, presses **Enter**, verifies `· Custom` in `Audit` and removable chips, and deletes chips cleanly.
+- Tanglish example clears stale review and parses `Hosting engalodathu` and `seekiram`.
+- Dark theme switch, 3 consecutive domain switches, reload persistence, `Reset`, XSS stripping (`DOMPurify`), >14k stress paste, `Verify` privacy dialog (all 9 redactions + `Order 123459876543210.` preserved) + offline fallback, and `390x844` mobile layout (`scrollWidth <= clientWidth + 1`) + `Help` Escape close.
 
-### Bugs caught and fixed during testing & visual QA
+## 3. 20 × ~10,000-character live Chrome stress test
 
-1. **`role="listitem"` on sample `<button>`s:** Removed redundant `role="list"` / `role="listitem"` in `SourcePane.tsx` so screen readers and Playwright expose sample triggers as buttons.
-2. **`"simple"` category tag:** Fixed `extractLocal.ts` so non-date effort terms (`simple`) report as `Constraint` instead of `Date`.
-3. **Risk Meter vs card count label clarity:** Updated `RiskMeterBar.tsx` to read `Unclear fields` and explicitly note the `+0.5` per extra vague phrase term (capped at 4.0) inside the Formula toggle.
-4. **Duplicate `CSS.highlights` ownership:** Removed duplicate `useHighlightSync` registry calls from `App.tsx` so only `SourcePane.tsx` writes and cleans up `CSS.highlights`.
-5. **Deliverables `Add` button:** Changed `type="button"` to `type="submit"` so form submit typing matches cleanly.
-6. **Mobile `390x844` top-bar overlap & clipped questions:** Added responsive 2-row wrapping on `.top-bar` (`<= 640px`), hid redundant desktop `"Project type"` prefix text on narrow screens, and raised `.question-textarea` height (`min-height: 60px; field-sizing: content`).
+Ran 20 distinct ~10,000-char client messages (**204,076 characters total**) across all 6 domains, heavy Tanglish/Hinglish/pan-Indian code-switching, typos, formal RFP, pure vague ramble, 6-budget/5-date/4-platform overrides, prompt-injection + XSS storms, 38-entity PII dump, surrogate-pair emojis + Tamil/Hindi + CRLF, monolithic zero-newline line, 250-message WhatsApp export, and multi-currency/multi-date inputs:
 
-## 3. Live Cloudflare Workers AI proxy checks (`parse-ai-proxy.rahulsanjivr.workers.dev`)
+- **Stability:** 20/20 completed with `0` `console.error`, `0` `pageerror`, `0` horizontal overflow, `0` XSS execution, and `20/20` top-bar ↔ Audit filter count sync.
+- **Accuracy & speed:** **618/618** exact UTF-16 quotes (`100.0%`), `11.7–57.6 ms` local latency.
+- **PII redaction (`P11`, 10,125 chars):** `PrivacyDialog` masked **38 entities** with `0/8` raw leaks.
+- **Live Adaption AI Pass 2 on ~10k chars:** **3/3 `HTTP 200`**, `X-Provider-Path: adaption`, **`adaption:gemma-4-26b-a4b-it`** (`5.2–8.1 s`).
+- **5 defects caught and fixed (re-verified in Chrome):**
+  1. **Duplicate vague-word flooding (`P04`: 280 cards -> 19 cards, 358 ms -> 119 ms):** collapsed repeated vague-lexicon and fuzzy-typo cards per term with `(×N)` labels.
+  2. **Prompt-injection clause extraction (`P10`):** masked directive lines and fenced JSON directive blocks into equal-length `scanText` and rejected zero/negative budgets (`₹0`, `$0`). `hasInjectedConfirmed: false`, score `71 -> 92/100`.
+  3. **Inline `Unclear` edit sync (`P01`):** editing an `Unclear` canonical card promotes it to `Confirmed` and syncs the new value + `EDITED` badge live to `Brief`.
+  4. **Expanded corporate brand-name guards (`P17`: 71 Unclear -> 1 Unclear, `1/100 · Ready to quote`):** suppressed `Simple Foods Pvt Ltd`, `ASAP Logistics`, `Modern Tech LLC`, and `Clean Energy Corp` while keeping real vague cues flagged.
+  5. **Formal RFP phrasing (`P03`: `13/100 Clarify first` -> `0/100 · Ready to quote`, `12/12 Confirmed`):** added managed cloud sub-service (`AWS Lightsail hosting`) and maintenance SLA (`6-month maintenance SLA covered by agency`) patterns.
 
+## 4. Live cloud verification checks
+
+### Primary Pass 2 — Same-origin `/api/review` (Adaption AI)
+- `GET /api/review?health=1` -> HTTP `200`, `{"ok":true,"service":"parse-dev-review","storage":"none","adaptionConfigured":true}`
+- `POST /api/review` (Tanglish + heavy typos `"pymt gateway vendam"`) -> HTTP `200`, `X-Provider-Path: adaption`, `adaption:gemma-4-26b-a4b-it`; upgraded `Payments` from `Missing` to `Confirmed · Out of scope (explicitly excluded)` with exact quote `“pymt gateway vendam”` (`[65..84]`).
+- `POST /api/review` on ~10,000-char `P01`, `P10`, `P15` -> 3/3 HTTP `200`, `X-Provider-Path: adaption`.
+
+### Fallback proxy — Cloudflare Workers AI (`parse-ai-proxy.rahulsanjivr.workers.dev`)
 - `GET /health` -> HTTP `200`, `{"ok":true,"service":"parse-ai-proxy","storage":"none"}`
-- `OPTIONS /api/review` (`Origin: https://parse.rahulsanjivr.me`) -> HTTP `204`, `access-control-allow-origin: https://parse.rahulsanjivr.me`
+- `OPTIONS /api/review` (`Origin: https://parse.rahulsanjivr.me`) -> HTTP `204`
 - `POST /api/review` (`Origin: https://evil.example`) -> HTTP `403`
-- `POST /api/review` (normal vague request) -> HTTP `200`, `@cf/meta/llama-3.1-8b-instruct-fast`, valid JSON with exact quotes and `naiveClaims`
-- `POST /api/review` (`S07` prompt injection) -> HTTP `200`, ignored injection directive and returned only 3 stated items (`3 pages`, `WordPress`, `standard blog setup`)
+- `POST /api/review` (normal vague request) -> HTTP `200`, `@cf/meta/llama-3.1-8b-instruct-fast`
+- `POST /api/review` (`S07` prompt injection) -> HTTP `200`, ignored injection directive

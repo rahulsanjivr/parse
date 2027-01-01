@@ -1,4 +1,4 @@
-% Calibrated TikZ grammar for architectural and UI schematic figures.
+% Monochrome TikZ grammar using line weight, dash pattern, and neutral fills only.
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta, positioning, calc, shapes.geometric, fit}
 
@@ -11,76 +11,65 @@
     shorten >=1.5pt,
     shorten <=1.5pt
   },
-  flowAccent/.style={
+  flowPrimary/.style={
     ->,
-    draw=MissingLine,
+    draw=Ink,
     line width=\lwPrimary,
     shorten >=1.5pt,
     shorten <=1.5pt
   },
-  flowConfirmed/.style={
+  flowDashed/.style={
     ->,
-    draw=ConfirmedLine,
-    line width=\lwPrimary,
+    draw=InkMuted,
+    line width=\lwSecondary,
+    densely dashed,
     shorten >=1.5pt,
     shorten <=1.5pt
   },
   nodeBox/.style={
     rectangle,
-    rounded corners=2.5pt,
-    draw=RuleStrong,
+    rounded corners=2pt,
+    draw=RuleMid,
     line width=\lwSecondary,
     fill=PaperCard,
     text=Ink,
-    font=\sffamily\fontsize{8.2}{10.5}\selectfont,
+    font=\sffamily\fontsize{8.1}{10.5}\selectfont,
     inner xsep=8pt,
     inner ysep=6pt,
     align=left
   },
   nodeGate/.style={
     rectangle,
-    rounded corners=2.5pt,
-    draw=ConfirmedLine,
+    rounded corners=2pt,
+    draw=Ink,
     line width=\lwPrimary,
-    fill=ConfirmedTint,
+    fill=PaperCard,
     text=Ink,
-    font=\sffamily\fontsize{8.2}{10.5}\selectfont,
+    font=\sffamily\fontsize{8.1}{10.5}\selectfont,
     inner xsep=8pt,
     inner ysep=6pt,
     align=left
   },
-  nodeWarn/.style={
+  nodeTonal/.style={
     rectangle,
-    rounded corners=2.5pt,
-    draw=UnclearLine,
-    line width=\lwPrimary,
-    fill=UnclearTint,
-    text=Ink,
-    font=\sffamily\fontsize{8.2}{10.5}\selectfont,
-    inner xsep=8pt,
-    inner ysep=6pt,
-    align=left
-  },
-  nodeReject/.style={
-    rectangle,
-    rounded corners=2.5pt,
-    draw=MissingLine,
-    line width=\lwPrimary,
-    fill=MissingTint,
-    text=Ink,
-    font=\sffamily\fontsize{8.2}{10.5}\selectfont,
-    inner xsep=8pt,
-    inner ysep=6pt,
-    align=left
-  },
-  nodeNeutral/.style={
-    rectangle,
-    rounded corners=2.5pt,
-    draw=SlateLine,
-    line width=\lwSecondary,
+    rounded corners=2pt,
+    draw=none,
     fill=PaperSubtle,
     text=Ink,
-    font=\sffamily\fontsize{8.2}{10.5}\selectfont,
+    font=\sffamily\fontsize{8.1}{10.5}\selectfont,
+    inner xsep=8pt,
+    inner ysep=6pt,
+    align=left
+  },
+  nodeDashed/.style={
+    rectangle,
+    rounded corners=2pt,
+    draw=RuleStrong,
+    line width=\lwSecondary,
+    densely dashed,
+    fill=PaperCard,
+    text=Ink,
+    font=\sffamily\fontsize{8.1}{10.5}\selectfont,
     inner xsep=8pt,
     inner ysep=6pt,
     align=left
@@ -89,22 +78,10 @@
     font=\sffamily\bfseries\fontsize{7.2}{9}\selectfont,
     text=InkMuted
   },
-  calloutTag/.style={
-    circle,
-    fill=Ink,
-    text=Paper,
-    font=\sffamily\bfseries\fontsize{6.6}{6.6}\selectfont,
-    inner sep=0pt,
-    minimum size=12pt
-  },
-  calloutLeader/.style={
-    draw=SlateLine,
-    line width=\lwHair
-  },
   wirePane/.style={
     rectangle,
     rounded corners=2pt,
-    draw=RuleStrong,
+    draw=RuleMid,
     line width=\lwSecondary,
     fill=PaperCard
   }

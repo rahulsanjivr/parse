@@ -1,41 +1,38 @@
-\begin{tikzpicture}[x=1cm, y=1cm]
-  % Horizontal spine
-  \draw[RuleStrong, line width=\lwAccent] (1.2, 4.4) -- (27.4, 4.4);
+\begin{tikzpicture}[x=0.98cm, y=1cm]
+  % Pure black-and-white horizontal spine
+  \draw[RuleStrong, line width=\lwAccent] (1.2, 4.4) -- (27.2, 4.4);
 
-  % Milestone nodes
-  \fill[ConfirmedLine] (4.0, 4.4) circle (5pt);
-  \fill[UnclearLine] (14.2, 4.4) circle (5pt);
-  \fill[SlateLine] (24.4, 4.4) circle (5pt);
+  % Neutral monochrome markers (solid black, mid-gray, hollow white)
+  \fill[Ink] (4.2, 4.4) circle (4.8pt);
+  \fill[BarMid] (14.2, 4.4) circle (4.8pt);
+  \draw[Ink, line width=\lwPrimary, fill=PaperCard] (24.2, 4.4) circle (4.8pt);
 
-  % Horizon labels above spine
-  \node[font=\sffamily\bfseries\fontsize{8}{9}\selectfont, text=ConfirmedFg] at (4.0, 5.1) {PHASE 1 \textperiodcentered{} WEEKS 1--3};
-  \node[font=\sffamily\bfseries\fontsize{8}{9}\selectfont, text=UnclearFg] at (14.2, 5.1) {PHASE 2 \textperiodcentered{} MONTHS 1--2};
-  \node[font=\sffamily\bfseries\fontsize{8}{9}\selectfont, text=SlateLine] at (24.4, 5.1) {PHASE 3 \textperiodcentered{} MONTHS 2--4};
+  % Horizon labels
+  \node[font=\sffamily\bfseries\fontsize{7.8}{9}\selectfont, text=Ink] at (4.2, 5.05) {PHASE 1 \textperiodcentered{} WEEKS 1 TO 3};
+  \node[font=\sffamily\bfseries\fontsize{7.8}{9}\selectfont, text=InkBody] at (14.2, 5.05) {PHASE 2 \textperiodcentered{} MONTHS 1 TO 2};
+  \node[font=\sffamily\bfseries\fontsize{7.8}{9}\selectfont, text=InkMuted] at (24.2, 5.05) {PHASE 3 \textperiodcentered{} MONTHS 2 TO 4};
 
   % Vertical stems
-  \draw[RuleStrong, line width=\lwSecondary] (4.0, 4.18) -- (4.0, 3.6);
-  \draw[RuleStrong, line width=\lwSecondary] (14.2, 4.18) -- (14.2, 3.6);
-  \draw[RuleStrong, line width=\lwSecondary] (24.4, 4.18) -- (24.4, 3.6);
+  \draw[RuleMid, line width=\lwSecondary] (4.2, 4.18) -- (4.2, 3.6);
+  \draw[RuleMid, line width=\lwSecondary] (14.2, 4.18) -- (14.2, 3.6);
+  \draw[RuleMid, line width=\lwSecondary] (24.2, 4.18) -- (24.2, 3.6);
 
-  % Cards below spine
-  \node[nodeBox, anchor=north, text width=7.9cm, inner sep=10pt] at (4.0, 3.6) {
-    \textbf{\fontsize{9.6}{12}\selectfont 1. Shareable Read-Only Brief Link}\\[4pt]
-    Encode reviewed briefs and questions into a compressed URL fragment (\texttt{\#brief=...}) or optional encrypted snapshot so clients confirm each TBC chip directly without creating accounts.\\[6pt]
-    {\color{InkMuted}\textbf{Why first:} Removes copy-paste back-and-forth when resolving 3--7 open questions.}\\[3pt]
-    {\color{ConfirmedFg}\textbf{Exit check:} Round-trip lossless encode/decode, $<$ 10 KB URL warning, client reply imports back to Confirmed.}
+  % Plain white cards with thin neutral borders (no tint/color)
+  \node[rectangle, rounded corners=2pt, draw=RuleHair, line width=\lwSecondary, fill=PaperCard, anchor=north, text width=7.9cm, inner sep=10pt, align=left] at (4.2, 3.6) {
+    {\bfseries\fontsize{9.5}{12}\selectfont\color{Ink}1. Shareable Brief Link}\\[5pt]
+    {\fontsize{8.5}{12}\selectfont\color{InkBody}Encode reviewed briefs and questions into a URL fragment so clients answer open items without accounts.}\\[7pt]
+    {\fontsize{7.8}{10.5}\selectfont\color{InkMuted}Exit: lossless round-trip and warning above 10 KB.}
   };
 
-  \node[nodeBox, anchor=north, text width=7.9cm, inner sep=10pt] at (14.2, 3.6) {
-    \textbf{\fontsize{9.6}{12}\selectfont 2. 50-Sample Corpus \& User Study}\\[4pt]
-    Expand \texttt{S01--S10} to 50 anonymized real-world briefs across \mbox{WhatsApp}, email, and Slack (including Hinglish and Tanglish) plus timed pilot tests with 10--15 student freelancers.\\[6pt]
-    {\color{InkMuted}\textbf{Why second:} Validates recall and domain-routing precision outside synthetic fixtures.}\\[3pt]
-    {\color{UnclearFg}\textbf{Exit check:} Maintain 100\% Exact-Quote Accuracy, 0\% False Confirmations, and publish recall/F1.}
+  \node[rectangle, rounded corners=2pt, draw=RuleHair, line width=\lwSecondary, fill=PaperCard, anchor=north, text width=7.9cm, inner sep=10pt, align=left] at (14.2, 3.6) {
+    {\bfseries\fontsize{9.5}{12}\selectfont\color{Ink}2. 50-Sample User Study}\\[5pt]
+    {\fontsize{8.5}{12}\selectfont\color{InkBody}Expand tests to 50 real anonymized chats (including Hinglish and Tanglish) with 10 to 15 freelancers.}\\[7pt]
+    {\fontsize{7.8}{10.5}\selectfont\color{InkMuted}Exit: keep 100\% exact quotes, 0\% false confirms.}
   };
 
-  \node[nodeBox, anchor=north, text width=7.9cm, inner sep=10pt] at (24.4, 3.6) {
-    \textbf{\fontsize{9.6}{12}\selectfont 3. One-Click PDF Brief \& Scope Diff}\\[4pt]
-    Generate a clean client sign-off PDF directly in the browser with Confirmed items, Exclusions, and a Scope Change Diff whenever a client sends a revised chat thread later.\\[6pt]
-    {\color{InkMuted}\textbf{Why third:} Closes the loop from first message to signed scope freeze and change orders.}\\[3pt]
-    {\color{SlateLine}\textbf{Exit check:} Zero server uploads, diff flags added/changed requirements, exports under 200 ms.}
+  \node[rectangle, rounded corners=2pt, draw=RuleHair, line width=\lwSecondary, fill=PaperCard, anchor=north, text width=7.9cm, inner sep=10pt, align=left] at (24.2, 3.6) {
+    {\bfseries\fontsize{9.5}{12}\selectfont\color{Ink}3. Client PDF \& Scope Diff}\\[5pt]
+    {\fontsize{8.5}{12}\selectfont\color{InkBody}Export a sign-off PDF in the browser and compare later client replies against the locked brief.}\\[7pt]
+    {\fontsize{7.8}{10.5}\selectfont\color{InkMuted}Exit: zero uploads, export under 200 ms.}
   };
 \end{tikzpicture}

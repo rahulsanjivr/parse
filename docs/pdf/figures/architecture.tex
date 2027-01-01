@@ -1,105 +1,67 @@
 \begin{tikzpicture}[x=1cm, y=1cm]
-  % Band labels
-  \node[bandLabel, anchor=west] at (0, 6.2) {PASS 1 \textperiodcentered{} LOCAL BROWSER ENGINE (0 BYTES SENT, OFFLINE CAPABLE)};
-  \node[bandLabel, anchor=west] at (8.5, 2.55) {PASS 2 \textperiodcentered{} OPTIONAL EDGE AI (OPT-IN, ZERO-LOG, REDACTED PAYLOAD)};
+  % Band labels (simple, pure black & gray)
+  \node[bandLabel, anchor=west] at (5.0, 6.05) {Local Engine (Offline)};
+  \node[bandLabel, anchor=west] at (5.0, 2.62) {Optional Cloud Check};
 
-  % Horizontal separator rule between Pass 1 and Pass 2
-  \draw[RuleHair, line width=\lwHair] (0, 3.05) -- (28.8, 3.05);
+  % Subtle horizontal separator
+  \draw[RuleHair, line width=\lwHair] (4.8, 3.12) -- (28.4, 3.12);
 
-  % Pass 1 nodes
-  \node[nodeBox, minimum width=3.4cm, minimum height=1.7cm] (raw) at (1.7, 4.9) {
-    \textbf{1. Raw Paste}\\
-    Chat, WhatsApp,\\
-    or email thread\\
-    {\fontsize{6.8}{8}\ttfamily\color{InkMuted}max 24,000 chars}
+  % Left entry box
+  \node[nodeBox, minimum width=3.4cm, minimum height=1.75cm, align=center] (in) at (1.8, 3.12) {
+    \textbf{Client Message}
   };
 
-  \node[nodeBox, minimum width=3.6cm, minimum height=1.7cm] (san) at (6.0, 4.9) {
-    \textbf{2. Sanitize \& Segment}\\
-    DOMPurify plain text\\
-    Shields \texttt{<5} comparators\\
-    {\fontsize{6.8}{8}\ttfamily\color{InkMuted}preserve timestamps}
+  % Pass 1 simple white boxes
+  \node[nodeBox, minimum width=3.0cm, minimum height=1.25cm, align=center] (san) at (6.5, 4.75) {
+    \textbf{Sanitize}
+  };
+  \node[nodeBox, minimum width=3.0cm, minimum height=1.25cm, align=center] (dom) at (10.7, 4.75) {
+    \textbf{6 Domains}
+  };
+  \node[nodeBox, minimum width=3.5cm, minimum height=1.25cm, align=center] (ext) at (15.15, 4.75) {
+    \textbf{Extract \& Rules}
+  };
+  \node[nodeGate, minimum width=3.3cm, minimum height=1.25cm, align=center] (gate) at (20.0, 4.75) {
+    \textbf{Verify Gate}
+  };
+  \node[nodeBox, minimum width=3.8cm, minimum height=1.25cm, align=center] (out) at (25.4, 4.75) {
+    \textbf{Split-Pane Brief}
   };
 
-  \node[nodeBox, minimum width=3.5cm, minimum height=1.7cm] (rt) at (10.4, 4.9) {
-    \textbf{3. Domain Router}\\
-    6 project types\\
-    67 checklist fields\\
-    {\fontsize{6.8}{8}\ttfamily\color{InkMuted}1-click override}
+  % Pass 2 simple white boxes
+  \node[nodeBox, minimum width=3.0cm, minimum height=1.25cm, align=center] (pii) at (6.5, 1.45) {
+    \textbf{Mask PII}
+  };
+  \node[nodeBox, minimum width=3.0cm, minimum height=1.25cm, align=center] (prev) at (10.7, 1.45) {
+    \textbf{Preview}
+  };
+  \node[nodeBox, minimum width=3.5cm, minimum height=1.25cm, align=center] (ai) at (15.15, 1.45) {
+    \textbf{Adaption AI}
+  };
+  \node[font=\sffamily\fontsize{6.8}{8}\selectfont, text=InkMuted, anchor=north] at (15.15, 0.72) {
+    fallback: Workers AI
+  };
+  \node[nodeDashed, minimum width=3.8cm, minimum height=1.25cm, align=center] (rej) at (25.4, 1.45) {
+    \textbf{Rejected}
   };
 
-  \node[nodeBox, minimum width=4.3cm, minimum height=1.7cm] (loc) at (15.1, 4.9) {
-    \textbf{4. Local Extractor}\\
-    wink-nlp POS + chrono\\
-    60+ lexicon, Hinglish,\\
-    {\fontsize{6.8}{8}\ttfamily\color{InkMuted}DST override, Lakh/USD}
-  };
-
-  \node[nodeGate, minimum width=4.1cm, minimum height=1.7cm] (gate) at (20.3, 4.9) {
-    \textbf{5. UTF-16 Verify Gate}\\
-    Exact slice equality\\
-    Surrogate-pair guard\\
-    {\fontsize{6.8}{8}\ttfamily\color{ConfirmedFg}no fuzzy Confirmed}
-  };
-
-  \node[nodeNeutral, minimum width=4.4cm, minimum height=1.7cm] (out) at (25.6, 4.9) {
-    \textbf{6. Verified Workspace}\\
-    Confirmed / Unclear /\\
-    Missing, Brief (TBC),\\
-    {\fontsize{6.8}{8}\ttfamily\color{InkMuted}Checklist + $\le$7 Qs}
-  };
+  % Entry arrows
+  \draw[flowArrow] (in.east) -- ++(0.65, 0) |- (san.west);
+  \draw[flowDashed] (in.east) -- ++(0.65, 0) |- (pii.west);
 
   % Pass 1 arrows
-  \draw[flowArrow] (raw.east) -- (san.west);
-  \draw[flowArrow] (san.east) -- (rt.west);
-  \draw[flowArrow] (rt.east) -- (loc.west);
-  \draw[flowArrow] (loc.east) -- (gate.west);
-  \draw[flowConfirmed] (gate.east) -- (out.west);
+  \draw[flowArrow] (san.east) -- (dom.west);
+  \draw[flowArrow] (dom.east) -- (ext.west);
+  \draw[flowArrow] (ext.east) -- (gate.west);
+  \draw[flowPrimary] (gate.east) -- (out.west);
 
-  % Pass 2 nodes
-  \node[nodeWarn, minimum width=4.2cm, minimum height=1.6cm] (pii) at (6.0, 1.35) {
-    \textbf{A. Local PII Redactor}\\
-    Email, +91 phone, UPI,\\
-    GSTIN, tokenized URL\\
-    {\fontsize{6.8}{8}\ttfamily\color{UnclearFg}reversible offset map}
-  };
+  % Pass 2 arrows
+  \draw[flowDashed] (pii.east) -- (prev.west);
+  \draw[flowDashed] (prev.east) -- (ai.west);
+  \draw[flowArrow] (ai.east) -| (gate.south);
+  \draw[flowDashed] (gate.south east) -- ++(0.4, -0.4) |- (rej.west);
 
-  \node[nodeBox, minimum width=4.0cm, minimum height=1.6cm] (consent) at (11.1, 1.35) {
-    \textbf{B. Consent Preview}\\
-    User inspects exact\\
-    redacted text before\\
-    {\fontsize{6.8}{8}\ttfamily\color{InkMuted}any network request}
-  };
-
-  \node[nodeNeutral, minimum width=5.2cm, minimum height=1.6cm] (edge) at (16.7, 1.35) {
-    \textbf{C. Cloudflare Worker Proxy}\\
-    Stateless, zero-log, CORS allowlist\\
-    \texttt{<client\_message\_literal>} guard\\
-    {\fontsize{6.8}{8}\ttfamily\color{InkMuted}Llama 3.1 8B -> Mistral Small}
-  };
-
-  \node[nodeReject, minimum width=4.4cm, minimum height=1.6cm] (rej) at (25.6, 1.35) {
-    \textbf{Rejected Claims Log}\\
-    Paraphrased, missing,\\
-    or negated quotes\\
-    {\fontsize{6.8}{8}\ttfamily\color{MissingFg}blocked from brief}
-  };
-
-  % Pass 2 routing
-  \draw[flowArrow] (san.south) -- (pii.north);
-  \draw[flowArrow] (pii.east) -- (consent.west);
-  \draw[flowArrow] (consent.east) -- (edge.west);
-  \draw[flowArrow] (edge.east) -| (gate.south);
-  \draw[flowAccent] (gate.south east) -- ++(0.35, -0.35) |- (rej.west);
-
-  % Small routing annotation
-  \node[font=\sffamily\fontsize{6.9}{8.5}\selectfont, text=InkMuted, fill=Paper, inner xsep=3pt] at (19.65, 2.72) {
-    candidates re-checked on client
-  };
-  \node[font=\sffamily\fontsize{6.9}{8.5}\selectfont, text=MissingFg, fill=Paper, inner xsep=3pt] at (22.3, 1.65) {
-    fail gate
-  };
-  \node[font=\sffamily\fontsize{6.9}{8.5}\selectfont, text=ConfirmedFg, fill=Paper, inner xsep=3pt] at (22.9, 5.25) {
-    pass
-  };
+  % Minimal labels
+  \node[font=\sffamily\fontsize{7}{8}\selectfont, text=Ink, fill=Paper, inner xsep=3pt] at (22.65, 5.1) {pass};
+  \node[font=\sffamily\fontsize{7}{8}\selectfont, text=InkMuted, fill=Paper, inner xsep=3pt] at (22.45, 1.76) {fail};
 \end{tikzpicture}

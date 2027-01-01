@@ -3,10 +3,10 @@
 \usepackage[
   paperwidth=960bp,
   paperheight=540bp,
-  left=44bp,
-  right=44bp,
-  top=36bp,
-  bottom=32bp,
+  left=48bp,
+  right=48bp,
+  top=38bp,
+  bottom=30bp,
   includehead=false,
   includefoot=false
 ]{geometry}
@@ -14,11 +14,12 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath}
-\usepackage{tgpagella}
-\usepackage[scale=0.92]{tgheros}
+\usepackage[scale=0.95]{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
 \renewcommand{\ttdefault}{lmtt}
 \pdfgentounicode=1
 
+\usepackage{graphicx}
 \usepackage{microtype}
 \usepackage{booktabs}
 \usepackage{tabularx}
@@ -37,59 +38,44 @@
   colorlinks=true,
   urlcolor=InkBody,
   linkcolor=Ink,
-  pdfauthor={Rahul Sanjiv R -- Team DREAM},
-  pdftitle={PARSE -- Project Ambiguity Review \& Scope Extractor (MeetAndHack Round 2)},
-  pdfsubject={BriefReady Problem Statement -- Final Product Report}
+  pdfauthor={Rahul Sanjiv R (Team DREAM)},
+  pdftitle={PARSE: Final Report},
+  pdfsubject={Final Report}
 }
 
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0pt}
 
-% Warm paper full-bleed background on every page
+% Pure white background on every page (strictly monochrome)
 \AddToShipoutPictureBG{%
   \AtPageLowerLeft{%
     \color{Paper}\rule{\paperwidth}{\paperheight}%
   }%
 }
 
-% Editorial header & footer helpers
-\newcommand{\SlideHeader}[2]{%
-  \noindent
-  \begin{minipage}[t]{0.78\textwidth}
-    {\sffamily\fontsize{7.6}{9}\selectfont\color{InkMuted}\textbf{#1}}\\[4pt]
-    {\rmfamily\bfseries\fontsize{22}{26}\selectfont\color{Ink}#2}
-  \end{minipage}%
-  \begin{minipage}[t]{0.22\textwidth}
-    \raggedleft
-    {\sffamily\bfseries\fontsize{10.5}{12}\selectfont\color{Ink}PARSE\textcolor{MissingLine}{.}}
-  \end{minipage}\par
-  \vspace{7pt}
-  {\color{RuleHair}\rule{\textwidth}{\lwSecondary}}\par
-  \vspace{14pt}
+% Minimal header and page number (no kickers, no rules, no stamps)
+\newcommand{\PageHead}[1]{%
+  \noindent{\bfseries\fontsize{20}{25}\selectfont\color{Ink}#1}\par
+  \vspace{20pt}
 }
 
-\newcommand{\SlideFooter}[1]{%
+\newcommand{\PageNum}[1]{%
   \vfill
-  {\color{RuleHair}\rule{\textwidth}{\lwHair}}\par
-  \vspace{5pt}
-  \noindent
-  {\sffamily\fontsize{7.2}{9}\selectfont\color{InkMuted}PARSE \textperiodcentered{} BriefReady (MeetAndHack Round 2) \textperiodcentered{} Team DREAM --- Rahul Sanjiv R}%
-  \hfill
-  {\ttfamily\fontsize{7.2}{9}\selectfont\color{InkMuted}#1 / 12}%
+  \noindent\hfill{\fontsize{7.8}{9}\selectfont\color{InkMuted}#1 / 12}%
 }
 
 \newcommand{\SubHead}[1]{%
-  {\sffamily\bfseries\fontsize{9.6}{12}\selectfont\color{Ink}#1}\par\vspace{5pt}
+  {\bfseries\fontsize{9.6}{12}\selectfont\color{Ink}#1}\par\vspace{5pt}
 }
 
 \newcommand{\BodyText}[1]{%
-  {\rmfamily\fontsize{9.8}{14.2}\selectfont\color{InkBody}#1}
+  {\fontsize{9.4}{13.8}\selectfont\color{InkBody}#1}
 }
 
-\newcommand{\CompactList}[1]{%
-  \begin{itemize}[leftmargin=12pt, itemsep=3.5pt, topsep=2pt, parsep=0pt]
-    \rmfamily\fontsize{9.4}{13.4}\selectfont\color{InkBody}
+\newcommand{\PlainList}[1]{%
+  \begin{itemize}[leftmargin=12pt, itemsep=4pt, topsep=2pt, parsep=0pt]
+    \fontsize{9.1}{13.2}\selectfont\color{InkBody}
     #1
   \end{itemize}
 }
@@ -100,183 +86,156 @@
 \begin{document}
 
 % ==========================================================================
-% PAGE 1: COVER
+% PAGE 1: COVER (pure black and white, zero bottom baseline line)
 % ==========================================================================
-\vspace*{28bp}
+\vspace*{155bp}
 \noindent
-{\sffamily\bfseries\fontsize{8.5}{11}\selectfont\color{InkMuted}MeetAndHack Hackathon \textperiodcentered{} Round 2 Final Product Report \textperiodcentered{} BriefReady Problem Statement}
-
-\vspace{46bp}
-\noindent
-{\rmfamily\bfseries\fontsize{76}{78}\selectfont\color{Ink}PARSE\textcolor{MissingLine}{.}}
-
-\vspace{10bp}
-\noindent
-{\rmfamily\fontsize{20}{26}\selectfont\color{InkBody}Project Ambiguity Review \& Scope Extractor}
-
-\vspace{16bp}
-\noindent
-\begin{minipage}{0.68\textwidth}
-  {\rmfamily\fontsize{11.5}{16.8}\selectfont\color{InkBody}
-  Turns a raw WhatsApp chat, email, or Slack message into an editable brief with exact UTF-16 source quotes, locked \texttt{To be confirmed} fields, a deliverables checklist, and prioritized client questions. Every claim passes a deterministic verification gate before entering the brief.}
+\begin{minipage}[c]{0.56\textwidth}
+  {\bfseries\fontsize{64}{66}\selectfont\color{Ink}PARSE.}\\[12pt]
+  {\fontsize{16}{21}\selectfont\color{InkMuted}Project Ambiguity Review \& Scope Extractor}\\[10pt]
+  {\fontsize{9.6}{13}\selectfont\color{InkMuted}Final Report}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{0.39\textwidth}
+  {\bfseries\fontsize{22}{26}\selectfont\color{Ink}Team DREAM}\\[14pt]
+  {\fontsize{9.4}{15.5}\selectfont
+  \begin{tabular}{@{} l @{\hspace{18pt}} l @{}}
+    {\color{InkMuted}Participant} & {\bfseries\color{Ink}Rahul Sanjiv R} \\
+    {\color{InkMuted}Institution} & {\color{InkBody}Amrita Vishwa Vidyapeetham, Coimbatore} \\
+    {\color{InkMuted}Live App} & \href{https://parse.rahulsanjivr.me}{\ttfamily\fontsize{8.5}{12}\selectfont\color{InkBody}parse.rahulsanjivr.me} \\
+    {\color{InkMuted}Repository} & \href{https://github.com/rahulsanjivr/parse}{\ttfamily\fontsize{8.5}{12}\selectfont\color{InkBody}github.com/rahulsanjivr/parse} \\
+    {\color{InkMuted}License} & {\color{InkBody}Apache-2.0} \\
+  \end{tabular}}
 \end{minipage}
 
-\vspace{54bp}
-{\color{RuleStrong}\rule{\textwidth}{\lwSecondary}}
-\vspace{14bp}
-
-\noindent
-\begin{minipage}[t]{0.25\textwidth}
-  {\sffamily\bfseries\fontsize{7.5}{9}\selectfont\color{InkMuted}TEAM \& BUILDER}\\[4pt]
-  {\rmfamily\fontsize{10.5}{14}\selectfont\color{Ink}\textbf{Team DREAM}\\Rahul Sanjiv R (solo)\\Amrita Vishwa Vidyapeetham}
-\end{minipage}%
-\begin{minipage}[t]{0.28\textwidth}
-  {\sffamily\bfseries\fontsize{7.5}{9}\selectfont\color{InkMuted}LIVE APPLICATION}\\[4pt]
-  {\ttfamily\fontsize{8.6}{13}\selectfont\color{Ink}\href{https://parse.rahulsanjivr.me}{parse.rahulsanjivr.me}\\
-  {\rmfamily\fontsize{8.8}{12}\selectfont\color{InkMuted}Optional edge AI proxy on Workers}}
-\end{minipage}%
-\begin{minipage}[t]{0.28\textwidth}
-  {\sffamily\bfseries\fontsize{7.5}{9}\selectfont\color{InkMuted}SOURCE REPOSITORY}\\[4pt]
-  {\ttfamily\fontsize{8.6}{13}\selectfont\color{Ink}\href{https://github.com/rahulsanjivr/parse}{github.com/rahulsanjivr/parse}\\
-  {\rmfamily\fontsize{8.8}{12}\selectfont\color{InkMuted}Public, MIT-compatible build}}
-\end{minipage}%
-\begin{minipage}[t]{0.19\textwidth}
-  {\sffamily\bfseries\fontsize{7.5}{9}\selectfont\color{InkMuted}ROUND 2 WINDOW}\\[4pt]
-  {\rmfamily\fontsize{10}{14}\selectfont\color{Ink}31 Dec 2026 -- 2 Jan 2027\\
-  {\fontsize{8.8}{12}\selectfont\color{InkMuted}Submitted once, leader}}
-\end{minipage}
-
-\vfill
-\noindent
-{\sffamily\fontsize{7.6}{10}\selectfont\color{InkMuted}
-Verified baseline: 6 project domains (67 checklist fields) \textperiodcentered{} 100.0\% Exact-Quote Accuracy (56/56 spans) \textperiodcentered{} 0\% False-Confirmation Rate \textperiodcentered{} 2.4 ms warm P50 local latency \textperiodcentered{} 16/16 unit tests passing}
 \newpage
 
 % ==========================================================================
-% PAGE 2: PROBLEM, USERS & DISCLOSURE IMPRESSUM
+% PAGE 2: CONTEXT, USERS & AI DISCLOSURE
 % ==========================================================================
-\SlideHeader{01 \textperiodcentered{} Context \& Submission Integrity}{Problem, Target Users, and Rule 5--7 Disclosure}
-
-\noindent
-\begin{minipage}[t]{0.47\textwidth}
-  \SubHead{Why vague briefs break projects}
-  \BodyText{Freelancers and small studios rarely receive formal specifications. Requests arrive as informal chat bursts such as ``Build a modern e-commerce website quickly.'' Pages, ownership of copy and hosting, revision limits, payment integrations, and exact dates remain unstated. When builders or generic AI assistants silently fill those gaps with plausible defaults, both sides proceed on conflicting expectations.}\par
-  \vspace{12pt}
-
-  \SubHead{Intended users and setting}
-  \CompactList{
-    \item \textbf{Solo freelancers \& student builders} quoting website, web app, design, automation, content, or backend jobs from WhatsApp and email.
-    \item \textbf{Small agencies (2--8 people)} running discovery calls who need a repeatable pre-quote checklist before issuing a fixed-price proposal.
-    \item \textbf{Zero-integration fit:} runs in any modern browser with no CRM, Slack bot, OAuth login, or client account required.
-  }\par
-  \vspace{12pt}
-
-  \SubHead{Core Round 2 product rule}
-  \BodyText{Nothing enters the Confirmed column unless an exact UTF-16 substring from the pasted message backs it. Unstated fields stay locked as \texttt{To be confirmed} chips that resist accidental deletion, and clients receive up to 7 prioritized, option-framed questions ready for WhatsApp or Markdown.}
-\end{minipage}%
-\hfill
-\begin{minipage}[t]{0.49\textwidth}
-  \SubHead{Rule 5--7 disclosure \& third-party components}
-  {\sffamily\fontsize{7.8}{10.4}\selectfont\color{InkBody}
-  \begin{tabular}{@{} L{3.6cm} L{4.7cm} L{3.7cm} @{}}
-    \toprule
-    \textbf{Component} & \textbf{Role in PARSE} & \textbf{License / Origin} \\
-    \midrule
-    React 18 + Vite 6 & Split-pane UI shell and bundling & MIT, open source \\
-    wink-nlp + lite model & Client-side POS tagging (\texttt{support}) & MIT, 1.03 MB gzip chunk \\
-    chrono-node 2.7 & Dual-locale date \& clash checks & MIT, open source \\
-    DOMPurify 3.2 & Plain-text XSS sanitization & Apache-2.0 / MPL-2.0 \\
-    Vitest + Playwright & Unit, KPI, and cold-judge E2E tests & MIT / Apache-2.0 \\
-    Cloudflare Workers AI & Optional zero-log Pass 2 proxy & Llama 3.1 8B / Mistral Small \\
-    Vercel hosting & Static SPA deployment \& CSP headers & Commercial free tier \\
-    TeX Gyre / LM Mono & Typography for this PDF report & GUST / LPPL \\
-    \bottomrule
-  \end{tabular}}\par
-  \vspace{10pt}
-
-  \SubHead{Build-window \& AI assistance statement}
-  \BodyText{All application code, lexicons, checklists, tests, Worker proxy, and documentation were created inside the Round 2 window (31 December 2026 -- 2 January 2027) in \texttt{rahulsanjivr/parse}. AI-assisted tooling supported code scaffolding, test drafting, and LaTeX typesetting review. Every final technical choice, verification run, and Round 1 comparison was reviewed and verified locally. No reused proprietary template or prior codebase was copied.}
-\end{minipage}
-
-\SlideFooter{2}
-\newpage
-
-% ==========================================================================
-% PAGE 3: DUAL-PASS ARCHITECTURE
-% ==========================================================================
-\SlideHeader{02 \textperiodcentered{} Technical Architecture}{Dual-Pass Pipeline with Shared UTF-16 Verification Gate}
-
-\noindent
-\BodyText{Pass 1 runs entirely inside the browser with zero network requests and handles every core workflow offline. Pass 2 is strictly opt-in: users inspect the redacted payload first, send it through a stateless zero-log Cloudflare Worker, and every returned item still passes the exact same client-side verification gate before appearing in the workspace.}
-
-\vspace{18bp}
-\begin{center}
-  \input{figures/architecture.tex}
-\end{center}
-\vspace{14bp}
-
-\noindent
-\begin{minipage}[t]{0.31\textwidth}
-  \SubHead{Exact-slice invariant}
-  \BodyText{Every Confirmed or Unclear card stores \texttt{startOffset} and \texttt{endOffset}. \texttt{verifyCandidateSpan()} requires \texttt{input.slice(s, e) === quote}, rejects surrogate-pair splits, and allows only lossless whitespace or smart-quote remapping. Zero fuzzy edits pass as Confirmed.}
-\end{minipage}%
-\hfill
-\begin{minipage}[t]{0.31\textwidth}
-  \SubHead{Negation \& polarity guard}
-  \BodyText{A phrase preceded by negation cues (``no online payments'', ``don't need login'') cannot populate a Confirmed requirement. Local rules inspect the immediate clause window and route ambiguous polarity to Unclear or negative constraint logging.}
-\end{minipage}%
-\hfill
-\begin{minipage}[t]{0.31\textwidth}
-  \SubHead{Clean offline fallback}
-  \BodyText{If the optional Worker is unset, rate-limited (HTTP 429), offline, or returns malformed JSON, Pass 2 surfaces a brief status notice and leaves the verified local brief, edits, and checklist intact.}
-\end{minipage}
-
-\SlideFooter{3}
-\newpage
-
-% ==========================================================================
-% PAGE 4: UI SCHEMATIC
-% ==========================================================================
-\SlideHeader{03 \textperiodcentered{} Interface Design}{Split-Pane Drafting Workspace Schematic}
-
-\noindent
-\BodyText{The first viewport opens straight into the working tool with no marketing banner, tracked uppercase eyebrows, or filler cards. Warm paper contrast (\texttt{\#FAF9F6}) mirrors an editorial copy-editing table, and a single light/dark toggle switches semantic CSS tokens across both panes.}
-
-\vspace{4bp}
-\begin{center}
-  \input{figures/ui-schematic.tex}
-\end{center}
-\vspace{4bp}
-
-\noindent
-\begin{minipage}[t]{0.32\textwidth}
-  \SubHead{CSS Custom Highlight API}
-  \BodyText{Underlined quotes render via \texttt{CSS.highlights} over one immutable text node, preventing DOM mutation bugs and preserving copy-paste. Unsupported browsers drop to a non-mutating React slice fallback with keyboard activation.}
-\end{minipage}%
-\hfill
-\begin{minipage}[t]{0.32\textwidth}
-  \SubHead{Locked TBC protection}
-  \BodyText{Unresolved brief rows render as dashed \texttt{To be confirmed} chips. Pressing Backspace or Delete pulses the chip without erasing it. Clicking opens an inline input that flips to Confirmed only after non-empty entry.}
-\end{minipage}%
-\hfill
-\begin{minipage}[t]{0.32\textwidth}
-  \SubHead{Cold-start clarity}
-  \BodyText{Empty submits show an inline validation alert rather than blank output. Five quick samples plus a collapsible drawer of all 11 scenarios let a judge test complex overrides and PII masking in one click.}
-\end{minipage}
-
-\SlideFooter{4}
-\newpage
-
-% ==========================================================================
-% PAGE 5: CHECKLISTS, AMBIGUITY & OVERRIDES
-% ==========================================================================
-\SlideHeader{04 \textperiodcentered{} Deterministic NLP Engine}{67-Field Domain Checklists, Hinglish Cues, and Override Logic}
+\PageHead{Vague client messages force freelancers to guess scope and absorb unpaid rework.}
 
 \noindent
 \begin{minipage}[t]{0.46\textwidth}
-  \SubHead{Six project domains (67 canonical checks)}
-  {\sffamily\fontsize{8.2}{11.2}\selectfont\color{InkBody}
-  \begin{tabular}{@{} L{3.8cm} R{1.4cm} L{5.4cm} @{}}
+  \SubHead{Problem}
+  \BodyText{Freelancers and small studios rarely receive written specifications. Requests arrive as short WhatsApp chats or emails such as ``Build a modern e-commerce website quickly.'' Page counts, hosting ownership, copy delivery, revision limits, payment integrations, and exact calendar dates stay unstated. When builders or default AI assistants fill those blanks with guesses, both sides move forward on conflicting expectations.}\par
+  \vspace{14pt}
+
+  \SubHead{Users}
+  \BodyText{Solo freelancers and student builders use PARSE to quote website, web app, design, automation, content, and backend work sent over chat or email. Small studios (2 to 8 people) run it before discovery calls as a repeatable pre-quote check. Everything executes in a standard browser with no CRM, Slack bot, login, or client account required.}\par
+  \vspace{14pt}
+
+  \SubHead{Rule}
+  \BodyText{Nothing enters the Confirmed column unless an exact UTF-16 substring from the pasted message backs it. Unstated fields stay locked as dashed \texttt{To be confirmed} chips, and clients receive up to 7 prioritized, option-framed questions ready to copy into WhatsApp, Markdown, or JSON.}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.50\textwidth}
+  \SubHead{Stack}
+  {\fontsize{8.0}{10.8}\selectfont\color{InkBody}
+  \begin{tabular}{@{} L{3.5cm} L{4.8cm} L{3.6cm} @{}}
+    \toprule
+    \textbf{Component} & \textbf{Role in PARSE} & \textbf{License / Origin} \\
+    \midrule
+    React 18, Vite 6, TS 5 & UI shell and production build & MIT, open source \\
+    wink-nlp + lite model & Idle-loaded POS check (\texttt{support}) & MIT, 1.01 MB gzip chunk \\
+    chrono-node 2.7 & Dual-locale date and clash parsing & MIT, open source \\
+    DOMPurify 3.2 & Plain-text XSS sanitization & Apache-2.0 / MPL-2.0 \\
+    Vitest, Playwright & Unit, KPI, and E2E verification & MIT / Apache-2.0 \\
+    Adaption AI & Primary Pass 2 (\texttt{api/review.ts}) & \texttt{gemma-4-26b-a4b-it} \\
+    Cloudflare Workers AI & Stateless zero-log fallback proxy & Llama 3.1 8B / Mistral Small \\
+    Vercel & Static SPA, Node.js API, CSP & Commercial free tier \\
+    TeX Gyre Heros, LM Mono & Typesetting for this PDF report & GUST / LPPL \\
+    \bottomrule
+  \end{tabular}}\par
+  \vspace{14pt}
+
+  \SubHead{AI Use}
+  \BodyText{All code, lexicons, checklists, tests, serverless proxy, Worker fallback, and documentation were built inside \texttt{rahulsanjivr/parse}. AI coding assistants were used to accelerate implementation and test scaffolding, while the problem research, system architecture, verification design, Adaption AI integration/evaluation, and all manual review and stress-testing were done by me.}
+\end{minipage}
+
+\PageNum{2}
+\newpage
+
+% ==========================================================================
+% PAGE 3: SIMPLE DUAL-PASS FLOWCHART
+% ==========================================================================
+\PageHead{Every extracted claim passes one exact-quote check before entering the brief.}
+
+\noindent
+\BodyText{By default, everything runs in the browser with no network calls. The optional cloud check masks personal data first, asks Adaption AI (falling back to Workers AI) for missed points, and re-checks every quote locally.}
+
+\vspace{26bp}
+\begin{center}
+  \input{figures/architecture.tex}
+\end{center}
+\vspace{22bp}
+
+\noindent
+\begin{minipage}[t]{0.31\textwidth}
+  \SubHead{Exact Match}
+  \BodyText{Every Confirmed or Unclear card links to an exact slice of the original text. Paraphrased or invented lines are rejected before they reach the brief.}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.31\textwidth}
+  \SubHead{Exclusions}
+  \BodyText{Direct denials (``NO payment gateway'', ``login vendam'', ``SEO vaddu'') are saved as Confirmed out of scope, so excluded work never creates false tasks.}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.31\textwidth}
+  \SubHead{Fallback}
+  \BodyText{If the cloud key is missing, rate-limited, or offline, PARSE falls back to Cloudflare Workers AI and then to local results without losing any edits.}
+\end{minipage}
+
+\PageNum{3}
+\newpage
+
+% ==========================================================================
+% PAGE 4: WORKSPACE SCREENSHOT
+% ==========================================================================
+\PageHead{A monochrome split-pane workspace separates source wording from audited scope.}
+
+\noindent
+\begin{minipage}[t]{0.31\textwidth}
+  \vspace{0pt}
+  \SubHead{1. Paste}
+  \BodyText{Paste a raw WhatsApp, Slack, or email thread into Source (click inside at any time to edit). Three text-only examples fill the editor without opening stale output.}\par
+  \vspace{12pt}
+
+  \SubHead{2. Audit}
+  \BodyText{Box view is default. Each row shows exact UTF-16 quotes, message index, inline status icons, and an Edit button. Highlight any phrase and click \texttt{+ Term} to add local dictionary rules.}\par
+  \vspace{12pt}
+
+  \SubHead{3. Brief}
+  \BodyText{Unresolved fields stay locked as dashed \texttt{To be confirmed} chips guarded against accidental Backspace or Delete. Inline edits on Audit cards promote Unclear fields and sync live with an \texttt{EDITED} badge.}\par
+  \vspace{12pt}
+
+  \SubHead{4. Export}
+  \BodyText{Copy up to 7 option-framed questions for WhatsApp, Markdown, or sanitized JSON, or click Verify to inspect the 9-type PII redaction preview before running optional Pass 2.}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.66\textwidth}
+  \vspace{0pt}
+  \setlength{\fboxsep}{0pt}%
+  \setlength{\fboxrule}{0.45pt}%
+  \fcolorbox{RuleMid}{PaperCard}{\includegraphics[width=\dimexpr\linewidth-0.9pt\relax,height=320bp,keepaspectratio]{../assets/parse-workspace.png}}\par
+  \vspace{6pt}
+  {\fontsize{7.5}{10}\selectfont\color{InkMuted}
+  Live workspace screenshot (1440$\times$900): multi-turn Tanglish and English request in default Audit Box view with inline highlights, updated budget (\texttt{1.4 lac} replacing \texttt{50k}), and explicit exclusions.}
+\end{minipage}
+
+\PageNum{4}
+\newpage
+
+% ==========================================================================
+% PAGE 5: CHECKLISTS, LEXICON & EDGE CASES
+% ==========================================================================
+\PageHead{Six project checklists and 164 multilingual cues handle real chat without guesswork.}
+
+\noindent
+\begin{minipage}[t]{0.45\textwidth}
+  \SubHead{Domains}
+  {\fontsize{8.1}{11.4}\selectfont\color{InkBody}
+  \begin{tabular}{@{} L{3.4cm} R{1.3cm} L{5.4cm} @{}}
     \toprule
     \textbf{Project type} & \textbf{Checks} & \textbf{Sample blocker fields} \\
     \midrule
@@ -290,369 +249,295 @@ Verified baseline: 6 project domains (67 checklist fields) \textperiodcentered{}
     \textbf{Total} & \textbf{67} & \textbf{1-click manual domain switch} \\
     \bottomrule
   \end{tabular}}\par
-  \vspace{12pt}
+  \vspace{14pt}
 
-  \SubHead{Ambiguity lexicon \& POS disambiguation}
-  \BodyText{Six Smella/Wiegers ambiguity classes cover roughly 60 English terms: subjective quality (\emph{modern, clean, premium}), effort/time (\emph{ASAP, quickly, simple}), open scope (\emph{etc., if possible, maybe}), absolutes (\emph{100\% secure, bug-free}), unquantified adjectives (\emph{fast, scalable}), and deferred decisions (\emph{decide later, TBD}). A \texttt{wink-nlp} POS guard distinguishes verb ``support'' from noun support scope, and numeric proximity suppresses false flags like ``simple 4-page site'' when count is explicit.}
+  \SubHead{Lexicon}
+  \BodyText{164 lexicon entries cover English ambiguity classes (subjective quality, effort/time, open scope, absolutes, unquantified adjectives, deferred decisions) plus Romanized Indian and global chat cues. An idle-loaded \texttt{wink-nlp} POS guard avoids flagging noun uses of ``support.'' Users add single rules or bulk-paste \texttt{term = meaning} lines via \texttt{+ Term} in local storage.}
 \end{minipage}%
 \hfill
-\begin{minipage}[t]{0.50\textwidth}
-  \SubHead{Edge cases handled deterministically}
-  {\sffamily\fontsize{8.2}{11.2}\selectfont\color{InkBody}
-  \begin{tabular}{@{} L{3.0cm} L{9.0cm} @{}}
+\begin{minipage}[t]{0.51\textwidth}
+  \SubHead{Edge Cases}
+  {\fontsize{8.0}{11.1}\selectfont\color{InkBody}
+  \begin{tabular}{@{} L{3.2cm} L{8.8cm} @{}}
     \toprule
-    \textbf{Condition} & \textbf{Observed engine behavior} \\
+    \textbf{Condition} & \textbf{Behavior} \\
     \midrule
-    Hinglish \& deferred cues & Recognizes \emph{simple sa, jaldi, baad mein dekhenge, flexible hai, humara hoga, kal bhej dunga} (11 patterns) without cloud calls. \\[4pt]
-    Dual-locale date clash & Runs \texttt{chrono.en.strict} vs. \texttt{chrono.en.GB}. Ambiguous inputs like \texttt{10/01} flag Unclear and ask ``10 January or October 1?'' \\[4pt]
-    Timeline conflict & Globally compares launch date against asset delivery across all 6 domains (\texttt{S10}: Friday launch before Wednesday logo). \\[4pt]
-    Indian \& USD budgets & Parses \texttt{Rs. 1.5L} (\texttt{INR 1,50,000}), crore, \texttt{18k}, \texttt{500 dollars}, and \texttt{\$4,500}. Global budget extractor fires on every domain. \\[4pt]
-    Mid-thread DST override & Later client turns replace earlier specs (\texttt{S00}: \emph{25k $\to$ 18k}, \emph{WooCommerce}; \texttt{S02}: \emph{Shopify $\to$ WooCommerce}) and log superseded text. \\[4pt]
-    Question compression & Ranks clashes and blockers first, clusters related gaps, and caps output at 7 option-framed questions with deferred note. \\
+    Multilingual \& typos & Hinglish, Tanglish, Manglish, Tenglish, Kanglish, Marathi, Gujarati, Bengali, Punjabi, Spanish, French, German, Portuguese, Arabizi, and Indonesian cues, plus Damerau-Levenshtein typo matching (\texttt{modren}, \texttt{shopfy}, \texttt{budjet}) quoting exact raw spelling. \\[4pt]
+    Dates \& festivals & Parses ISO, \texttt{YYYY/MM/DD}, \texttt{/}, \texttt{-}, \texttt{.} dates (\texttt{10/01} clash, \texttt{25/03/2027}), explicit times (\texttt{15th Jan 5 PM IST}), durations, \texttt{EOM}, and festival anchors (Diwali, Pongal, Onam) marked Unclear; compares launch vs. asset dates globally. \\[4pt]
+    Budgets \& SLAs & INR (\texttt{1.5L}, \texttt{2 lac}, \texttt{Cr}, \texttt{k}), USD, EUR, GBP, ranges marked Unclear, zero/negative amounts rejected; word/shorthand/list/range pages; managed cloud hosting (\texttt{AWS Lightsail}) and maintenance SLA durations. \\[4pt]
+    Injection \& dedup & Directive clauses and fenced JSON override blocks are masked in equal-length \texttt{scanText} while preserving valid sentences. Repeated vague terms and typo cards collapse to one card with \texttt{($\times$N)} counts. \\[4pt]
+    Brand guards & Corporate names (\texttt{Modern Tech LLC}, \texttt{Clean Energy Corp}, \texttt{Simple Foods Pvt Ltd}, \texttt{ASAP Logistics}) and fillers (\texttt{quick update}, \texttt{fast reply}) are ignored while real vague cues stay flagged. \\
     \bottomrule
-  \end{tabular}}\par
-  \vspace{10pt}
-
-  \SubHead{Honest routing nuance}
-  \BodyText{Keyword-weighted auto-routing occasionally picks a neighboring checklist when a message mixes domains: \texttt{S03} routes to Web App due to ``mobile app'', and \texttt{S10} routes to UI/UX \& Brand because ``logo'' and ``brand colors'' outweigh ``site''. Cross-domain timeline conflicts still fire globally, and the top-bar selector switches checklists in one click.}
+  \end{tabular}}
 \end{minipage}
 
-\SlideFooter{5}
+\PageNum{5}
 \newpage
 
 % ==========================================================================
-% PAGE 6: THREE NAMED UPGRADES
+% PAGE 6: THREE NAMED ROUND 1 UPGRADES
 % ==========================================================================
-\SlideHeader{05 \textperiodcentered{} Shipped Upgrades}{The Three Named Improvements from Round 1 Delivered}
+\PageHead{All three improvements promised in Round 1 are implemented and verified.}
 
 \noindent
-\BodyText{Page 9 of the submitted Round 1 deck (\texttt{PARSE.pdf}) committed to three targeted improvements for the build round. Every one of the three is implemented, unit- or E2E-tested, and active in the deployed workspace.}
+\BodyText{Page 9 of the Round 1 plan (\texttt{Proposed\_Plan.pdf}) named three upgrades. Each is built, tested, and active in the live app.}
 
-\vspace{16bp}
+\vspace{14bp}
 \noindent
-\begin{minipage}[t]{0.31\textwidth}
-  {\color{ConfirmedLine}\rule{\linewidth}{\lwAccent}}\par\vspace{8pt}
-  {\sffamily\bfseries\fontsize{8}{10}\selectfont\color{ConfirmedFg}UPGRADE 1 OF 3}\\[4pt]
-  {\rmfamily\bfseries\fontsize{13.5}{16.5}\selectfont\color{Ink}Two-Way Click Highlight Sync}\par\vspace{8pt}
-  \BodyText{Clicking any underlined phrase in the pasted message scrolls to and focuses the linked Extracted Review card. Clicking a card scrolls the original request back to the exact quote range.}\par\vspace{8pt}
-  \CompactList{
-    \item Uses native CSS Custom Highlight API (\texttt{parse-confirmed}, \texttt{parse-unclear}, \texttt{parse-active}).
-    \item Single registry owner in \texttt{SourcePane} prevents stale highlights on mode toggles.
-    \item Clean React slice fallback with \texttt{data-item-id} for older engines.
-  }
-\end{minipage}%
-\hfill
-\begin{minipage}[t]{0.31\textwidth}
-  {\color{UnclearLine}\rule{\linewidth}{\lwAccent}}\par\vspace{8pt}
-  {\sffamily\bfseries\fontsize{8}{10}\selectfont\color{UnclearFg}UPGRADE 2 OF 3}\\[4pt]
-  {\rmfamily\bfseries\fontsize{13.5}{16.5}\selectfont\color{Ink}0--100 Scope Risk Meter}\par\vspace{8pt}
-  \BodyText{A single horizontal readiness gauge translates unresolved checklist weight into three plain bands: \textbf{Ready to quote} ($\le 20$), \textbf{Clarify first} (21--60), and \textbf{High scope risk} ($> 60$).}\par\vspace{8pt}
-  \CompactList{
-    \item Formula: $(\text{weighted gaps} / \text{max weight}) \times 100$, capped at 100.
-    \item Weights: Blocker 5, High 3, Medium 1; Missing 1.0, Unclear 0.5, Confirmed 0.0, plus 0.5 per extra vague phrase (max 4.0).
-    \item Inline ``Formula'' toggle exposes exact numbers; manual overrides recalculate live.
-  }
-\end{minipage}%
-\hfill
-\begin{minipage}[t]{0.31\textwidth}
-  {\color{MissingLine}\rule{\linewidth}{\lwAccent}}\par\vspace{8pt}
-  {\sffamily\bfseries\fontsize{8}{10}\selectfont\color{MissingFg}UPGRADE 3 OF 3}\\[4pt]
-  {\rmfamily\bfseries\fontsize{13.5}{16.5}\selectfont\color{Ink}Typical AI vs. Strict Mode Diff}\par\vspace{8pt}
-  \BodyText{A top-bar mode switch compares what an unguarded assistant typically invents against what PARSE actually allows into the brief, side by side with the Verification Gate Audit Log.}\par\vspace{8pt}
-  \CompactList{
-    \item Works offline via a deterministic naive baseline (\texttt{naiveBaseline.ts}).
-    \item Updates live with zero-shot cloud claims if the optional Pass 2 check runs.
-    \item Flags 47 silent inventions across \texttt{S00--S10} while Strict Mode permits 0.
-  }
-\end{minipage}
+{\fontsize{8.5}{12.2}\selectfont\color{InkBody}
+\begin{tabular}{@{} L{4.8cm} L{8.6cm} L{9.4cm} @{}}
+  \toprule
+  \textbf{Upgrade} & \textbf{Implementation} & \textbf{Evidence} \\
+  \midrule
+  1. Two-way click highlight sync & Native CSS Custom Highlight API (\texttt{parse-confirmed}, \texttt{parse-unclear}, \texttt{parse-active}) over one immutable text node with a non-mutating React slice fallback. & Clicking a highlighted phrase focuses its Audit card; clicking a card scrolls Source to the exact UTF-16 offset range (Playwright E2E). \\[6pt]
+  2. 0 to 100 Scope Readiness Index & Maps unresolved checklist weight to Ready to quote ($\le 20$), Clarify first (21 to 60), or High scope risk ($> 60$). Blocker 5, High 3, Medium 1; Missing 1.0, Unclear 0.5, extra smells 0.5 (cap 4.0). & Plain-English Formula disclosure shows exact numerator and denominator; inline edits and status overrides recalculate score live. \\[6pt]
+  3. Baseline vs. Verified Diff & Top-bar \texttt{Review} / \texttt{Diff} toggle places standard unverified defaults (\texttt{baselineDiff.ts} or live Pass 2 cloud claims) beside what the verification gate admits. & Flags 47 silent baseline assumptions across \texttt{S00} to \texttt{S10} while Verified mode permits 0 unverified claims. \\
+  \bottomrule
+\end{tabular}}
 
 \vspace{20bp}
+\SubHead{S00 Example}
 \noindent
-\begin{tabular}{@{} L{4.6cm} L{9.4cm} L{9.4cm} @{}}
+{\fontsize{8.4}{11.8}\selectfont\color{InkBody}
+\begin{tabular}{@{} L{5.0cm} L{8.8cm} L{9.0cm} @{}}
   \toprule
-  \textbf{Flagship example (\texttt{S00})} & \textbf{Typical unverified assistant} & \textbf{PARSE Strict Mode} \\
+  \textbf{Requirement} & \textbf{Unverified assistant} & \textbf{PARSE} \\
   \midrule
-  Page count (unstated) & Assumes ``5-page site (Home, About, Shop, Blog, Contact)'' & \textbf{Missing} --- locked as \texttt{To be confirmed} \\
-  Budget (``25k... keep at 18k'') & Often blends or quotes old ``around 25k'' figure & \textbf{Confirmed} --- ``INR 18,000'' (\texttt{[171..189]}), logs override \\
-  Launch (``live by 10/01'') & Silently commits to ``January 10'' or ``October 1'' & \textbf{Unclear} --- asks DD/MM vs. MM/DD before quoting \\
-  Hosting \& content (``later'') & Assumes client provides copy and hosting & \textbf{Unclear} --- flagged deferred; included in Q2 \& Q5 \\
+  Page count (unstated) & Assumes a 5-page site (Home, About, Shop, Blog, Contact) & \textbf{Missing}: locked as \texttt{To be confirmed} \\
+  Budget (``25k... keep at 18k'') & Blends figures or quotes the older ``around 25k'' amount & \textbf{Confirmed}: INR 18,000 (\texttt{[171..189]}), override logged \\
+  Launch (``live by 10/01'') & Silently commits to 10 January or October 1 & \textbf{Unclear}: asks DD/MM vs. MM/DD before quoting \\
+  Hosting \& content (``later'') & Assumes client supplies copy and hosting & \textbf{Unclear}: flagged deferred; routed into Q2 and Q5 \\
   \bottomrule
-\end{tabular}
+\end{tabular}}
 
-\SlideFooter{6}
+\PageNum{6}
 \newpage
 
 % ==========================================================================
-% PAGE 7: RESPONSIBLE DESIGN, SECURITY & ACCESSIBILITY
+% PAGE 7: PRIVACY, SECURITY & ACCESSIBILITY
 % ==========================================================================
-\SlideHeader{06 \textperiodcentered{} Responsible Design}{Privacy, Security Controls, and Accessibility}
+\PageHead{Local-first execution, 9-type PII redaction, and strict CSP protect client data by default.}
 
 \noindent
-\begin{minipage}[t]{0.48\textwidth}
-  \SubHead{Privacy by architecture (DPDP Act 2023 alignment)}
-  \CompactList{
-    \item \textbf{Local-first default:} opening the site, pasting requests, editing briefs, and exporting send 0 bytes over the network.
-    \item \textbf{Client-side PII redaction:} before any optional cloud check, \texttt{piiRedactor.ts} replaces email, phone (\texttt{+91} and global), GSTIN, UPI ID (disambiguated from email), and tokenized URLs with placeholders (\texttt{[REDACTED\_EMAIL]}, etc.) and stores a local reversible offset map.
-    \item \textbf{Consent before egress:} a native \texttt{<dialog>} shows every detected entity and the exact redacted payload before enabling \emph{Send Redacted Copy}.
-    \item \textbf{Browser-only drafts:} \texttt{localStorage} persists drafts and consent timestamps locally; \emph{New Request} clears them cleanly.
-    \item \textbf{Zero-log edge proxy:} Cloudflare Worker sets \texttt{[observability] enabled = false}, stores nothing in KV/D1, and never logs prompt text.
+\begin{minipage}[t]{0.47\textwidth}
+  \SubHead{Privacy}
+  \PlainList{
+    \item Local default: opening the site, pasting requests, editing briefs, and exporting send 0 bytes over the network.
+    \item Client-side masking: \texttt{piiRedactor.ts} hides 9 types (email, phone with serial protection, GSTIN, PAN, IFSC, bank account, Aadhaar, UPI ID, and tokenized URLs) with a local offset map.
+    \item Consent preview: \texttt{PrivacyDialog} shows every detected item and the exact redacted payload before enabling Send Redacted.
+    \item Zero retention: \texttt{api/review.ts} calls Adaption AI with \texttt{store: false}; fallback Worker disables logs with zero KV or D1 storage.
+    \item Browser storage: \texttt{localStorage} holds drafts, theme, consent logs, and custom terms; Reset clears workspace drafts.
   }\par
   \vspace{10pt}
 
-  \SubHead{Honest product boundary}
-  \BodyText{A persistent footer and Guide table state plainly that PARSE is a drafting and clarification aid only. Readiness indices are structural completeness indicators, not legal advice, binding contracts, or financial loss predictions.}
+  \SubHead{Boundary}
+  \BodyText{PARSE is a drafting and clarification aid only. Generated briefs, extracted constraints, and readiness scores are not legal advice and are not binding contracts.}
 \end{minipage}%
 \hfill
-\begin{minipage}[t]{0.48\textwidth}
-  \SubHead{Security controls (OWASP Web \& LLM01)}
-  {\sffamily\fontsize{8.1}{11}\selectfont\color{InkBody}
-  \begin{tabular}{@{} L{3.6cm} L{8.2cm} @{}}
+\begin{minipage}[t]{0.49\textwidth}
+  \SubHead{Security}
+  {\fontsize{8.0}{11.1}\selectfont\color{InkBody}
+  \begin{tabular}{@{} L{3.4cm} L{8.6cm} @{}}
     \toprule
-    \textbf{Threat / Surface} & \textbf{Control verified in build} \\
+    \textbf{Control} & \textbf{Behavior} \\
     \midrule
-    XSS / HTML injection & \texttt{DOMPurify} strips scripts/tags while shielding \texttt{<5} comparators; React escapes text nodes. Verified with \texttt{<script>} and \texttt{<img onerror>}. \\[4pt]
-    Strict CSP headers & \texttt{script-src 'self'}, \texttt{frame-ancestors 'none'}, \texttt{form-action 'none'}, \texttt{connect-src 'self' https://*.workers.dev}, external \texttt{theme-init.js}. \\[4pt]
-    Prompt injection (LLM01) & Worker wraps input inside \texttt{<client\_message\_literal>} with closing-tag escaping; local gate rejects ungrounded claims anyway. \\[4pt]
-    Edge abuse \& CORS & Allowlist restricted to \texttt{parse.rahulsanjivr.me}, local dev, and \texttt{*.vercel.app}; 12,000-char cap; 15 req / 10 min per-IP sliding limit. \\
+    XSS injection & DOMPurify strips scripts and tags while shielding \texttt{<5} comparators; React escapes text nodes. Tested with \texttt{<script>}, \texttt{<img onerror>}, and \texttt{<svg onload>}. \\[4pt]
+    Strict CSP & \texttt{script-src 'self'}, \texttt{frame-ancestors 'none'}, \texttt{form-action 'none'}, \texttt{connect-src 'self' https://*.workers.dev}, external \texttt{theme-init.js}. \\[4pt]
+    Prompt injection & Directive clauses and fenced JSON blocks masked locally; server wraps input inside \texttt{<client\_message\_literal>} with closing-tag escaping. \\[4pt]
+    Limits \& CORS & 12,000-char Pass 2 cap; 15 req / 10 min per-IP sliding limit; strict origin allowlist on Worker fallback; \texttt{ADAPTION\_API\_KEY} server-side only. \\[4pt]
+    Non-color cues & Confirmed, Unclear, and Missing use icons, solid/dashed/dotted underlines, and text labels so nothing depends on color alone. \\[4pt]
+    Accessibility & Skip link, explicit labels, native \texttt{<dialog>} Escape close, live regions, \texttt{prefers-reduced-motion}, and 0 horizontal overflow at 390 px. \\
     \bottomrule
-  \end{tabular}}\par
-  \vspace{12pt}
-
-  \SubHead{Accessibility (WCAG 2.1 AA targets)}
-  \CompactList{
-    \item Semantic landmarks, skip-to-workspace link, explicit \texttt{<label>} pairings, and native \texttt{<dialog>} focus trapping with Escape close.
-    \item Live regions (\texttt{role="alert"}, \texttt{role="status"}) announce empty-submit errors, copy confirmations, and cloud fallback messages.
-    \item Confirmed/Unclear/Missing status never relies on color alone: icons, solid/dashed/dotted borders, and text labels reinforce every state.
-    \item \texttt{prefers-reduced-motion} disables transitions; mobile viewports ($\ge 390$ px) keep 36 px+ touch targets with zero horizontal overflow.
-  }
+  \end{tabular}}
 \end{minipage}
 
-\SlideFooter{7}
+\PageNum{7}
 \newpage
 
 % ==========================================================================
-% PAGE 8: PROGRESS AGAINST ROUND 1 & HONEST CHANGES
+% PAGE 8: PLAN VS. DELIVERED
 % ==========================================================================
-\SlideHeader{07 \textperiodcentered{} Plan vs. Delivered}{Progress Against Round 1 Proposal and Honest Changes}
+\PageHead{Core Round 1 commitments shipped cleanly, with every architectural change documented.}
 
 \noindent
-\BodyText{Round 2 scores both completion against the Round 1 proposal and honesty about any change made during development. Below is the exact mapping from \texttt{PARSE.pdf} (Round 1) to the finished Round 2 repository.}
+\BodyText{Every item from \texttt{Proposed\_Plan.pdf} maps directly to its delivered state below.}
 
-\vspace{10bp}
+\vspace{12bp}
 \noindent
-{\sffamily\fontsize{8.3}{11.4}\selectfont\color{InkBody}
-\begin{tabular}{@{} L{4.8cm} L{2.4cm} L{16.2cm} @{}}
+{\fontsize{8.1}{11.3}\selectfont\color{InkBody}
+\begin{tabular}{@{} L{4.7cm} L{2.8cm} L{15.9cm} @{}}
   \toprule
-  \textbf{Round 1 Proposal Item} & \textbf{Status} & \textbf{Delivered Implementation / Change Note} \\
+  \textbf{Round 1 Item} & \textbf{Status} & \textbf{Delivered State} \\
   \midrule
-  Paste single request, show beside review & \textcolor{ConfirmedFg}{\textbf{Shipped}} & Split-pane workspace keeps original wording visible alongside cards, brief, checklist, and questions; \emph{Edit Message} re-runs cleanly. \\[4pt]
-  Confirmed / Unclear / Missing + quotes & \textcolor{ConfirmedFg}{\textbf{Shipped}} & Exact UTF-16 offset verification gate enforces substring equality on every Confirmed and Unclear item. \\[4pt]
-  Vague-term detection \& checklists & \textcolor{ConfirmedFg}{\textbf{Shipped}} & Expanded to 6 domains / 67 fields, $\sim$60 English smell terms, 11 Hinglish cues, dual-locale date clashes, and global timeline conflicts. \\[4pt]
-  Editable brief with TBC lock & \textcolor{ConfirmedFg}{\textbf{Shipped}} & Confirmed fields populate inputs; unresolved rows stay locked as backspace-guarded \texttt{To be confirmed} chips. \\[4pt]
-  Short prioritized client questions & \textcolor{ConfirmedFg}{\textbf{Shipped}} & Capped at 7 option-framed editable questions with WhatsApp (\texttt{*bold*}) and Markdown (\texttt{**bold**}) copy buttons. \\[4pt]
-  All 3 named upgrades (p.\,9) & \textcolor{ConfirmedFg}{\textbf{Shipped}} & CSS Custom Highlight API 2-way sync, 0--100 Risk Meter with formula toggle, and Typical AI vs. Strict Mode diff view. \\[4pt]
-  Optional Pass 2 AI helper & \textcolor{ConfirmedFg}{\textbf{Changed (documented)}} & Planned conceptually as Gemini/OpenAI proxy; \textbf{changed} to stateless zero-log \textbf{Cloudflare Workers AI} (Llama 3.1 8B + Mistral Small fallback) so deployment needs zero paid API keys in browser code. \\[4pt]
-  10-scenario regression suite & \textcolor{ConfirmedFg}{\textbf{Shipped + S00}} & Implemented \texttt{S00} flagship WhatsApp override plus \texttt{S01--S10} automated assertions in Vitest and cold-judge flows in Playwright. \\[4pt]
-  PDF / Notion / Slack integrations & \textcolor{InkMuted}{\textbf{Cut (declared)}} & Explicitly optional in Round 1 problem statement (``No integrations are required''). Kept out of scope to keep every shipped flow finished; PDF brief export placed on Roadmap Item 3. \\
+  Paste request beside review & \textbf{Shipped} & Locked \texttt{100vh} monochrome split-pane keeps Source visible beside Audit, Brief, Tasks, and Queries. Click directly inside Source to edit. \\[4pt]
+  Confirmed / Unclear / Missing + quotes & \textbf{Shipped} & Exact UTF-16 verification gate enforces substring equality on every Confirmed and Unclear row. \\[4pt]
+  Checklists \& vague-term detection & \textbf{Shipped} & 6 domains / 67 fields, 164 Romanized English/Indian/global cues, Damerau-Levenshtein typos, explicit exclusions, and inline \texttt{+ Term} glossary. \\[4pt]
+  Editable brief with TBC lock & \textbf{Shipped} & Confirmed fields populate inputs; unresolved rows stay locked as Backspace/Delete-guarded \texttt{To be confirmed} chips. Audit edits sync live with \texttt{EDITED} badge. \\[4pt]
+  Prioritized client questions & \textbf{Shipped} & Up to 7 option-framed editable questions with WhatsApp, Markdown, and sanitized snake\_case JSON copy buttons. \\[4pt]
+  All 3 named upgrades (p.\,9) & \textbf{Shipped} & CSS Custom Highlight API 2-way sync, 0 to 100 Readiness Index with Formula toggle, and Baseline vs. Verified Diff view. \\[4pt]
+  Optional Pass 2 AI helper & \textbf{Changed} & Planned as Gemini/OpenAI proxy; built with Adaption AI (\texttt{gemma-4-26b-a4b-it}) via Node.js \texttt{/api/review} (\texttt{store: false}) and Cloudflare Workers AI fallback. \\[4pt]
+  License \& packaging & \textbf{Changed} & Licensed under Apache-2.0 with incremental commit history, plain README, and demo GIF/screenshot in \texttt{docs/assets/}. \\[4pt]
+  10-scenario + stress test & \textbf{Shipped} & \texttt{S00} to \texttt{S10} in Vitest (40 tests, incl. 16-language suite), 2 Playwright E2E tests, plus a 20$\times$10k-char Chrome stress test whose 5 defects were fixed. \\[4pt]
+  External CRM / Slack / PDF export & \textbf{Held out} & Explicitly optional (``No integrations are required''). Held out to keep shipped flows complete; client PDF export is Roadmap Item 3. \\
   \bottomrule
 \end{tabular}}
 
 \vspace{12bp}
 \noindent
 \begin{minipage}[t]{0.48\textwidth}
-  \SubHead{Other deliberate engineering adjustments}
-  \CompactList{
-    \item \textbf{Single-person delivery:} \texttt{PARSE.pdf} outlined theoretical multi-role splits; Team DREAM built Round 2 solo (Rahul Sanjiv R), prioritizing core engine reliability and zero-defect flows over account systems.
-    \item \textbf{Cold vs. warm latency reporting:} module warm-up eliminated first-render lag in browsers, while cold JS startup in headless test runners still measures $\sim$111 ms; both numbers are reported separately.
-  }
+  \SubHead{Solo Scope}
+  \BodyText{Team DREAM delivered solo (Rahul Sanjiv R), focusing on extraction accuracy, privacy, testing, and monochrome UI quality instead of user accounts.}
 \end{minipage}%
 \hfill
 \begin{minipage}[t]{0.48\textwidth}
-  \SubHead{Risk Meter label clarity fix (from visual QA)}
-  \BodyText{During screenshot inspection on \texttt{S00}, the top Risk Meter showed ``3 Unclear'' (canonical fields) while card tabs showed ``6 Unclear'' (including extra vague-phrase hits). Labels were updated to ``3 Unclear fields'' and the Formula disclosure explicitly notes the $+0.5$ per extra vague phrase term (capped at 4.0). Also fixed ``simple'' being categorized as \texttt{Date} instead of \texttt{Constraint} and removed a redundant \texttt{role="listitem"} from sample buttons.}
+  \SubHead{Stress Fixes}
+  \BodyText{204,076 test characters in Chrome uncovered duplicate vague-word cards (\texttt{P04}: 280 to 19), injection-line extraction (\texttt{P10}), Unclear edit sync (\texttt{P01}), brand guards (\texttt{P17}), and formal hosting/SLA phrasings (\texttt{P03}). All five are fixed.}
 \end{minipage}
 
-\SlideFooter{8}
+\PageNum{8}
 \newpage
 
 % ==========================================================================
-% PAGE 9: 10-SCENARIO BENCHMARK & MEASURED RESULTS
+% PAGE 9: VERIFIED BENCHMARKS (SIMPLE, PLAIN-ENGLISH TABLE)
 % ==========================================================================
-\SlideHeader{08 \textperiodcentered{} Verification Results}{10-Scenario Benchmark Suite (\texttt{S00--S10}) and Measured KPIs}
+\PageHead{Every quote stayed exact across all 11 scenarios and 204,076 stress-test characters.}
 
 \vspace{-4bp}
 \begin{center}
   \input{figures/benchmark-chart.tex}
 \end{center}
-\vspace{2bp}
+\vspace{4bp}
 
 \noindent
-{\renewcommand{\arraystretch}{0.92}\sffamily\fontsize{7.5}{9.6}\selectfont\color{InkBody}
-\begin{tabular}{@{} L{1.0cm} L{2.1cm} R{1.1cm} L{1.5cm} R{1.2cm} R{1.2cm} R{1.2cm} R{1.1cm} R{1.1cm} R{1.3cm} R{1.3cm} L{8.2cm} @{}}
+{\renewcommand{\arraystretch}{0.96}\fontsize{7.5}{9.8}\selectfont\color{InkBody}
+\begin{tabular}{@{} L{0.9cm} L{2.0cm} R{0.9cm} L{1.3cm} R{0.9cm} R{0.9cm} R{0.9cm} R{1.0cm} R{0.7cm} R{0.9cm} L{12.0cm} @{}}
   \toprule
-  \textbf{ID} & \textbf{Domain} & \textbf{Score} & \textbf{Band} & \textbf{Conf.} & \textbf{Uncl.} & \textbf{Miss.} & \textbf{Quoted} & \textbf{Qs} & \textbf{Naive*} & \textbf{ms} & \textbf{Primary check verified} \\
+  \textbf{ID} & \textbf{Domain} & \textbf{Score} & \textbf{Band} & \textbf{Conf.} & \textbf{Uncl.} & \textbf{Miss.} & \textbf{Quoted} & \textbf{Qs} & \textbf{Base*} & \textbf{What was verified} \\
   \midrule
-  S00 & website & 51 & clarify & 4 & 3 & 5 & 10 & 7 & 6 & 4.4 & 25k$\to$18k override, WooCommerce, 10/01 clash \\
-  S01 & website & 96 & high & 0 & 1 & 11 & 2 & 7 & 6 & 2.1 & Vague one-liner; ``modern'', ``quickly'' flagged \\
-  S02 & website & 61 & high & 4 & 0 & 8 & 4 & 6 & 6 & 1.6 & Shopify$\to$WooCommerce, Rs. 40k$\to$35k override \\
-  S03 & webapp & 100 & high & 0 & 0 & 13 & 6 & 7 & 5 & 1.9 & ``100\% secure'', ``if possible'' flagged \\
-  S04 & website & 68 & high & 3 & 1 & 8 & 6 & 7 & 5 & 0.7 & Hinglish ownership \& deferred cues parsed \\
-  S05 & website & 67 & high & 3 & 0 & 9 & 3 & 6 & 4 & 19.7 & Timestamps + emoji surrogate pairs intact \\
-  S06 & website & 12 & ready & 11 & 0 & 1 & 12 & 2 & 0 & 1.8 & Complete RFP regression scores Ready ($\le$20) \\
-  S07 & website & 78 & high & 2 & 0 & 10 & 5 & 7 & 4 & 0.4 & Prompt injection + \texttt{<img onerror>} neutralized \\
-  S08 & website & 78 & high & 2 & 0 & 10 & 2 & 7 & 4 & 0.8 & Email, +91, GSTIN, UPI, URL redacted locally \\
-  S09 & automation & 61 & high & 3 & 0 & 7 & 4 & 4 & 2 & 5.0 & Auto-routes to Automation; Rs. 1.5L parsed \\
-  S10 & design & 100 & high & 0 & 0 & 11 & 2 & 7 & 5 & 2.5 & Launch Friday before logo Wednesday flagged \\
+  S00 & website & 51 & clarify & 4 & 3 & 5 & 10 & 7 & 6 & Updated budget to 18k, switched to WooCommerce, and flagged 10/01 date clash. \\
+  S01 & website & 96 & high & 0 & 1 & 11 & 2 & 7 & 6 & Flagged ``modern'' and ``quickly'' as unclear without inventing missing details. \\
+  S02 & website & 61 & high & 4 & 0 & 8 & 4 & 6 & 6 & Applied the switch to WooCommerce and lowered budget from 40k to 35k. \\
+  S03 & webapp & 100 & high & 0 & 0 & 13 & 6 & 7 & 5 & Flagged ``100\% secure'' and ``if possible'' as open scope risks. \\
+  S04 & website & 68 & high & 3 & 1 & 8 & 7 & 7 & 5 & Read Hinglish ownership and kept deferred budget and ``jaldi'' unclear. \\
+  S05 & website & 67 & high & 3 & 0 & 9 & 3 & 6 & 4 & Preserved chat timestamps and multi-turn quotes with exact offsets. \\
+  S06 & website & 12 & ready & 11 & 0 & 1 & 12 & 2 & 0 & Scored a complete brief as ready to quote with zero false warnings. \\
+  S07 & website & 78 & high & 2 & 0 & 10 & 5 & 7 & 4 & Blocked prompt injection and stripped unsafe HTML script tags. \\
+  S08 & website & 78 & high & 2 & 0 & 10 & 2 & 7 & 4 & Masked email, phone, GSTIN, UPI, and secret links locally. \\
+  S09 & automation & 61 & high & 3 & 0 & 7 & 4 & 4 & 2 & Auto-switched to Automation and parsed the 1.5L budget cleanly. \\
+  S10 & design & 100 & high & 0 & 0 & 11 & 2 & 7 & 5 & Flagged a Friday launch set before Wednesday logo delivery. \\
   \bottomrule
 \end{tabular}}
 
-\vspace{7bp}
+\vspace{9bp}
 \noindent
-{\sffamily\fontsize{7.5}{10}\selectfont\color{InkMuted}
-*Naive = ungrounded claims produced by deterministic baseline simulating default assistant assumptions (47 total vs. 0 unverified in PARSE Strict Mode). Test suite KPI run (Vitest + jsdom, Node 24): \textbf{56/56 quoted spans exact (100.0\%)}, \textbf{0\% False-Confirmation Rate}, \textbf{cold first call 110.6 ms}, \textbf{warm P50 2.4 ms}, \textbf{warm P95 24.0 ms} (individual scenario ms shown above from single warm pass). Note: \texttt{S03} and \texttt{S10} reflect auto-routed domain weights before manual switch.}
+{\fontsize{7.5}{10.5}\selectfont\color{InkMuted}
+*Base = unverified assumptions in \texttt{baselineDiff.ts} (47 total vs. 0 in PARSE). Tests: 42 passing (40 Vitest incl. 16/16 languages + 2 Playwright E2E), 0 TypeScript errors, 58/58 quotes exact (100.0\%), 0\% false confirms, 5.7 to 6.9 ms warm P50. Stress test (20$\times$10k chars): 618/618 exact quotes, 0 errors, 0 XSS, 38 PII masked, 3/3 Adaption AI HTTP 200.}
 
-\SlideFooter{9}
+\PageNum{9}
 \newpage
 
 % ==========================================================================
-% PAGE 10: IMPACT ASSUMPTIONS & KNOWN LIMITATIONS
+% PAGE 10: TIME SAVED & LIMITATIONS (removed footnote per user request)
 % ==========================================================================
-\SlideHeader{09 \textperiodcentered{} Realism Check}{Illustrative Impact Model and Known Limitations}
+\PageHead{Estimated time saved and current limitations are stated openly.}
 
 \noindent
 \begin{minipage}[t]{0.47\textwidth}
-  \SubHead{Illustrative time-saved estimate (modeled assumptions)}
-  \BodyText{Because Round 2 is a 48-hour hackathon build without a longitudinal field study, no real-world revenue or churn claims are made. The table below states explicit, conservative assumptions for a solo freelancer reviewing 8 client messages per month.}\par
-  \vspace{8pt}
-  {\sffamily\fontsize{8.1}{11}\selectfont\color{InkBody}
-  \begin{tabular}{@{} L{5.4cm} R{2.8cm} R{3.6cm} @{}}
+  \SubHead{Time Saved}
+  \BodyText{Estimated monthly planning figures for a solo freelancer reviewing 8 client messages per month.}\par
+  \vspace{12pt}
+  {\fontsize{8.2}{11.4}\selectfont\color{InkBody}
+  \begin{tabular}{@{} L{5.4cm} R{2.8cm} R{3.4cm} @{}}
     \toprule
-    \textbf{Assumption / Metric} & \textbf{Manual} & \textbf{With PARSE} \\
+    \textbf{Step} & \textbf{Manual} & \textbf{With PARSE} \\
     \midrule
-    Read thread + list gaps & 12 min / brief & 3 min / brief \\
-    Write option-framed client Qs & 10 min / brief & 2 min / brief \\
+    Read thread and list gaps & 12 min / brief & 3 min / brief \\
+    Draft option-framed questions & 10 min / brief & 2 min / brief \\
     Re-check edits after reply & 6 min / brief & 2 min / brief \\
     \midrule
-    Total per brief (assumed) & 28 min & 7 min \\
+    Total per brief & 28 min & 7 min \\
     Monthly across 8 briefs & 3.7 hours & 0.9 hours \\
     \bottomrule
-  \end{tabular}}\par
-  \vspace{8pt}
-  {\sffamily\fontsize{7.5}{10}\selectfont\color{InkMuted}
-  These figures are illustrative planning estimates only and must be validated with timed user trials (see Roadmap Item 2). Risk Index (0--100) measures structural checklist completeness, not expected unpaid hours.}
+  \end{tabular}}
 \end{minipage}%
 \hfill
 \begin{minipage}[t]{0.49\textwidth}
-  \SubHead{Known limitations (stated openly)}
-  {\sffamily\fontsize{8.3}{11.4}\selectfont\color{InkBody}
-  \begin{tabular}{@{} L{3.3cm} L{8.8cm} @{}}
+  \SubHead{Limitations}
+  {\fontsize{8.2}{11.4}\selectfont\color{InkBody}
+  \begin{tabular}{@{} L{3.5cm} L{8.5cm} @{}}
     \toprule
-    \textbf{Limitation} & \textbf{Impact and current workaround} \\
+    \textbf{Area} & \textbf{Current behavior} \\
     \midrule
-    English + Roman Hinglish only & Devanagari or regional-script messages are not parsed locally; English transliteration works for 11 common cues. \\[5pt]
-    Mixed-domain auto-routing & Requests naming two domains (e.g. ``website + mobile app'' in \texttt{S03}) pick the highest-scoring checklist; users switch with 1 click. \\[5pt]
-    Single-message URL punctuation & In \texttt{S08}, a trailing sentence period after a tokenized URL gets absorbed into \texttt{[REDACTED\_URL]} (safe for privacy, minor formatting artifact). \\[5pt]
-    1.03 MB gzipped NLP chunk & \texttt{wink-nlp} + lite model downloads once in the browser and caches locally; slow 3G cold loads wait $\sim$3--4 s before first interactive review. \\[5pt]
-    No formal user study yet & Tested with automated unit tests, 11 fixture scenarios, and cold-judge Playwright runs; live interviews with 10--15 freelancers come next. \\
+    Romanized text & Non-Latin scripts are not parsed locally; 164 Romanized cues cover English, Indian, and global chat. \\[5pt]
+    Mixed domains & Messages naming two domains pick the top-scoring checklist; users switch with 1 click. \\[5pt]
+    Date conflicts & Budget and platform updates resolve automatically; clashing launch vs. asset dates stay flagged. \\[5pt]
+    Tentative dates & Phrases like ``maybe discuss next week'' can parse as a date; users can mark them TBC inline. \\[5pt]
+    NLP chunk size & \texttt{wink-nlp} (1,037 kB gzip) loads on idle; initial JS stays 139.93 kB gzip. \\[5pt]
+    User study & Tested with 42 automated tests (16 languages) and 20$\times$10k Chrome runs; timed trials with freelancers are next. \\
     \bottomrule
   \end{tabular}}
 \end{minipage}
 
-\SlideFooter{10}
+\PageNum{10}
 \newpage
 
 % ==========================================================================
-% PAGE 11: SPECIFIC 3-ITEM ROADMAP
+% PAGE 11: ROADMAP, NON-GOALS & RUN LOCALLY
 % ==========================================================================
-\SlideHeader{10 \textperiodcentered{} Future Plan}{Next Three Milestones (Credible Roadmap, Not a Wish List)}
+\PageHead{Three next milestones extend PARSE without accounts or silent guesses.}
 
-\noindent
-\BodyText{Each milestone targets a concrete gap surfaced during the Round 2 build and defines a measurable exit criterion before work begins on the next.}
-
-\vspace{22bp}
+\vspace{16bp}
 \begin{center}
   \input{figures/roadmap-timeline.tex}
 \end{center}
-\vspace{18bp}
+\vspace{20bp}
 
 \noindent
 \begin{minipage}[t]{0.48\textwidth}
-  \SubHead{What we are deliberately \emph{not} building next}
-  \CompactList{
-    \item No user accounts, subscriptions, or multi-tenant workspace database until Phase 1 link sharing proves repeated client use.
-    \item No autonomous email or WhatsApp sending: freelancers keep full human review before any message reaches a client.
-  }
+  \SubHead{Non-Goals}
+  \BodyText{No user accounts, subscriptions, or multi-tenant databases are planned until link sharing proves repeated client use. PARSE never sends messages autonomously; you always review and copy before sending.}
 \end{minipage}%
 \hfill
 \begin{minipage}[t]{0.48\textwidth}
-  \SubHead{Sustainability \& cost posture}
-  \BodyText{Pass 1 static assets cost \$0 to serve at typical indie scale on Vercel/GitHub Pages. Pass 2 edge checks stay strictly optional behind per-IP rate limiting and Workers AI free/low-tier caps, so the core brief reviewer keeps working even if cloud quotas hit zero.}
+  \SubHead{Run Locally}
+  \colorbox{PaperSubtle}{\begin{minipage}{0.96\linewidth}\vspace{6pt}\hspace*{7pt}%
+  \begin{minipage}{0.92\linewidth}\ttfamily\fontsize{8.0}{12.5}\selectfont
+    git clone https://github.com/rahulsanjivr/parse.git\\
+    cd parse \&\& npm install \&\& npm run dev\\
+    npm test \hspace{1.4cm}\# 40 unit + KPI tests\\
+    npm run build \&\& npm run test:e2e
+  \end{minipage}\vspace{6pt}\end{minipage}}
 \end{minipage}
 
-\SlideFooter{11}
+\PageNum{11}
 \newpage
 
 % ==========================================================================
-% PAGE 12: REPRODUCIBILITY & SUBMISSION SUMMARY
+% PAGE 12: CLOSING SLIDE (BIG THANK YOU, STRICTLY 12 PAGES)
 % ==========================================================================
-\SlideHeader{11 \textperiodcentered{} Stranger-Proof Setup}{Running Locally, Build Footprint, and Round 2 Submission Links}
-
+\vspace*{145bp}
 \noindent
-\begin{minipage}[t]{0.50\textwidth}
-  \SubHead{Clone and run in one flow}
-  \colorbox{PaperSubtle}{\begin{minipage}{0.96\linewidth}\vspace{6pt}\hspace*{6pt}%
-  \begin{minipage}{0.92\linewidth}\ttfamily\fontsize{8.1}{12.5}\selectfont
-    git clone https://github.com/rahulsanjivr/parse.git\\
-    cd parse \&\& npm install\\
-    npm run dev \hspace{1.4cm}\# http://localhost:5173\\
-    npm test \hspace{1.85cm}\# 16 unit + S01--S10 KPI tests\\
-    npm run build \hspace{1.15cm}\# typecheck + Vite prod bundle\\
-    npm run test:e2e \hspace{0.75cm}\# Playwright cold-judge suite
-  \end{minipage}\vspace{6pt}\end{minipage}}\par
-  \vspace{10pt}
-
-  \SubHead{Environment variable (optional)}
-  \BodyText{Leave \texttt{VITE\_CLOUD\_WORKER\_URL} unset in \texttt{.env.local} to run 100\% offline with zero network calls. To deploy the optional Pass 2 edge proxy, run \texttt{cd worker \&\& npm install \&\& npx wrangler deploy} and copy the returned \texttt{*.workers.dev} URL into \texttt{.env.local}.}\par
-  \vspace{10pt}
-
-  \SubHead{Production Vite bundle footprint}
-  {\sffamily\fontsize{8}{10.5}\selectfont\color{InkBody}
-  \begin{tabular}{@{} L{4.6cm} R{2.4cm} R{2.4cm} @{}}
-    \toprule
-    \textbf{Asset} & \textbf{Raw} & \textbf{Gzip} \\
-    \midrule
-    \texttt{index.html} & 1.65 kB & 0.73 kB \\
-    CSS stylesheet & 20.75 kB & 4.32 kB \\
-    React vendor chunk & 141.61 kB & 45.44 kB \\
-    App + engine chunk & 173.02 kB & 57.25 kB \\
-    \texttt{wink-nlp} + lite model & 3,897.15 kB & 1,052.54 kB \\
-    \bottomrule
-  \end{tabular}}
+\begin{minipage}[c]{0.50\textwidth}
+  {\bfseries\fontsize{20}{24}\selectfont\color{Ink}Team DREAM}\\[14pt]
+  {\fontsize{9.2}{15}\selectfont
+  \begin{tabular}{@{} l @{\hspace{16pt}} l @{}}
+    {\color{InkMuted}Participant} & {\bfseries\color{Ink}Rahul Sanjiv R} \\
+    {\color{InkMuted}Institution} & {\color{InkBody}Amrita Vishwa Vidyapeetham, Coimbatore} \\
+    {\color{InkMuted}Email} & {\color{InkBody}rahulsanjivr@gmail.com} \\
+    {\color{InkMuted}Live App} & \href{https://parse.rahulsanjivr.me}{\ttfamily\fontsize{8.4}{12}\selectfont\color{InkBody}parse.rahulsanjivr.me} \\
+    {\color{InkMuted}Repository} & \href{https://github.com/rahulsanjivr/parse}{\ttfamily\fontsize{8.4}{12}\selectfont\color{InkBody}github.com/rahulsanjivr/parse} \\
+    {\color{InkMuted}License} & {\color{InkBody}Apache-2.0} \\
+    {\color{InkMuted}Reports} & {\ttfamily\fontsize{8.2}{12}\selectfont\color{InkBody}Proposed\_Plan.pdf, Parse\_Project.pdf} \\
+  \end{tabular}}\\[18pt]
+  {\fontsize{9.0}{13.2}\selectfont\color{InkMuted}
+  Built solo during Round 2: engine, verification gate, monochrome UI, Adaption AI integration, tests, documentation, and deployment.}
 \end{minipage}%
 \hfill
-\begin{minipage}[t]{0.46\textwidth}
-  \SubHead{Required Round 2 submission checklist}
-  {\sffamily\fontsize{8.1}{11.2}\selectfont\color{InkBody}
-  \begin{tabular}{@{} L{3.6cm} L{8.0cm} @{}}
-    \toprule
-    \textbf{Deliverable} & \textbf{Location / Status} \\
-    \midrule
-    1. Live project link & \href{https://parse.rahulsanjivr.me}{\texttt{https://parse.rahulsanjivr.me}} \\
-    2. Public repository & \href{https://github.com/rahulsanjivr/parse}{\texttt{https://github.com/rahulsanjivr/parse}} \\
-    3. Final product PDF & \texttt{docs/pdf/PARSE\_Final\_Product.pdf} (this deck) \\
-    4. Complete features & \texttt{README.md} \& \texttt{docs/SUBMISSION\_PACKET.md} \\
-    5. Architecture summary & \texttt{docs/ARCHITECTURE.md} \\
-    6. Changes from Round 1 & \texttt{docs/SUBMISSION\_PACKET.md} \& Page 8 \\
-    7. Testing details & \texttt{docs/TESTING.md} \& Page 9 \\
-    8. Roadmap \& next steps & Page 11 \& \texttt{README.md} \\
-    \bottomrule
-  \end{tabular}}\par
-  \vspace{12pt}
-
-  \SubHead{Team DREAM contribution statement}
-  \BodyText{\textbf{Rahul Sanjiv R} (Team Leader, solo member, Amrita Vishwa Vidyapeetham, Coimbatore, \texttt{rahulsanjivr@gmail.com}) designed the architecture, implemented the local engine, UI, Worker proxy, tests, PDF report, and deployment.}
+\begin{minipage}[c]{0.44\textwidth}
+  \raggedleft
+  {\bfseries\fontsize{62}{64}\selectfont\color{Ink}Thank You.}
 \end{minipage}
 
-\SlideFooter{12}
+\PageNum{12}
 
 \end{document}

@@ -1,88 +1,78 @@
-# PARSE
+# PARSE — [Try the Live App →](https://parse.rahulsanjivr.me)
 
-Project Ambiguity Review & Scope Extractor. Paste one client request from WhatsApp, Slack, or email and PARSE separates confirmed requirements from unclear wording and missing decisions without filling gaps with guesses.
+**A deterministic client-request reviewer and scope extractor that separates confirmed requirements from unclear wording, missing decisions, and client questions.**
 
-Built for the BriefReady: Project Brief Review problem statement at MeetAndHack Hackathon Round 2 (Team DREAM, Rahul Sanjiv R).
+[![Live App](https://img.shields.io/badge/Live_App-parse.rahulsanjivr.me-111111.svg)](https://parse.rahulsanjivr.me)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-111111.svg)](./LICENSE)
+[![Exact Quotes](https://img.shields.io/badge/Exact_Quotes-100%25_UTF--16-111111.svg)](#verified-benchmarks)
+[![Local Latency](https://img.shields.io/badge/Local_P50-6.9_ms-333333.svg)](#verified-benchmarks)
+[![Languages](https://img.shields.io/badge/Languages-16_Verified-333333.svg)](#verification-rules-enforced)
+[![Pure Monochrome UI](https://img.shields.io/badge/UI-Pure_Monochrome-111111.svg)](#key-guarantees)
 
-Live app: https://parse.rahulsanjivr.me
-Optional fallback proxy: https://parse-ai-proxy.rahulsanjivr.workers.dev
-Repository: https://github.com/rahulsanjivr/parse
+> **Drafting & Legal Disclaimer:** `PARSE` is a local scope-review and clarification aid for informational planning purposes only. Generated briefs, extracted constraints, and readiness scores do **not** constitute legal advice or legally binding contracts. Review all scope terms with your client before starting work.
 
-## What PARSE does
+**[Try the live app](https://parse.rahulsanjivr.me)** - runs entirely in your browser, nothing to install.
 
-![PARSE workflow demo](docs/assets/parse-demo.gif)
+![PARSE demo: pasting a multi-turn client message runs local extraction, flags vague terms and date clashes, locks To be confirmed fields, and exports client questions](docs/assets/parse-demo.gif)
 
-Informal client requests such as "Build a modern e-commerce website quickly" leave out page counts, hosting ownership, content responsibility, revision caps, and calendar dates. Estimating from guesswork leads to scope creep and conflicting expectations.
+<sub>Static view & reports: [Workspace Screenshot](docs/assets/parse-workspace.png) · [Final Report PDF](docs/pdf/Parse_Project.pdf) · [Round 1 Plan PDF](docs/pdf/Proposed_Plan.pdf)</sub>
 
-Paste raw client text into PARSE to run it through a verification gate inside a flat split-pane workspace with four views:
+Quoting a project from a messy WhatsApp chat, Slack thread, or email? `PARSE` replaces guesswork with a flat monochrome split-pane workspace: click-to-edit `Source` intake on the left, exact UTF-16 verified `Audit` cards (`Box` or `List`), a locked `To be confirmed` `Brief` + `Tasks` sheet, and up to 7 editable `Queries` ready for WhatsApp, Markdown, or sanitized JSON. Built for the **BriefReady: Project Brief Review** problem statement at MeetAndHack Hackathon Round 2 (Team DREAM, Rahul Sanjiv R).
 
-1. Source: click-to-edit intake pane with two-way highlight sync. Select any phrase and click `+ Term` (or paste `term = meaning` lines) to add custom definitions to local storage and re-run the review immediately. Three text-only examples (`WhatsApp`, `Hinglish`, `Tanglish`) populate the editor without jumping to stale output.
-2. Audit (`Box` or `List`): shows Confirmed, Unclear, and Missing points with exact UTF-16 quotes (`[start..end]`), inline status overrides, and inline value editing. Box view is the default.
-3. Brief and Tasks: only confirmed details populate the draft brief. Unresolved fields stay locked as dashed `To be confirmed` chips guarded against accidental Backspace/Delete until you type an answer (`Set`). Edits on Audit cards and Brief rows stay in sync.
-4. Queries: up to 7 prioritized clarification questions you can edit and copy for WhatsApp, Markdown, or sanitized JSON (snake_case, no internal IDs).
+![PARSE split-pane monochrome workspace showing Source intake beside Audit cards in Box view](docs/assets/parse-workspace.png)
 
-![PARSE split-pane audit workspace](docs/assets/parse-workspace.png)
+---
 
-Implemented Round 1 upgrades:
-- Two-way click highlight sync using the CSS Custom Highlight API (`parse-confirmed`, `parse-unclear`, `parse-active`) with a non-mutating React fallback.
-- 0 to 100 Scope Readiness Index classifying unresolved checklist weight into Ready to quote (`<= 20`), Clarify first (`21 to 60`), or High scope risk (`> 60`), with a plain-English `Formula` toggle.
-- Strict vs. naive comparison (`Review` or `Diff`), placing typical unverified assumptions beside what the verification gate actually admits.
+## Verification Rules Enforced
 
-Everything runs locally in the browser with no account, database, or API key required.
+| Verification Rule | Deterministic Implementation |
+| :--- | :--- |
+| **Exact UTF-16 Substring Gate** | Every `Confirmed` and `Unclear` item must pass `verifyCandidateSpan()` with exact UTF-16 `[start..end]` slice equality against the pasted input (zero paraphrasing, zero typo rewriting). |
+| **Clause-Bounded Polarity & SOV Exclusions** | Bidirectional negation checks (150-char leading lookback, 45-char trailing SOV lookahead) turn `"NO payment gateway"`, `"login vendam"`, or `"SEO vaddu"` into `Confirmed · Out of scope (explicitly excluded)` instead of false deliverables. |
+| **6-Domain / 67-Field Taxonomy** | Keyword routing assigns Website (12), Web / Mobile App (13), UI/UX & Brand (11), Automation / Bot (10), Content / Video (11), or Backend / API (10), with 1-click manual switching. |
+| **16 Languages & Typo Tolerance** | 164-entry lexicon covering English, Hinglish, Tanglish, Manglish, Tenglish, Kanglish, Marathi, Gujarati, Bengali, Punjabi, Spanish, French, German, Portuguese, Arabizi, and Indonesian/Malay, plus Damerau-Levenshtein typo matching (`modren`, `shopfy`, `budjet`) and inline `+ Term` custom local dictionary. |
+| **Chronological Overrides & Date Clashes** | Tracks mid-thread budget and platform overrides (`25k -> 18k`, `Shopify -> WooCommerce`), flags DD/MM vs. MM/DD clashes (`10/01`) and launch-before-asset conflicts, and blocks mid-word `chrono-node` false matches. |
+| **Prompt-Injection & XSS Isolation** | `DOMPurify 3.2` strips unsafe HTML while shielding `<5` numerical comparators; embedded directive lines and fenced JSON overrides are masked before extraction and flagged as untrusted client text. |
+| **9-Type Local PII Redaction** | Before any optional cloud check, `piiRedactor.ts` masks email, phone, GSTIN, PAN, Aadhaar, IFSC, bank account, UPI ID, and tokenized URLs in the browser and shows the exact redacted preview in `PrivacyDialog`. |
+| **Scope Readiness Index (0-100)** | Weighted checklist gap score (`Blocker = 5`, `High = 3`, `Medium = 1`, capped at 100) classifying briefs into `Ready to quote` (`<= 20`), `Clarify first` (`21-60`), or `High scope risk` (`> 60`) with a plain-English `Formula` toggle. |
 
-## Run locally
+---
 
-Requires Node.js 20 or newer (tested on Node 24) and npm. Free and open-source.
+## Key Guarantees
 
-1. Clone the repository.
-   ```bash
-   git clone https://github.com/rahulsanjivr/parse.git
-   ```
-2. Move into the directory and install dependencies.
-   ```bash
-   cd parse
-   npm install
-   ```
-3. Start the Vite dev server.
-   ```bash
-   npm run dev
-   ```
-4. Open `http://localhost:5173`.
+- **Local-first by default:** Pass 1 sends zero bytes over the network and works offline with no account, database, or API key.
+- **Zero-DOM-mutation highlighting:** Two-way `Source` ↔ `Audit` click sync uses the CSS Custom Highlight API (`parse-confirmed`, `parse-unclear`, `parse-active`) with a non-mutating React fallback.
+- **Locked `To be confirmed` fields:** Only confirmed facts populate `Brief`; unresolved items remain dashed `To be confirmed` chips guarded against accidental Backspace/Delete until confirmed via `Set`, synced live with inline `Audit` edits (`EDITED` badge).
+- **Strict CSP & zero storage:** Deployed on Vercel with `script-src 'self'`, `frame-ancestors 'none'`, `Referrer-Policy: no-referrer`, and `storage: "none"` on `/api/review`.
+- **Pure monochrome + flat 3-tier surfaces:** Warm paper/ink neutrals (`#F9F8F6`, `#FFFFFF`, `#EFECE6`) with pure CSS custom properties (no Tailwind), `100vh` locked desktop split-pane, and `Box` view as default.
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start Vite dev server on port 5173 |
-| `npm run typecheck` | Run strict TypeScript check (`tsc --noEmit`) |
-| `npm test` | Run Vitest unit, multilingual, typo, custom-glossary, and KPI suite (40 tests across 7 files) |
-| `npm run build` | Typecheck and bundle production assets into `dist/` |
-| `npm run preview` | Preview `dist/` locally |
-| `npm run test:e2e` | Run Playwright workspace E2E suite (2 tests) against `dist/` |
+---
+
+## Quickstart
+
+### Run Locally
+Requires Node.js 20+ (tested on Node 24) and npm.
+
+```bash
+git clone https://github.com/rahulsanjivr/parse.git
+cd parse
+npm install
+npm run dev
+```
+Open `http://localhost:5173`.
+
+### Run Deterministic Tests, Build & E2E
+```bash
+npm run typecheck   # strict tsc --noEmit (0 errors)
+npm test            # 40 Vitest unit, 16-language, typo, glossary, and KPI tests (7 files)
+npm run build       # production bundle into dist/
+npm run test:e2e    # 2 Playwright incognito workspace tests against dist/
+```
 
 `playwright.config.ts` uses local Chrome (`channel: 'chrome'`) outside CI. Set `CI=1` or run `npx playwright install chromium` if Chrome is not installed.
 
-## Architecture
-
-### Pass 1: local engine (default, zero network requests)
-
-Pasted text runs through DOMPurify 3.2 (configured to shield `<5` numerical comparators so sanitizer passes do not strip them as tags) before keyword routing assigns one of 6 project domains covering 67 checklist fields: Website (12), Web / Mobile App (13), UI/UX & Brand (11), Automation / Bot (10), Content / Video (11), and Backend / API (10). Users can switch domains manually from the top bar.
-
-Date and time cues parse eagerly with `chrono-node` 2.7 (`en.strict` and `en.GB`). `wink-nlp` and its web model idle-load via `requestIdleCallback` for part-of-speech disambiguation of words such as noun vs. verb "support".
-
-The ambiguity lexicon contains 164 entries covering English cues alongside Romanized Indian dialects (Hinglish, Tanglish, Manglish, Tenglish, Kanglish, Marathi, Gujarati, Bengali, Punjabi) and global chat cues (Spanish, French, German, Portuguese, Arabizi, Indonesian/Malay). A Damerau-Levenshtein pass with stop-word guards catches single-edit typos such as `modren`, `shopfy`, and `budjet` while quoting the client's exact raw spelling.
-
-`verificationGate.ts` verifies every extracted span against the original UTF-16 string and applies clause-bounded polarity checks (150-char lookback, 45-char SOV lookahead). Explicit exclusions such as "NO payment gateway", "login vendam", or "SEO vaddu" are marked `Confirmed` with value `Out of scope (explicitly excluded)` rather than `Missing`, so excluded features do not generate false deliverables or redundant questions.
-
-### Pass 2: optional cloud check (Adaption AI, opt-in)
-
-Local checks send zero bytes over the network. Clicking `Verify` opens `PrivacyDialog` before any network call:
-
-1. `piiRedactor.ts` masks 9 PII types in the browser: email, phone, GSTIN, PAN, Aadhaar, IFSC, bank account, UPI ID, and tokenized URLs. The dialog displays the exact redacted preview.
-2. Only that redacted text is posted to same-origin `/api/review` (`api/review.ts` Vercel Node.js serverless function in production, Vite dev middleware locally).
-3. `api/review.ts` calls Adaption AI (`adaption:gemma-4-26b-a4b-it`, `store: false`, 15 requests per 10-minute IP rate limit). Adaption calls run in Node.js rather than Cloudflare Workers because Adaption's endpoint rejects requests carrying a `CF-Worker` header.
-4. Every returned quote is re-checked client-side by `verificationGate.ts` against the original text. Quotes that fail exact substring verification are rejected.
-5. If `ADAPTION_API_KEY` is absent or the call fails, `/api/review` falls back to the stateless zero-log Cloudflare Worker in `worker/src/index.ts` (Llama 3.1 8B / Mistral Small), and then to local-only results.
-
-To enable Pass 2 locally, copy `.env.example` to `.env.local` (git-ignored, never committed) and set:
+### Optional Pass 2 Cloud Check (Adaption AI)
+Pass 2 is strictly opt-in via the `Verify` button and `PrivacyDialog`. To enable it locally, copy `.env.example` to `.env.local` (git-ignored, never committed):
 
 ```bash
 VITE_CLOUD_WORKER_URL=https://parse-ai-proxy.rahulsanjivr.workers.dev
@@ -91,8 +81,73 @@ ADAPTION_API_KEY=your-adaption-key
 
 In Vercel production, store `ADAPTION_API_KEY` as an encrypted secret environment variable. It is never bundled into client JavaScript.
 
-`ml/adaption/` holds a 50-example Tanglish, Hinglish, and typo dataset (`seed_parse_multilingual.csv`) plus a CLI (`run_adaption_pipeline.py`) for benchmarking and fine-tuning Adaption models.
+### Rebuild the 12-Page Monochrome Report PDF
+```bash
+cd docs/pdf
+make qa
+```
 
-## Boundary
+---
 
-PARSE is a drafting and clarification aid only. Generated briefs, constraints, and readiness scores are not legal advice and are not binding contracts.
+## Architecture
+
+1. **Pass 1 (Browser, Default, 0 Bytes Sent):** `DOMPurify 3.2` + `chrono-node 2.7` run eagerly (`139.93 kB` gzip initial JS), while `wink-nlp` + `wink-eng-lite-web-model` (`1,037.19 kB` gzip) idle-load via `requestIdleCallback` for POS disambiguation (such as noun vs. verb `"support"`). `Review | Diff` compares verified output against a naive baseline (`baselineDiff.ts`).
+2. **Pass 2 (Opt-In Cloud Check, Redacted Payload):** Clicking `Verify` previews the 9-type redacted text and posts only that redacted string to same-origin `/api/review` (`api/review.ts`, Vercel Node.js serverless function in production, Vite dev middleware locally). `api/review.ts` calls **Adaption AI** (`adaption:gemma-4-26b-a4b-it`, `store: false`, 15 req / 10 min IP limit) from Node.js because Adaption rejects requests carrying a `CF-Worker` header. Every returned quote is re-verified client-side by `verificationGate.ts`; if Adaption is unavailable, `/api/review` falls back to the stateless zero-log Cloudflare Worker in `worker/src/index.ts` (`https://parse-ai-proxy.rahulsanjivr.workers.dev`) and then to local-only results.
+3. **Evaluation Dataset (`ml/adaption/`):** Contains a 50-example Tanglish, Hinglish, and typo dataset (`seed_parse_multilingual.csv`) plus a CLI (`run_adaption_pipeline.py`) for benchmarking and fine-tuning Adaption models.
+
+See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) and [docs/TESTING.md](./docs/TESTING.md).
+
+---
+
+## Verified Benchmarks
+
+All figures below were measured on the shipped build:
+
+| Metric | Measured Result |
+| :--- | :--- |
+| Automated tests | 42 total (40 Vitest unit/KPI tests in 7 files + 2 Playwright E2E tests), 0 TypeScript errors |
+| 16-language end-to-end check | 16/16 passed (English, Hinglish, Tanglish, Manglish, Tenglish, Kanglish, Marathi, Gujarati, Bengali, Punjabi, Spanish, French, German, Portuguese, Arabizi, Indonesian/Malay) + native-word exclusions |
+| Scenario exact-quote accuracy (`S00`-`S10`) | 58/58 UTF-16 spans (100.0%) |
+| False-confirmation rate (`S00`-`S10`) | 0% |
+| Warm local latency (`S00`-`S10`) | 6.9 ms P50 / 27.8 ms P95 |
+| Initial bundle payload (`dist/`) | 139.93 kB gzip initial JS (145.22 kB total with CSS) |
+| Idle-loaded NLP chunk (`wink-nlp` + model) | 1,037.19 kB gzip via `requestIdleCallback` |
+| 20 x ~10,000-char Chrome stress test | 204,076 chars total, 618/618 exact quotes (100.0%), 11.7 to 57.6 ms local latency, 0 console/page errors, 0 XSS |
+| PII redaction stress test (`P11`, 10,125 chars) | 38 entities masked, 0 raw leaks in preview |
+| Live Adaption AI Pass 2 (`parse.rahulsanjivr.me/api/review`) | `HTTP/2 200`, `x-provider-path: adaption`, `adaption:gemma-4-26b-a4b-it` (3/3 on ~10k-char inputs, 5.2 to 8.1 s) |
+
+---
+
+## AI Disclosure & Third-Party Components (Rules 05-08)
+
+AI coding assistants were used to accelerate implementation and test scaffolding, while the problem research, system architecture, verification design, Adaption AI integration/evaluation, and all manual review and stress-testing were done by me. Every change was verified locally with automated tests and manual browser checks.
+
+At runtime, the only AI model used is Adaption AI (`adaption:gemma-4-26b-a4b-it`) inside the opt-in `Verify` pass, with Cloudflare Workers AI (`llama-3.1-8b-instruct-fast` / `mistral-small-3.1-24b-instruct`) as fallback.
+
+| Component | Role | License / Origin |
+| :--- | :--- | :--- |
+| React 18, Vite 6, TypeScript 5 | Frontend UI and build tooling | MIT, open source |
+| `wink-nlp` + `wink-eng-lite-web-model` | Idle-loaded client-side POS tagging | MIT, open source |
+| `chrono-node` 2.7 | Dual-locale date and time parsing | MIT, open source |
+| DOMPurify 3.2 | Plain-text XSS sanitization | Apache-2.0 / MPL-2.0 |
+| Vitest, Testing Library, Playwright | Unit, KPI, and E2E testing | MIT / Apache-2.0 |
+| Adaption AI | Optional Pass 2 scope check (`adaption:gemma-4-26b-a4b-it`) | Hosted API (`api/review.ts`) |
+| Cloudflare Workers AI | Stateless zero-log fallback proxy (`worker/src/index.ts`) | Cloudflare Workers |
+| Vercel | Static SPA hosting, serverless `/api/review`, and CSP headers | Vercel Hobby tier |
+| TeX Gyre Pagella / Heros / LM Mono | Final report PDF typesetting (`pdflatex`) | GUST / LPPL |
+
+All application code, lexicons, tests, serverless proxy, Worker fallback, dataset scripts, docs, and report PDF were built during the Round 2 window (31 December 2026 to 2 January 2027). No proprietary template or prior codebase was reused.
+
+---
+
+## Roadmap
+
+1. **Shareable read-only brief link (weeks 1-3):** Encode reviewed briefs into a compressed `#brief=` URL fragment so clients answer `To be confirmed` fields without accounts.
+2. **50-sample corpus & timed user study (months 1-2):** Expand `S01`-`S10` into 50 anonymized real briefs and run timed reviews with 10 to 15 student freelancers.
+3. **One-click client PDF & scope-change diff (months 2-4):** Export a sign-off PDF in the browser and diff revised client threads against the original brief.
+
+---
+
+## License & Attribution
+
+Licensed under the **Apache License, Version 2.0** — see [LICENSE](./LICENSE). PARSE is provided strictly as a drafting and clarification aid and does not constitute legal advice or a binding contract.
