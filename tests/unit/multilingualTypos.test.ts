@@ -524,4 +524,22 @@ describe('Multilingual Romanized Cues, Typos, and SOV Trailing Negation', () => 
       '20 Feb 2027',
     );
   });
+
+  it('deduplicates repeated non-website timeline dates and matches Automation Vault / Human handoff', () => {
+    const autoText = [
+      'Need a Python automation bot that scrapes CSV listings and exports to Google Sheets every morning at 8 AM.',
+      'Project budget is EUR 6.200 total (maintenance retainer EUR 300/month, extra consulting EUR 65/hour).',
+      'Kickoff call on Jan 5, 2027. Final launch deadline is February 20, 2027 (Feb 20, 2027, spätestens 20. Februar 2027).',
+      'Store API keys in HashiCorp Vault and include a human handoff step for exceptions.',
+    ].join('\n');
+    const res = assertAllQuotesExact(autoText);
+    expect(res.domain).toBe('automation');
+    const timelineItems = res.items.filter((i) => i.fieldKey === 'timeline');
+    expect(timelineItems).toHaveLength(1);
+    expect(timelineItems[0].status).toBe('confirmed');
+    expect(timelineItems[0].normalizedValue).toBe('20 Feb 2027');
+    expect(res.items.find((i) => i.fieldKey === 'budget')?.normalizedValue).toBe('€6,200');
+    expect(res.items.find((i) => i.fieldKey === 'credentials_security')?.status).toBe('confirmed');
+    expect(res.items.find((i) => i.fieldKey === 'human_override')?.status).toBe('confirmed');
+  });
 });

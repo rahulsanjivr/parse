@@ -1544,7 +1544,50 @@ export function extractLocal(
 
   // Always surface date clashes, timeline conflicts, and explicit budgets across all 6 domains.
   if (!domainCfg.fields.some((f) => f.key === 'timeline') && timelineItems.length > 0) {
+    const seenTimeline = new Set<string>();
+    if (!hasTimelineConflictOrClash && latestConfirmedTimeline) {
+      const previousConfirmed =
+        confirmedTimelineItems.find(
+          (ci) => ci.normalized !== latestConfirmedTimeline.normalized,
+        ) ?? null;
+      if (previousConfirmed) {
+        supersededOverrides.push({
+          fieldKey: 'timeline',
+          label: 'Launch deadline',
+          previousValue: previousConfirmed.normalized,
+          previousQuote: previousConfirmed.quote,
+          finalValue: latestConfirmedTimeline.normalized,
+          finalQuote: latestConfirmedTimeline.quote,
+        });
+      }
+      pushVerifiedItem(
+        {
+          fieldKey: 'timeline',
+          category: 'Date',
+          label: 'Launch deadline',
+          status: 'confirmed',
+          impactTier: 'high',
+          normalizedValue: latestConfirmedTimeline.normalized,
+          reason: previousConfirmed
+            ? `Latest turn updated deadline from ${previousConfirmed.normalized} to ${latestConfirmedTimeline.normalized}.`
+            : latestConfirmedTimeline.reason,
+          source: 'local',
+          supersededQuote: previousConfirmed?.quote ?? null,
+          supersededValue: previousConfirmed?.normalized ?? null,
+        },
+        latestConfirmedTimeline.quote,
+        latestConfirmedTimeline.start,
+        latestConfirmedTimeline.end,
+      );
+      seenTimeline.add(`confirmed:${latestConfirmedTimeline.normalized.toLowerCase()}`);
+    }
     for (const ti of timelineItems) {
+      if (!hasTimelineConflictOrClash && latestConfirmedTimeline && ti.status === 'confirmed') {
+        continue;
+      }
+      const dedupeKey = `${ti.status}:${ti.normalized.toLowerCase()}`;
+      if (seenTimeline.has(dedupeKey)) continue;
+      seenTimeline.add(dedupeKey);
       pushVerifiedItem(
         {
           fieldKey: 'timeline',

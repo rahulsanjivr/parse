@@ -537,18 +537,20 @@ export default function App() {
         (i): i is ExtractedItem & { startOffset: number; endOffset: number } =>
           i.startOffset !== null && i.endOffset !== null,
       );
-      const mergedCloudItems = cloud.verifiedItems.filter((ci) => {
-        if (existingQuotes.has(`${ci.fieldKey}:${(ci.verbatimQuote ?? '').toLowerCase()}`)) {
-          return false;
-        }
-        if (ci.startOffset !== null && ci.endOffset !== null) {
-          const overlaps = existingSpans.some(
-            (es) => ci.startOffset! < es.endOffset && ci.endOffset! > es.startOffset,
-          );
-          if (overlaps) return false;
-        }
-        return true;
-      });
+      const mergedCloudItems = cloud.verifiedItems
+        .filter((ci) => {
+          if (existingQuotes.has(`${ci.fieldKey}:${(ci.verbatimQuote ?? '').toLowerCase()}`)) {
+            return false;
+          }
+          if (ci.startOffset !== null && ci.endOffset !== null) {
+            const overlaps = existingSpans.some(
+              (es) => ci.startOffset! < es.endOffset && ci.endOffset! > es.startOffset,
+            );
+            if (overlaps) return false;
+          }
+          return true;
+        })
+        .map((ci) => ({ ...ci, cloudUpdated: true }));
       const upgradedFieldKeys = new Set(
         mergedCloudItems
           .filter((ci) => ci.status === 'confirmed' || ci.status === 'unclear')

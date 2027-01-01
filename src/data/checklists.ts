@@ -826,7 +826,9 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
         questionCluster: 'auto_ops',
         questionTemplate: 'How should logins and API secrets be stored (environment variables or a secrets manager)?',
         whyItMatters: 'Hardcoding credentials creates avoidable security exposure.',
-        patterns: [/\b(?:secrets?\s+manager|env\s+var|environment\s+variables?|oauth\s+token)\b/i],
+        patterns: [
+          /\b(?:(?:hashicorp\s+|aws\s+|azure\s+key\s+|secret\s+)?vault|secrets?\s+manager|key\s+vault|1password|doppler|infisical|env\s+vars?|environment\s+variables?|\.env\s+file|oauth\s+tokens?|kms)\b/i,
+        ],
         valueExtractor: (m) => m.trim(),
       },
       {
@@ -838,7 +840,9 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
         questionCluster: 'auto_ai',
         questionTemplate: 'Should actions execute automatically, or pause for human approval before sending/publishing?',
         whyItMatters: 'Autonomous bots need approval queues to prevent costly errors.',
-        patterns: [/\b(?:human[- ]in[- ]the[- ]loop|manual\s+approval|approval\s+step|override)\b/i],
+        patterns: [
+          /\b(?:human[- ]in[- ]the[- ]loop|human\s+(?:handoff|hand[- ]?off|review|escalation|approval|oversight|fallback|sign[- ]?off)|manual\s+(?:approval|review|escalation|override)|approval\s+(?:step|gate|queue)|override)\b/i,
+        ],
         valueExtractor: (m) => m.trim(),
       },
       {

@@ -36,11 +36,17 @@ export function BriefSheet({ fields, onUpdateField }: BriefSheetProps) {
         <tbody>
           {fields.map((field) => {
             const isEditingTbc = editingTbcId === field.id;
+            const isCloudChanged = Boolean(field.cloudUpdated);
             return (
-              <tr key={field.id} className="brief-row">
+              <tr
+                key={field.id}
+                className={`brief-row ${isCloudChanged ? 'brief-row-cloud' : ''}`}
+                data-cloud-updated={isCloudChanged ? 'true' : undefined}
+              >
                 <th scope="row" className="brief-cell-label">
                   <span>{field.label}</span>
                   {field.editedByUser && <span className="edited-badge">Edited</span>}
+                  {isCloudChanged && <span className="cloud-badge">Cloud</span>}
                 </th>
                 <td className="brief-cell-value">
                   {field.isTbc && !isEditingTbc ? (

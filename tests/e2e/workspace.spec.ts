@@ -397,6 +397,44 @@ test.describe('Workspace end-to-end verification', () => {
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
 
+    // Cloud-verified change gets highlighted white/outlined box + Cloud badge in Audit & Brief
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.unroute('**/api/review');
+    await page.route('**/api/review', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'x-provider-path': 'adaption' },
+        body: JSON.stringify({
+          model: 'adaption:gemma-4-26b-a4b-it',
+          items: [
+            {
+              fieldKey: 'payments',
+              category: 'Constraint',
+              label: 'Payments / checkout',
+              status: 'confirmed',
+              normalizedValue: 'Out of scope (explicitly excluded)',
+              verbatimQuote: 'pymt gateway vendam',
+              reason: 'Client excluded payment gateway in Tanglish.',
+            },
+          ],
+          naiveClaims: [],
+        }),
+      }),
+    );
+    await page.getByRole('button', { name: 'Reset', exact: true }).click();
+    await page
+      .getByLabel(/Paste a client project request/i)
+      .fill('Bro simple ah 5 pages website venum, pymt gateway vendam.');
+    await page.getByTestId('review-submit').click();
+    await page.getByRole('button', { name: 'Verify', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Send Redacted' }).click();
+    const cloudCard = page.locator('.review-card-cloud[data-cloud-updated="true"]');
+    await expect(cloudCard).toHaveCount(1);
+    await expect(cloudCard.locator('.cloud-badge')).toHaveText('Cloud');
+    await page.getByTestId('tab-brief').click();
+    await expect(page.locator('.brief-row-cloud[data-cloud-updated="true"]')).toHaveCount(1);
+
     expect(pageErrors).toEqual([]);
     await context.close();
   });

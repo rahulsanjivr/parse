@@ -81,6 +81,7 @@ export interface ExtractedItem {
   manualOverride?: RequirementStatus;
   editedByUser?: boolean;
   customTerm?: boolean;
+  cloudUpdated?: boolean;
 }
 
 export interface BriefField {
@@ -96,6 +97,7 @@ export interface BriefField {
   linkedItemId?: string;
   editedByUser: boolean;
   sourceQuote?: string | null;
+  cloudUpdated?: boolean;
 }
 
 export interface DeliverableItem {

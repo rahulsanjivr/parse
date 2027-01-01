@@ -39,6 +39,7 @@ export function buildDerivedState(
         linkedItemId: confirmedItem.id,
         editedByUser: false,
         sourceQuote: confirmedItem.verbatimQuote,
+        cloudUpdated: Boolean(confirmedItem.cloudUpdated || confirmedItem.source === 'cloud_ai'),
       };
     }
 
@@ -56,6 +57,7 @@ export function buildDerivedState(
         linkedItemId: unclearItem.id,
         editedByUser: false,
         sourceQuote: unclearItem.verbatimQuote,
+        cloudUpdated: Boolean(unclearItem.cloudUpdated || unclearItem.source === 'cloud_ai'),
       };
     }
 

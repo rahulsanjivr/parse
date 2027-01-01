@@ -304,6 +304,7 @@ export function AuditList({
             const isEditing = editingItemId === item.id;
             const title = shortTitle(item);
             const isEdited = Boolean(item.editedByUser || item.manualOverride);
+            const isCloudChanged = Boolean(item.cloudUpdated || item.source === 'cloud_ai');
             const showValue =
               (item.status === 'confirmed' || item.editedByUser) &&
               item.normalizedValue &&
@@ -312,20 +313,21 @@ export function AuditList({
               <article
                 key={item.id}
                 id={`card-${item.id}`}
-                className={`review-card ${isActive ? 'review-card-active' : ''}`}
+                className={`review-card ${isActive ? 'review-card-active' : ''} ${isCloudChanged ? 'review-card-cloud' : ''}`}
                 data-status={item.status}
+                data-cloud-updated={isCloudChanged ? 'true' : undefined}
               >
                 <div className="card-top">
                   <div className="card-top-left">
                     <StatusLabel status={item.status} />
                     {isEdited && <span className="edited-badge">Edited</span>}
+                    {isCloudChanged && <span className="cloud-badge">Cloud</span>}
                     <span className="card-meta">
                       {item.category}
                       {item.messageIndex ? ` · M${item.messageIndex}` : ''}
                       {item.startOffset !== null && item.endOffset !== null
                         ? ` · [${item.startOffset}..${item.endOffset}]`
                         : ''}
-                      {item.source === 'cloud_ai' ? ' · Cloud' : ''}
                       {item.customTerm ? ' · Custom' : ''}
                     </span>
                   </div>
