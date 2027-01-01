@@ -48,7 +48,11 @@ const VALID_STATUSES = new Set<RequirementStatus>(['confirmed', 'unclear', 'miss
 
 export function getCloudWorkerUrl(): string {
   const envUrl = import.meta.env?.VITE_CLOUD_WORKER_URL;
-  return typeof envUrl === 'string' ? envUrl.trim() : '';
+  if (typeof envUrl === 'string' && envUrl.trim()) return envUrl.trim();
+  if (typeof window !== 'undefined' && /^https?:$/.test(window.location.protocol)) {
+    return '/api/review';
+  }
+  return '';
 }
 
 export async function runCloudPass(
@@ -120,6 +124,7 @@ export async function runCloudPass(
     });
     const preferSameOrigin =
       typeof window !== 'undefined' && /^https?:$/.test(window.location.protocol);
+    const hasExplicitWorker = /^https?:\/\//i.test(workerUrl);
     const primaryEndpoint = preferSameOrigin
       ? '/api/review'
       : `${workerUrl.replace(/\/$/, '')}/api/review`;
@@ -131,7 +136,7 @@ export async function runCloudPass(
       signal: effectiveSignal,
     });
 
-    if (preferSameOrigin && (res.status === 404 || res.status === 405) && workerUrl) {
+    if (preferSameOrigin && (res.status === 404 || res.status === 405) && hasExplicitWorker) {
       res = await fetch(`${workerUrl.replace(/\/$/, '')}/api/review`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

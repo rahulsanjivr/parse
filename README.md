@@ -81,7 +81,7 @@ npm run test:e2e    # 3 Playwright E2E tests in Chrome
 Playwright uses local Chrome outside CI. Run `npx playwright install chromium` if Chrome is not installed.
 
 ### Optional Cloud Keys
-Pass 2 is opt-in through `Verify` and screenshot OCR. Copy `.env.example` to `.env.local` (git-ignored) to test it locally:
+Pass 2 is opt-in through `Verify` and screenshot OCR. Without `.env.local`, `npm run dev` still routes `Verify` through `/api/review` using the fallback proxy. Copy `.env.example` to `.env.local` (git-ignored) and set `ADAPTION_API_KEY` to enable direct Adaption AI and screenshot OCR locally:
 
 ```bash
 VITE_CLOUD_WORKER_URL=https://parse-ai-proxy.rahulsanjivr.workers.dev
