@@ -4,10 +4,8 @@
 
 [![Live App](https://img.shields.io/badge/Live_App-parse.rahulsanjivr.me-111111.svg)](https://parse.rahulsanjivr.me)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-111111.svg)](./LICENSE)
-[![Exact Quotes](https://img.shields.io/badge/Exact_Quotes-100%25_UTF--16-111111.svg)](#verified-benchmarks)
-[![Local Latency](https://img.shields.io/badge/Local_P50-6.9_ms-333333.svg)](#verified-benchmarks)
-[![Languages](https://img.shields.io/badge/Languages-16_Verified-333333.svg)](#verification-rules-enforced)
-[![Pure Monochrome UI](https://img.shields.io/badge/UI-Pure_Monochrome-111111.svg)](#key-guarantees)
+[![Speed](https://img.shields.io/badge/Speed-6.1_ms-333333.svg)](#verified-benchmarks)
+[![Languages](https://img.shields.io/badge/Languages-16-333333.svg)](#verification-rules-enforced)
 
 > **Drafting & Legal Disclaimer:** `PARSE` is a local scope-review and clarification aid for informational planning purposes only. Generated briefs, extracted constraints, and readiness scores do **not** constitute legal advice or legally binding contracts. Review all scope terms with your client before starting work.
 
