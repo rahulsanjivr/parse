@@ -18,11 +18,8 @@
 ## Flow
 
 ```mermaid
-flowchart TD
-    A["parse.rahulsanjivr.me"] --> B["Tanglish → Review"]
-    B --> C["Audit card"]
-    C --> D["Verify → Send Redacted"]
-    D --> E["Brief · Queries → Copy"]
+flowchart LR
+    A[Paste] --> B[Review] --> C[Audit] --> D[Verify] --> E[Brief] --> F[Copy]
 ```
 
 Quoting a project from a messy WhatsApp chat, Slack thread, or email? `PARSE` replaces guesswork with a flat monochrome split-pane workspace: click-to-edit `Source` intake on the left, exact UTF-16 verified `Audit` cards (`Box` or `List`), a locked `To be confirmed` `Brief` + `Tasks` sheet, and up to 7 editable `Queries` ready for WhatsApp, Markdown, or sanitized JSON. Built for the **BriefReady: Project Brief Review** problem statement at MeetAndHack Hackathon Round 2 (Team DREAM, Rahul Sanjiv R).
@@ -99,7 +96,7 @@ make qa
 
 ## Architecture
 
-1. **Pass 1 (Browser, Default, 0 Bytes Sent):** `DOMPurify 3.2` + `chrono-node 2.7` run eagerly (`139.93 kB` gzip initial JS), while `wink-nlp` + `wink-eng-lite-web-model` (`1,037.19 kB` gzip) idle-load via `requestIdleCallback` for POS disambiguation (such as noun vs. verb `"support"`). `Review | Diff` compares verified output against a naive baseline (`baselineDiff.ts`).
+1. **Pass 1 (Browser, Default, 0 Bytes Sent):** `DOMPurify 3.2` + `chrono-node 2.7` run eagerly (`143.71 kB` gzip initial JS), while `wink-nlp` + `wink-eng-lite-web-model` (`1,037.19 kB` gzip) idle-load via `requestIdleCallback` for POS disambiguation (such as noun vs. verb `"support"`). `Review | Diff` compares verified output against a naive baseline (`baselineDiff.ts`).
 2. **Pass 2 (Opt-In Cloud Check, Redacted Payload):** Clicking `Verify` previews the 9-type redacted text and posts only that redacted string to same-origin `/api/review` (`api/review.ts`, Vercel Node.js serverless function in production, Vite dev middleware locally). `api/review.ts` calls **Adaption AI** (`adaption:gemma-4-26b-a4b-it`, `store: false`, 15 req / 10 min IP limit) from Node.js because Adaption rejects requests carrying a `CF-Worker` header. Every returned quote is re-verified client-side by `verificationGate.ts`; if Adaption is unavailable, `/api/review` falls back to the stateless zero-log Cloudflare Worker in `worker/src/index.ts` (`https://parse-ai-proxy.rahulsanjivr.workers.dev`) and then to local-only results.
 3. **Evaluation Dataset (`ml/adaption/`):** Contains a 50-example Tanglish, Hinglish, and typo dataset (`seed_parse_multilingual.csv`) plus a CLI (`run_adaption_pipeline.py`) for benchmarking and fine-tuning Adaption models.
 
@@ -118,7 +115,7 @@ All figures below were measured on the shipped build:
 | Scenario exact-quote accuracy (`S00`-`S10`) | 58/58 UTF-16 spans (100.0%) |
 | False-confirmation rate (`S00`-`S10`) | 0% |
 | Warm local latency (`S00`-`S10`) | 6.3 ms P50 / 32.4 ms P95 |
-| Initial bundle payload (`dist/`) | 139.93 kB gzip initial JS (145.22 kB total with CSS) |
+| Initial bundle payload (`dist/`) | 143.71 kB gzip initial JS (149.35 kB total with CSS) |
 | Idle-loaded NLP chunk (`wink-nlp` + model) | 1,037.19 kB gzip via `requestIdleCallback` |
 | 20 x ~10,000-char Chrome stress test | 204,076 chars total, 618/618 exact quotes (100.0%), 11.7 to 57.6 ms local latency, 0 console/page errors, 0 XSS |
 | PII redaction stress test (`P11`, 10,125 chars) | 38 entities masked, 0 raw leaks in preview |

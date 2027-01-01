@@ -4,12 +4,12 @@ All checks below ran locally against the Round 2 codebase prior to final release
 
 ## 1. Unit, multilingual, typo, custom-glossary & KPI suite (`npm test`)
 
-Vitest v3.2.7 (`jsdom` environment) — **7 test files, 40/40 tests passed**:
+Vitest v3.2.7 (`jsdom` environment) — **7 test files, 44/44 tests passed**:
 
 - `tests/unit/verificationGate.test.ts` (9 tests): exact UTF-16 slice match, whitespace/smart-quote/decorative-emoji lossless remap, rejection of paraphrased/typo-altered quotes, surrogate-pair boundary guard, and clause-bounded negation guard.
 - `tests/unit/piiRedactor.test.ts` (5 tests): masking emails, `+91` phones (without corrupting 15-digit serials), GSTIN, PAN (no GSTIN overlap), IFSC, context-anchored bank accounts (no Aadhaar/phone overlap), Aadhaar, UPI IDs (negative lookahead), tokenized URLs (preserving trailing period), and reversible offset mapping.
 - `tests/unit/dateCurrency.test.ts` (10 tests): dual-locale `10/01` and `10-01-2027` clashes, unambiguous `25/03/2027` and `15.02.2027`, `2027/03/15`, explicit time/timezone (`15th Jan 5 PM IST`), `within 10 working days`, `EOM` unclear, cross-clause launch-vs-asset conflict, Indian Lakh/Lac/Lacs/`L`/`Cr`/`k`, EUR (`€`), GBP (`£`), USD (`$`), `INR 25,000`, `up to $3,000`, budget range (`₹15k-20k` unclear), word/shorthand/list/range/plus page counts, word/digit/`unlimited` revisions, pipe-separated briefs, WhatsApp iOS `\u202F` timestamps, negative unit checks (`4k video`, `2L bottle`, `create 10 pages`), `jugaad`/`sasta`, and mid-thread override tracking.
-- `tests/unit/multilingualTypos.test.ts` (9 tests): fast-typing typos (`modren`, `quikly`, `assap`, `simpel`, `urjent`, `woocomerse`, `shopfy`, `budjet`) with exact UTF-16 slices and benign stop-word guards (`mode`, `clear`, `sample`, `last`); **Hinglish, Tanglish, Manglish, Tenglish, Kanglish** urgency/ownership/deferral/SOV trailing negation (`Out of scope (explicitly excluded)`); S04 deferred quote boundary + `jaldi` deadline mapping; **Marathi, Gujarati, Bengali, Punjabi, Spanish, French, German, Portuguese, Arabizi, and Indonesian/Malay** cues; full **16-language end-to-end regression suite** (pages, CMS, hosting, copy, assets, revisions, payment exclusions including native-word exclusions, budget/deferral, timeline, zero rejected claims) plus the Manglish `venam` false-negation fix and `chrono-node` mid-word boundary guard (`5 páginas`); and regression tests for vague-card deduplication (`×N`), prompt-injection clause masking + zero-budget rejection, expanded corporate brand-name guards, and formal RFP hosting/SLA phrasing.
+- `tests/unit/multilingualTypos.test.ts` (13 tests): fast-typing typos (`modren`, `quikly`, `assap`, `simpel`, `urjent`, `woocomerse`, `shopfy`, `budjet`) with exact UTF-16 slices and benign stop-word guards (`mode`, `clear`, `sample`, `last`); **Hinglish, Tanglish, Manglish, Tenglish, Kanglish** urgency/ownership/deferral/SOV trailing negation (`Out of scope (explicitly excluded)`); S04 deferred quote boundary + `jaldi` deadline mapping; **Marathi, Gujarati, Bengali, Punjabi, Spanish, French, German, Portuguese, Arabizi, and Indonesian/Malay** cues; full **16-language end-to-end regression suite** plus the Manglish `venam` false-negation fix and `chrono-node` mid-word boundary guard (`5 páginas`); 9-turn multilingual mega-thread (`Framer Motion` guard, retainer filtering, `EUR 11.500` -> `€14,000`, kickoff exclusion, `M1`–`M9`, prose guards, grounded capitalized questions); recurring rates + European comma decimals + standalone German revisions; non-website timeline deduplication + Automation `Vault` / `human handoff`; and same-day `March 2, 2027` vs `2. März 2027` conflict fix + UI/UX & Brand `12-screen`, `3 structured concept & refinement rounds`, and `IP-Übertragung`.
 - `tests/unit/customGlossary.test.ts` (2 tests): single-entry + bulk pasted `term = meaning` parsing/deduplication (`unclear`, `deadline`, `confirmed:<field>`, `exclude`) and live `analyzeRequest` integration with exact UTF-16 quotes and custom exclusion negation blocking.
 - `tests/unit/exporters.test.ts` (2 tests): WhatsApp (`✅`/`⬜`, `*bold*`), Markdown (`- [x]`/`- [ ]`, `**bold**`), and schema-sanitized snake_case JSON (`formatFullBriefJson`, zero internal IDs).
 - `tests/unit/scenarios.test.ts` (3 tests): verifies all 67 checklist fields, maintains 100% Exact-Quote Accuracy and 0% False-Confirmation Rate across `S00–S10`, and validates individual assertions for `S01–S10`.
@@ -21,8 +21,8 @@ Measured via `npm test`:
 - Quoted spans checked: **58/58 exact UTF-16 matches (100.0%)**
 - False-Confirmation Rate: **0%**
 - Cold first call (jsdom + Node 24 startup): **200.8 ms**
-- Warm P50 latency: **6.9 ms**
-- Warm P95 latency: **27.8 ms** (52.4 ms under earlier parallel run)
+- Warm P50 latency: **6.3 ms**
+- Warm P95 latency: **32.4 ms** (52.4 ms under earlier parallel run)
 
 ### Per-scenario results (`S00–S10`, ref `2026-12-31T10:00:00+05:30`)
 
@@ -77,8 +77,8 @@ Ran 20 distinct ~10,000-char client messages (**204,076 characters total**) acro
 ## 4. Live cloud verification checks
 
 ### Primary Pass 2 — Same-origin `/api/review` (Adaption AI)
-- `GET /api/review?health=1` -> HTTP `200`, `{"ok":true,"service":"parse-dev-review","storage":"none","adaptionConfigured":true}`
-- `POST /api/review` (Tanglish + heavy typos `"pymt gateway vendam"`) -> HTTP `200`, `X-Provider-Path: adaption`, `adaption:gemma-4-26b-a4b-it`; upgraded `Payments` from `Missing` to `Confirmed · Out of scope (explicitly excluded)` with exact quote `“pymt gateway vendam”` (`[65..84]`).
+- `GET https://parse.rahulsanjivr.me/api/review?health=1` -> HTTP `200`, `{"ok":true,"service":"parse-api-review","storage":"none","adaptionConfigured":true}`
+- Live incognito Chrome E2E on `https://parse.rahulsanjivr.me`: `HTTP 200`, `0` console/page/CORS errors, `Languages 16` modal verified, clean PII redacted preview (`[REDACTED_EMAIL]`, `[REDACTED_PHONE]`), `POST /api/review` -> HTTP `200`, `X-Provider-Path: adaption`, `adaption:gemma-4-26b-a4b-it` (`6 quotes verified, 0 rejected`, upgraded `Payments` to `Out of scope (explicitly excluded)` with white-outlined `CLOUD` card in `Audit` and `Brief`), and WhatsApp / Markdown / JSON exports verified.
 - `POST /api/review` on ~10,000-char `P01`, `P10`, `P15` -> 3/3 HTTP `200`, `X-Provider-Path: adaption`.
 
 ### Fallback proxy — Cloudflare Workers AI (`parse-ai-proxy.rahulsanjivr.workers.dev`)
