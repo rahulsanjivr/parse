@@ -163,6 +163,7 @@ export function analyzeRequest(
     risk,
     auditLog,
     baselineDiff,
+    naiveBaseline: baselineDiff,
     analyzedAt: new Date().toISOString(),
   };
 }

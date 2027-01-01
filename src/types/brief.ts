@@ -199,6 +199,8 @@ export interface BaselineClaim {
   reason: string;
 }
 
+export type NaiveClaim = BaselineClaim;
+
 export interface BaselineDiffResult {
   source: 'local_simulation' | 'cloud_llm';
   summary: string;
@@ -222,6 +224,7 @@ export interface ReviewResult {
   risk: RiskBreakdown;
   auditLog: AuditLog;
   baselineDiff: BaselineDiffResult;
+  naiveBaseline: BaselineDiffResult;
   analyzedAt: string;
 }
 
