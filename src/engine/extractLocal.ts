@@ -84,11 +84,12 @@ function formatIsoDate(d: Date): string {
   return `${yyyy}-${mm}-${dd}`;
 }
 
-function formatReadableDate(d: Date): string {
+function formatReadableDate(d: Date, timeZone?: string): string {
   return new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
+    ...(timeZone ? { timeZone } : {}),
   }).format(d);
 }
 
@@ -766,13 +767,28 @@ function findDateClashesAndSchedules(
       const innerTz = pd.quote.match(/\b(IST|UTC|GMT|EST|PST|CET|SGT)\b/i);
       const outerTz = innerTz ? null : text.slice(pd.end, pd.end + 6).match(/^\s+(IST|UTC|GMT|EST|PST|CET|SGT)\b/i);
       const tzLabel = innerTz ? innerTz[1].toUpperCase() : outerTz ? outerTz[1].toUpperCase() : '';
+      const TZ_IANA_MAP: Record<string, string> = {
+        IST: 'Asia/Kolkata',
+        UTC: 'UTC',
+        GMT: 'UTC',
+        EST: 'Etc/GMT+5',
+        PST: 'Etc/GMT+8',
+        CET: 'Etc/GMT-1',
+        SGT: 'Asia/Singapore',
+      };
+      const tzIana = innerTz ? TZ_IANA_MAP[tzLabel] : undefined;
       const quoteEnd = outerTz ? pd.end + outerTz[0].length : pd.end;
       const timeStr = hasTime
-        ? `, ${new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }).format(pd.date)}${tzLabel ? ` ${tzLabel}` : ''}`
+        ? `, ${new Intl.DateTimeFormat('en-US', {
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true,
+            ...(tzIana ? { timeZone: tzIana } : {}),
+          }).format(pd.date)}${tzLabel ? ` ${tzLabel}` : ''}`
         : '';
       pushTimelineItem({
         status: 'confirmed',
-        normalized: `${formatReadableDate(pd.date)}${timeStr}`,
+        normalized: `${formatReadableDate(pd.date, tzIana)}${timeStr}`,
         start: pd.start,
         end: quoteEnd,
         quote: text.slice(pd.start, quoteEnd),
