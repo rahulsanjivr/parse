@@ -4,7 +4,7 @@ All checks below ran locally against the Round 2 codebase prior to final release
 
 ## 1. Unit, multilingual, typo, custom-glossary & KPI suite (`npm test`)
 
-Vitest v3.2.7 (`jsdom` environment) — **7 test files, 44/44 tests passed**:
+Vitest v3.2.7 (`jsdom` environment) — **10 test files, 103/103 tests passed**:
 
 - `tests/unit/verificationGate.test.ts` (9 tests): exact UTF-16 slice match, whitespace/smart-quote/decorative-emoji lossless remap, rejection of paraphrased/typo-altered quotes, surrogate-pair boundary guard, and clause-bounded negation guard.
 - `tests/unit/piiRedactor.test.ts` (5 tests): masking emails, `+91` phones (without corrupting 15-digit serials), GSTIN, PAN (no GSTIN overlap), IFSC, context-anchored bank accounts (no Aadhaar/phone overlap), Aadhaar, UPI IDs (negative lookahead), tokenized URLs (preserving trailing period), and reversible offset mapping.
@@ -13,6 +13,9 @@ Vitest v3.2.7 (`jsdom` environment) — **7 test files, 44/44 tests passed**:
 - `tests/unit/customGlossary.test.ts` (2 tests): single-entry + bulk pasted `term = meaning` parsing/deduplication (`unclear`, `deadline`, `confirmed:<field>`, `exclude`) and live `analyzeRequest` integration with exact UTF-16 quotes and custom exclusion negation blocking.
 - `tests/unit/exporters.test.ts` (2 tests): WhatsApp (`✅`/`⬜`, `*bold*`), Markdown (`- [x]`/`- [ ]`, `**bold**`), and schema-sanitized snake_case JSON (`formatFullBriefJson`, zero internal IDs).
 - `tests/unit/scenarios.test.ts` (3 tests): verifies all 67 checklist fields, maintains 100% Exact-Quote Accuracy and 0% False-Confirmation Rate across `S00–S10`, and validates individual assertions for `S01–S10`.
+- `tests/unit/shareLink.test.ts` (4 tests): NIST FIPS 180-4 SHA-256 vectors (`""`, `"abc"`, UTF-8), 9-type PII redaction inside encoded `#confirm=...` URLs, `c1.` deflate-raw + `u1.` fallback roundtrips, malformed/oversized hash rejection, and `Client:` reply header compatibility reducing readiness score.
+- `tests/unit/ocrApi.test.ts` (3 tests): rejects empty, non-image MIME (`svg`), and oversized (`> 3.2 MB`) payloads, returns HTTP `503` when `ADAPTION_API_KEY` is unset, and verifies mocked Adaption AI vision response parsing with `store: false`.
+- `tests/unit/unseenBenchmark.test.ts` (52 tests): runs all 50 unseen Tanglish/Hinglish/typo cases from `ml/adaption/seed_parse_multilingual.csv` (**221/221 exact UTF-16 quotes, 0 false exclusion flips, 75.9% local recall, 1.76 ms avg**).
 
 ### Aggregate KPI run
 
@@ -20,9 +23,11 @@ Measured via `npm test`:
 
 - Quoted spans checked: **58/58 exact UTF-16 matches (100.0%)**
 - False-Confirmation Rate: **0%**
-- Cold first call (jsdom + Node 24 startup): **200.8 ms**
-- Warm P50 latency: **6.3 ms**
-- Warm P95 latency: **32.4 ms** (52.4 ms under earlier parallel run)
+- Cold first call (jsdom + Node 24 startup): **202.1 ms**
+- Warm P50 latency: **8.7 ms**
+- Warm P95 latency: **30.3 ms**
+
+See [EVALUATION.md](./EVALUATION.md) for the full 50-case unseen corpus and live 12-case 3-way ablation (`65.9% → 75.6%` recall, `11/12` Adaption AI + `1/12` live `workers-fallback`, `47/47` verified quotes).
 
 ### Per-scenario results (`S00–S10`, ref `2026-12-31T10:00:00+05:30`)
 
@@ -44,7 +49,7 @@ Measured via `npm test`:
 
 ## 2. Workspace Playwright E2E suite (`npm run test:e2e`, `tests/e2e/workspace.spec.ts`)
 
-Ran in fresh incognito contexts on local Chrome — **2/2 tests passed (11.2s)**:
+Ran in fresh incognito contexts on local Chrome — **3/3 tests passed (28.8s)**:
 
 - Empty cold load (`Source` / `Ready`), strictly **3** text-only examples (`WhatsApp`, `Hinglish`, `Tanglish`, no `All 11`), `100vh` viewport lock (`1440x900` and `1280x720`).
 - Clicking an example only fills the textarea and stays on `Ready` (never jumps to an old audit); clicking `Review` runs the audit.
@@ -58,6 +63,7 @@ Ran in fresh incognito contexts on local Chrome — **2/2 tests passed (11.2s)**
 - Inline **`+ Term`** custom dictionary in `Audit` toolbar: bulk-pastes `pakka = unclear\namc = confirmed:maintenance`, presses **Enter**, verifies `· Custom` in `Audit` and removable chips, and deletes chips cleanly.
 - Tanglish example clears stale review and parses `Hosting engalodathu` and `seekiram`.
 - Dark theme switch, 3 consecutive domain switches, reload persistence, `Reset`, XSS stripping (`DOMPurify`), >14k stress paste, `Verify` privacy dialog (all 9 redactions + `Order 123459876543210.` preserved) + offline fallback, and `390x844` mobile layout (`scrollWidth <= clientWidth + 1`) + `Help` Escape close.
+- **Test 3 (Round 2 upgrades):** Redacted `#confirm=...` share link → `ClientConfirmView` → `Copy Reply` → **`+ Reply`** append + `.score-delta-chip` (`prev → next` lowered score), `PrintReport` `.print-only` DOM (`Scope Verification Record` + `sha256:...` + explicit exclusions), local `.txt` file import, minimal binary **`.pdf` import** via lazy `pdfjs-dist` worker, and **`ImportOcrDialog`** mocked `POST /api/ocr` screenshot transcription.
 
 ## 3. 20 × ~10,000-character live Chrome stress test
 

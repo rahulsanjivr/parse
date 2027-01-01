@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AuditList } from './components/AuditList';
 import { BriefSheet } from './components/BriefSheet';
+import { ClientConfirmView } from './components/ClientConfirmView';
 import { DiffView } from './components/DiffView';
 import { HelpDialog } from './components/HelpDialog';
 import {
@@ -10,9 +11,11 @@ import {
   QueriesIcon,
   SourceIcon,
 } from './components/Icons';
+import { ImportOcrDialog } from './components/ImportOcrDialog';
+import { PrintReport } from './components/PrintReport';
 import { PrivacyDialog } from './components/PrivacyDialog';
 import { QueriesPane } from './components/QueriesPane';
-import { ReadinessBar } from './components/ReadinessBar';
+import { ReadinessBar, ScoreDelta } from './components/ReadinessBar';
 import { SourcePane } from './components/SourcePane';
 import { TasksList } from './components/TasksList';
 import { TopBar } from './components/TopBar';
@@ -27,9 +30,25 @@ import {
   formatQuestionsWhatsApp,
 } from './engine/exporters';
 import { ensurePosEngineLoaded } from './engine/extractLocal';
+import {
+  classifyImportFile,
+  importPdfFile,
+  importTextFile,
+  PreparedOcrImage,
+  prepareImageForOcr,
+  requestCloudOcr,
+  validateImportSize,
+} from './engine/fileImport';
 import { redactPii } from './engine/piiRedactor';
 import { buildClientQuestions } from './engine/questionBuilder';
 import { calculateRisk } from './engine/riskMeter';
+import {
+  buildConfirmUrl,
+  buildSharePayload,
+  decodeSharePayload,
+  encodeSharePayload,
+  SharePayloadV1,
+} from './engine/shareLink';
 import {
   appendConsentRecord,
   clearSavedWorkspace,
@@ -97,11 +116,18 @@ export default function App() {
   const [cloudLoading, setCloudLoading] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [scoreDelta, setScoreDelta] = useState<ScoreDelta | null>(null);
+  const [confirmPayload, setConfirmPayload] = useState<SharePayloadV1 | null>(null);
+  const [pendingOcr, setPendingOcr] = useState<PreparedOcrImage | null>(null);
+  const [ocrLoading, setOcrLoading] = useState(false);
+  const [ocrError, setOcrError] = useState<string | null>(null);
+  const [importBusy, setImportBusy] = useState(false);
 
   const auditContainerRef = useRef<HTMLPreElement | null>(null);
   const rightScrollRef = useRef<HTMLDivElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const ocrAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const win = window as Window & {
@@ -137,7 +163,43 @@ export default function App() {
     return () => {
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
       abortRef.current?.abort();
+      ocrAbortRef.current?.abort();
     };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const syncHash = () => {
+      const hash = window.location.hash || '';
+      if (!hash.startsWith('#confirm=')) {
+        if (active) setConfirmPayload(null);
+        return;
+      }
+      const token = hash.slice('#confirm='.length);
+      void decodeSharePayload(token).then((decoded) => {
+        if (!active) return;
+        if (decoded) {
+          setConfirmPayload(decoded);
+        } else {
+          setConfirmPayload(null);
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          showToast('Invalid or expired client link.');
+        }
+      });
+    };
+    syncHash();
+    window.addEventListener('hashchange', syncHash);
+    return () => {
+      active = false;
+      window.removeEventListener('hashchange', syncHash);
+    };
+  }, [showToast]);
+
+  const handleExitConfirm = useCallback(() => {
+    setConfirmPayload(null);
+    if (window.location.hash.startsWith('#confirm=')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
   }, []);
 
   const runAnalysis = useCallback(
@@ -155,6 +217,7 @@ export default function App() {
       });
       setDomainOverride(nextOverride);
       setReview(result);
+      setScoreDelta(null);
       setDraftText(text);
       setIsEditingSource(false);
       setActiveItemId(null);
@@ -168,6 +231,7 @@ export default function App() {
   const handleInsertExample = useCallback((sampleText: string) => {
     abortRef.current?.abort();
     setReview(null);
+    setScoreDelta(null);
     setDraftText(sampleText);
     setDomainOverride(null);
     setValidationError(null);
@@ -224,6 +288,7 @@ export default function App() {
       });
       setDomainOverride(nextDomain);
       setReview(next);
+      setScoreDelta(null);
       setActiveItemId(null);
       setActiveRightTab('audit');
       saveWorkspace({ rawInput: review.rawInput, domainOverride: nextDomain });
@@ -629,7 +694,9 @@ export default function App() {
 
   const handleResetAll = useCallback(() => {
     abortRef.current?.abort();
+    ocrAbortRef.current?.abort();
     setReview(null);
+    setScoreDelta(null);
     setDraftText('');
     setDomainOverride(null);
     setIsEditingSource(true);
@@ -637,6 +704,8 @@ export default function App() {
     setActiveItemId(null);
     setActiveRightTab('audit');
     setViewMode('strict');
+    setPendingOcr(null);
+    setOcrError(null);
     clearSavedWorkspace();
   }, []);
 
@@ -647,6 +716,178 @@ export default function App() {
     },
     [showToast],
   );
+
+  const handleAppendReply = useCallback(
+    (replyText: string) => {
+      if (!review) return;
+      const trimmed = replyText.trim();
+      if (!trimmed) return;
+      const firstLine = trimmed.split('\n')[0] ?? '';
+      const hasHeader =
+        /^(?:\[|\d{1,4}[/.-]|From:|Sender:|Client:|Me:|You:|Freelancer:|Builder:|Update:|Follow[- ]?up:)/i.test(
+          firstLine.trim(),
+        );
+      const block = hasHeader ? trimmed : `Client: ${trimmed}`;
+      const nextRaw = `${review.rawInput.trimEnd()}\n\n${block}`;
+      const next = analyzeRequest(nextRaw, {
+        overrideDomain: domainOverride ?? undefined,
+        customTerms,
+      });
+      const resolvedCount = review.briefFields.filter(
+        (f) => f.isTbc && next.briefFields.some((nf) => nf.fieldKey === f.fieldKey && !nf.isTbc),
+      ).length;
+      setScoreDelta({
+        prevScore: review.risk.score,
+        nextScore: next.risk.score,
+        resolvedCount,
+      });
+      setReview(next);
+      setDraftText(nextRaw);
+      setActiveItemId(null);
+      setViewMode('strict');
+      saveWorkspace({ rawInput: nextRaw, domainOverride });
+      showToast(`Reply applied (${review.risk.score} → ${next.risk.score})`);
+    },
+    [review, domainOverride, customTerms, showToast],
+  );
+
+  const handleShareLink = useCallback(async () => {
+    if (!review) return;
+    try {
+      const payload = buildSharePayload(review);
+      const token = await encodeSharePayload(payload);
+      const url = buildConfirmUrl(token);
+      const ok = await copyTextSafely(url);
+      showToast(ok ? 'Copied client link (PII redacted)' : 'Clipboard unavailable — copy link manually.');
+    } catch {
+      showToast('Could not generate client link.');
+    }
+  }, [review, showToast]);
+
+  const applyImportedText = useCallback(
+    (text: string, message: string) => {
+      abortRef.current?.abort();
+      setReview(null);
+      setScoreDelta(null);
+      setDraftText(text);
+      setDomainOverride(null);
+      setValidationError(null);
+      setActiveItemId(null);
+      setActiveRightTab('audit');
+      setViewMode('strict');
+      setIsEditingSource(true);
+      saveWorkspace({ rawInput: text, domainOverride: null });
+      showToast(message);
+    },
+    [showToast],
+  );
+
+  const handleImportFile = useCallback(
+    async (file: File) => {
+      const sizeErr = validateImportSize(file);
+      if (sizeErr) {
+        showToast(sizeErr);
+        return;
+      }
+      const kind = classifyImportFile(file);
+      if (kind === 'unsupported') {
+        showToast('Unsupported file type. Use PDF, PNG, JPG, WebP, TXT, MD, EML, or CSV.');
+        return;
+      }
+      setImportBusy(true);
+      setValidationError(null);
+      try {
+        if (kind === 'text') {
+          const text = await importTextFile(file);
+          if (!text.trim()) {
+            showToast('Imported file contains no readable text.');
+            return;
+          }
+          applyImportedText(
+            text,
+            `Imported ${text.length.toLocaleString('en-US')} chars from ${file.name} (local)`,
+          );
+          return;
+        }
+        if (kind === 'pdf') {
+          const res = await importPdfFile(file);
+          if (res.kind === 'text') {
+            applyImportedText(
+              res.text,
+              `Imported ${res.text.length.toLocaleString('en-US')} chars from ${file.name} (${res.pageCount}p PDF, local)`,
+            );
+          } else {
+            setOcrError(null);
+            setPendingOcr({
+              previewDataUrl: res.previewDataUrl,
+              width: res.width,
+              height: res.height,
+              fileName: file.name,
+              isScannedPdf: true,
+              pageCount: res.pageCount,
+            });
+          }
+          return;
+        }
+        const prepared = await prepareImageForOcr(file);
+        setOcrError(null);
+        setPendingOcr(prepared);
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Could not import file.');
+      } finally {
+        setImportBusy(false);
+      }
+    },
+    [applyImportedText, showToast],
+  );
+
+  const handleConfirmOcr = useCallback(async () => {
+    if (!pendingOcr) return;
+    setOcrLoading(true);
+    setOcrError(null);
+    ocrAbortRef.current?.abort();
+    const controller = new AbortController();
+    ocrAbortRef.current = controller;
+    try {
+      const result = await requestCloudOcr(
+        pendingOcr.previewDataUrl,
+        pendingOcr.fileName,
+        controller.signal,
+      );
+      const name = pendingOcr.fileName;
+      setPendingOcr(null);
+      applyImportedText(
+        result.text,
+        `Transcribed ${result.text.length.toLocaleString('en-US')} chars from ${name}`,
+      );
+    } catch (err) {
+      if ((err as Error)?.name === 'AbortError') return;
+      setOcrError(err instanceof Error ? err.message : 'OCR extraction failed.');
+    } finally {
+      setOcrLoading(false);
+    }
+  }, [pendingOcr, applyImportedText]);
+
+  const handlePrint = useCallback(() => {
+    window.print();
+  }, []);
+
+  if (confirmPayload) {
+    return (
+      <>
+        <ClientConfirmView
+          payload={confirmPayload}
+          dark={dark}
+          onToggleTheme={toggleTheme}
+          onCopyReply={(text) => void handleCopy(text, 'confirmation reply')}
+          onOpenWorkspace={handleExitConfirm}
+        />
+        <div className="toast-region" role="status" aria-live="polite" aria-atomic="true">
+          {toast && <div className="toast-msg">{toast}</div>}
+        </div>
+      </>
+    );
+  }
 
   return (
     <div className="app-shell">
@@ -676,6 +917,7 @@ export default function App() {
           items={review.items}
           auditLog={review.auditLog}
           isMixedDomain={review.isMixedDomain}
+          scoreDelta={scoreDelta}
         />
       )}
 
@@ -701,6 +943,7 @@ export default function App() {
               hasReview={Boolean(review)}
               activeItemId={activeItemId}
               validationError={validationError}
+              importBusy={importBusy}
               onDraftChange={(val) => {
                 setDraftText(val);
                 if (validationError && val.trim()) setValidationError(null);
@@ -711,6 +954,8 @@ export default function App() {
               onEditToggle={setIsEditingSource}
               onSelectItem={handleSelectFromSource}
               onClear={handleResetAll}
+              onAppendReply={handleAppendReply}
+              onImportFile={(file) => void handleImportFile(file)}
               auditContainerRef={auditContainerRef}
             />
           </div>
@@ -809,6 +1054,8 @@ export default function App() {
                       <BriefSheet
                         fields={review.briefFields}
                         onUpdateField={handleUpdateBriefField}
+                        onPrint={handlePrint}
+                        onShare={() => void handleShareLink()}
                       />
                       <TasksList
                         items={review.deliverables}
@@ -860,6 +1107,7 @@ export default function App() {
                         onCopyFullBriefJson={() =>
                           handleCopy(formatFullBriefJson(review), 'JSON brief')
                         }
+                        onShareLink={() => void handleShareLink()}
                       />
                     </div>
                   )}
@@ -891,6 +1139,20 @@ export default function App() {
       />
 
       <HelpDialog open={guideOpen} onClose={() => setGuideOpen(false)} />
+
+      <ImportOcrDialog
+        image={pendingOcr}
+        loading={ocrLoading}
+        error={ocrError}
+        onCancel={() => {
+          ocrAbortRef.current?.abort();
+          setPendingOcr(null);
+          setOcrError(null);
+        }}
+        onConfirm={() => void handleConfirmOcr()}
+      />
+
+      {review && <PrintReport review={review} />}
 
       <div className="toast-region" role="status" aria-live="polite" aria-atomic="true">
         {toast && <div className="toast-msg">{toast}</div>}

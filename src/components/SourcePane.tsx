@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { UI_EXAMPLES } from '../data/samples';
 import { useHighlightSync } from '../hooks/useHighlightSync';
 import { ExtractedItem } from '../types/brief';
-import { EditIcon, GlobeIcon, ResetIcon, SourceIcon } from './Icons';
+import { EditIcon, GlobeIcon, PlusIcon, ResetIcon, SourceIcon, UploadIcon } from './Icons';
 import { LanguagesDialog } from './LanguagesDialog';
 
 interface SourcePaneProps {
@@ -13,12 +13,15 @@ interface SourcePaneProps {
   hasReview: boolean;
   activeItemId: string | null;
   validationError: string | null;
+  importBusy?: boolean;
   onDraftChange: (value: string) => void;
   onReviewSubmit: () => void;
   onInsertExample: (text: string) => void;
   onEditToggle: (editing: boolean) => void;
   onSelectItem: (itemId: string) => void;
   onClear: () => void;
+  onAppendReply: (replyText: string) => void;
+  onImportFile: (file: File) => void;
   auditContainerRef: React.RefObject<HTMLPreElement>;
 }
 
@@ -68,16 +71,24 @@ export function SourcePane({
   hasReview,
   activeItemId,
   validationError,
+  importBusy = false,
   onDraftChange,
   onReviewSubmit,
   onInsertExample,
   onEditToggle,
   onSelectItem,
   onClear,
+  onAppendReply,
+  onImportFile,
   auditContainerRef,
 }: SourcePaneProps) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const replyRef = useRef<HTMLTextAreaElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [languagesOpen, setLanguagesOpen] = useState(false);
+  const [replyOpen, setReplyOpen] = useState(false);
+  const [replyDraft, setReplyDraft] = useState('');
+  const [dragging, setDragging] = useState(false);
 
   const { cssHighlightSupported, resolveItemAtPoint } = useHighlightSync(
     auditContainerRef,
@@ -91,7 +102,16 @@ export function SourcePane({
     if (isEditing && hasReview) {
       textareaRef.current?.focus();
     }
+    if (isEditing) {
+      setReplyOpen(false);
+    }
   }, [isEditing, hasReview]);
+
+  useEffect(() => {
+    if (replyOpen) {
+      replyRef.current?.focus();
+    }
+  }, [replyOpen]);
 
   const fallbackSlices = useMemo(() => {
     if (cssHighlightSupported || isEditing || !hasReview) return [];
@@ -115,6 +135,37 @@ export function SourcePane({
     onEditToggle(true);
   };
 
+  const submitReply = () => {
+    const trimmed = replyDraft.trim();
+    if (!trimmed) return;
+    onAppendReply(trimmed);
+    setReplyDraft('');
+    setReplyOpen(false);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) onImportFile(file);
+  };
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const clipItems = e.clipboardData?.items;
+    if (!clipItems) return;
+    for (let i = 0; i < clipItems.length; i++) {
+      const ci = clipItems[i];
+      if (ci.type.startsWith('image/')) {
+        const file = ci.getAsFile();
+        if (file) {
+          e.preventDefault();
+          onImportFile(file);
+          return;
+        }
+      }
+    }
+  };
+
   return (
     <section className="section-block" aria-labelledby="source-heading">
       <div className="section-head">
@@ -125,6 +176,17 @@ export function SourcePane({
         <div className="section-actions">
           {hasReview && !isEditing && (
             <>
+              <button
+                type="button"
+                className="btn btn-sm btn-quiet"
+                data-testid="reply-toggle"
+                aria-expanded={replyOpen}
+                onClick={() => setReplyOpen((v) => !v)}
+                title="Append a client reply and track score delta"
+              >
+                <PlusIcon />
+                Reply
+              </button>
               <button
                 type="button"
                 className="icon-btn"
@@ -153,7 +215,30 @@ export function SourcePane({
         </div>
       </div>
 
-      <div className="source-panel">
+      <div
+        className={`source-panel ${dragging ? 'source-panel-drag' : ''}`}
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!dragging) setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={handleDrop}
+      >
+        <input
+          ref={fileInputRef}
+          type="file"
+          className="sr-only"
+          accept=".pdf,.txt,.md,.eml,.csv,image/png,image/jpeg,image/webp"
+          data-testid="import-file-input"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (file) onImportFile(file);
+          }}
+        />
+
         {isEditing || !hasReview ? (
           <>
             <label htmlFor="project-request-input" className="sr-only">
@@ -166,13 +251,14 @@ export function SourcePane({
               className="source-textarea"
               value={draftText}
               onChange={(e) => onDraftChange(e.target.value)}
+              onPaste={handlePaste}
               onKeyDown={(e) => {
                 if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
                   e.preventDefault();
                   onReviewSubmit();
                 }
               }}
-              placeholder="Paste source text…"
+              placeholder="Paste source text, or drop a PDF / screenshot…"
               autoComplete="off"
               maxLength={24000}
             />
@@ -194,6 +280,18 @@ export function SourcePane({
                     </button>
                   ))}
                 </div>
+                <button
+                  type="button"
+                  className="sample-btn lang-btn"
+                  data-testid="import-file-btn"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={importBusy}
+                  aria-label="Import PDF, screenshot, or text file"
+                  title="Import PDF, screenshot, or text file"
+                >
+                  <UploadIcon />
+                  <span>{importBusy ? 'Reading…' : 'Import'}</span>
+                </button>
                 <button
                   type="button"
                   className="sample-btn lang-btn"
@@ -265,6 +363,50 @@ export function SourcePane({
                 </pre>
               )}
             </div>
+
+            {replyOpen && (
+              <div className="reply-drawer" role="region" aria-label="Append client reply">
+                <textarea
+                  ref={replyRef}
+                  className="reply-textarea"
+                  aria-label="Client reply text"
+                  placeholder="Paste client reply…"
+                  value={replyDraft}
+                  onChange={(e) => setReplyDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                      e.preventDefault();
+                      submitReply();
+                    } else if (e.key === 'Escape') {
+                      e.preventDefault();
+                      setReplyOpen(false);
+                    }
+                  }}
+                />
+                <div className="reply-actions">
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-quiet"
+                    onClick={() => {
+                      setReplyOpen(false);
+                      setReplyDraft('');
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-primary"
+                    data-testid="reply-apply"
+                    disabled={!replyDraft.trim()}
+                    onClick={submitReply}
+                  >
+                    Apply
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className="legend-row">
               <div className="legend-items">
                 <span className="legend-confirmed">Confirmed</span>

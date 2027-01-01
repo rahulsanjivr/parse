@@ -1,5 +1,5 @@
 import { ClientQuestion } from '../types/brief';
-import { BriefIcon, CopyIcon, JsonIcon, QueriesIcon } from './Icons';
+import { BriefIcon, CopyIcon, JsonIcon, LinkIcon, QueriesIcon } from './Icons';
 
 interface QueriesPaneProps {
   questions: ClientQuestion[];
@@ -10,6 +10,7 @@ interface QueriesPaneProps {
   onCopyFullBriefWhatsApp: () => void;
   onCopyFullBriefMarkdown: () => void;
   onCopyFullBriefJson: () => void;
+  onShareLink?: () => void;
 }
 
 export function QueriesPane({
@@ -21,6 +22,7 @@ export function QueriesPane({
   onCopyFullBriefWhatsApp,
   onCopyFullBriefMarkdown,
   onCopyFullBriefJson,
+  onShareLink,
 }: QueriesPaneProps) {
   return (
     <section className="section-block" aria-labelledby="questions-heading">
@@ -99,6 +101,17 @@ export function QueriesPane({
             <JsonIcon />
             JSON
           </button>
+          {onShareLink && (
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={onShareLink}
+              data-testid="share-link-queries"
+            >
+              <LinkIcon />
+              Share
+            </button>
+          )}
         </div>
       </div>
     </section>

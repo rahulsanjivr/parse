@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { BriefField } from '../types/brief';
-import { BriefIcon, QuestionIcon } from './Icons';
+import { BriefIcon, LinkIcon, PrintIcon, QuestionIcon } from './Icons';
 
 interface BriefSheetProps {
   fields: BriefField[];
   onUpdateField: (fieldId: string, value: string, isTbc: boolean) => void;
+  onPrint?: () => void;
+  onShare?: () => void;
 }
 
-export function BriefSheet({ fields, onUpdateField }: BriefSheetProps) {
+export function BriefSheet({ fields, onUpdateField, onPrint, onShare }: BriefSheetProps) {
   const [editingTbcId, setEditingTbcId] = useState<string | null>(null);
   const [draftVal, setDraftVal] = useState('');
   const [guardedId, setGuardedId] = useState<string | null>(null);
@@ -24,6 +26,30 @@ export function BriefSheet({ fields, onUpdateField }: BriefSheetProps) {
           <BriefIcon />
           Brief
         </h2>
+        <div className="section-actions">
+          {onShare && (
+            <button
+              type="button"
+              className="btn btn-sm btn-quiet"
+              data-testid="share-brief"
+              onClick={onShare}
+            >
+              <LinkIcon />
+              Share
+            </button>
+          )}
+          {onPrint && (
+            <button
+              type="button"
+              className="btn btn-sm btn-quiet"
+              data-testid="print-brief"
+              onClick={onPrint}
+            >
+              <PrintIcon />
+              Print
+            </button>
+          )}
+        </div>
       </div>
 
       <table className="brief-table">

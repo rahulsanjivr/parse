@@ -438,4 +438,153 @@ test.describe('Workspace end-to-end verification', () => {
     expect(pageErrors).toEqual([]);
     await context.close();
   });
+
+  test('shareable #confirm link, + Reply score delta, print report, local TXT/PDF import, and OCR consent dialog', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+    const page = await context.newPage();
+
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+    page.on('pageerror', (err) => pageErrors.push(String(err)));
+
+    await page.goto('/');
+
+    // 1. Review an initial brief containing PII & missing fields
+    const initialMsg =
+      'Need a modern website quickly. NO payment gateway. Contact arjun@velvet.in or +91 98765 43210.';
+    await page.getByLabel(/Paste a client project request/i).fill(initialMsg);
+    await page.getByTestId('review-submit').click();
+    const scoreBefore = parseInt(
+      ((await page.getByTestId('risk-score').textContent()) ?? '0').split('/')[0],
+      10,
+    );
+
+    // 2. Print report DOM is mounted with Scope Verification Record + SHA-256 hash
+    const printReport = page.locator('.print-only');
+    await expect(printReport).toContainText('Scope Verification Record');
+    await expect(printReport).toContainText(/sha256:[a-f0-9]{64}/);
+    await expect(printReport).toContainText('NO payment gateway');
+
+    // 3. Share button copies a redacted #confirm=... link and opens ClientConfirmView
+    await page.getByTestId('tab-brief').click();
+    await page.getByTestId('share-brief').click();
+    await expect(page.locator('.toast-msg')).toContainText('Copied client link');
+    const shareUrl = await page.evaluate(() => navigator.clipboard.readText());
+    expect(shareUrl).toContain('#confirm=');
+    expect(shareUrl).not.toContain('arjun@velvet.in');
+    expect(shareUrl).not.toContain('98765 43210');
+
+    const confirmPage = await context.newPage();
+    await confirmPage.goto(shareUrl);
+    await expect(confirmPage.getByText('Client Confirmation')).toBeVisible();
+    await expect(confirmPage.getByText(/Out of Scope/i)).toBeVisible();
+    await confirmPage.locator('#confirm-q-0').fill(
+      '5 pages on Next.js, budget Rs. 45,000, launch 2027-02-20, client provides copy.',
+    );
+    await confirmPage.locator('#confirm-client-name').fill('Arjun');
+    await confirmPage.getByTestId('confirm-copy-reply').click();
+    const generatedReply = await confirmPage.evaluate(() => navigator.clipboard.readText());
+    expect(generatedReply).toContain('Client: Confirmed scope #');
+    await confirmPage.close();
+
+    // 4. + Reply appends client reply and shows score delta chip with reduced readiness score
+    await page.getByTestId('reply-toggle').click();
+    await page.getByLabel('Client reply text').fill(generatedReply);
+    await page.getByTestId('reply-apply').click();
+    const deltaChip = page.getByTestId('score-delta');
+    await expect(deltaChip).toBeVisible();
+    const scoreAfter = parseInt(
+      ((await page.getByTestId('risk-score').textContent()) ?? '0').split('/')[0],
+      10,
+    );
+    expect(scoreAfter).toBeLessThan(scoreBefore);
+    await expect(deltaChip).toContainText(`${scoreBefore} → ${scoreAfter}`);
+
+    // 5. Local .txt file import
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await page.getByTestId('import-file-input').setInputFiles({
+      name: 'client-email.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('Need 6 pages Webflow site, budget Rs. 55,000, launch 2027-03-10.'),
+    });
+    await expect(page.getByLabel(/Paste a client project request/i)).toHaveValue(
+      /Need 6 pages Webflow site/,
+    );
+    await expect(page.locator('.toast-msg')).toContainText('client-email.txt');
+
+    // 6. Local minimal text-based .pdf binary import via lazy pdfjs-dist worker
+    const pdfText = 'Need 8 pages Shopify store, budget Rs. 80,000, launch 2027-04-01.';
+    const stream = `BT /F1 12 Tf 72 720 Td (${pdfText}) Tj ET`;
+    const objs = [
+      '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+      '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+      '3 0 obj\n<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R >> >> /MediaBox [0 0 612 792] /Contents 5 0 R >>\nendobj\n',
+      '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+      `5 0 obj\n<< /Length ${Buffer.byteLength(stream, 'utf8')} >>\nstream\n${stream}\nendstream\nendobj\n`,
+    ];
+    let pdf = '%PDF-1.4\n';
+    const offsets: number[] = [0];
+    for (const obj of objs) {
+      offsets.push(Buffer.byteLength(pdf, 'utf8'));
+      pdf += obj;
+    }
+    const xrefStart = Buffer.byteLength(pdf, 'utf8');
+    pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+    for (let i = 1; i <= objs.length; i++) {
+      pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+    }
+    pdf += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`;
+
+    await page.getByTestId('import-file-input').setInputFiles({
+      name: 'project-brief.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(pdf, 'utf8'),
+    });
+    await expect(page.getByLabel(/Paste a client project request/i)).toHaveValue(
+      /Need 8 pages Shopify store/,
+    );
+    await expect(page.locator('.toast-msg')).toContainText('project-brief.pdf');
+
+    // 7. Image screenshot import opens OCR consent dialog & transcribes via mocked /api/ocr
+    await page.route('**/api/ocr', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          model: 'adaption:gemma-4-26b-a4b-it',
+          text: 'Client: Need 4 pages Astro site, budget Rs. 25,000.',
+          durationMs: 420,
+        }),
+      }),
+    );
+    const tinyPng = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAADklEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      'base64',
+    );
+    await page.getByTestId('import-file-input').setInputFiles({
+      name: 'whatsapp-shot.png',
+      mimeType: 'image/png',
+      buffer: tinyPng,
+    });
+    const ocrDialog = page.getByRole('dialog', { name: /Extract Text/i });
+    await expect(ocrDialog).toBeVisible();
+    await expect(ocrDialog).toContainText('whatsapp-shot.png');
+    await expect(ocrDialog).toContainText('gemma-4-26b-a4b-it');
+    await page.getByTestId('ocr-confirm-btn').click();
+    await expect(ocrDialog).not.toBeVisible();
+    await expect(page.getByLabel(/Paste a client project request/i)).toHaveValue(
+      /Need 4 pages Astro site/,
+    );
+
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+    await context.close();
+  });
 });

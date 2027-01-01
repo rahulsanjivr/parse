@@ -9,7 +9,7 @@ Everything required to review a request, add custom dictionary terms, edit a bri
 1. **Sanitize & segment (`src/engine/sanitize.ts`):** Converts `\r\n` to `\n`, shields numeric comparators like `<5` and `< 200ms`, strips scripts/markup with `DOMPurify`, supports WhatsApp iOS/Android narrow no-break spaces (`\u202F`) and seconds, Slack single-line headers, and pipe-separated clauses (` | `), while preserving exact UTF-16 offsets.
 2. **Domain router (`src/engine/domainRouter.ts`):** Scores keyword signals across 6 checklists (67 total fields: Website 12, Web/App 13, UI/UX & Brand 11, Automation 10, Content/Video 11, Backend/API 10), including typo-tolerant platform cues and stacks (`Next.js`, `Astro`, `Laravel`, `Django`, `Ghost`, `Magento`, `Bubble`). Flags mixed-domain signals and exposes a one-click top-bar override.
 3. **Local extractor (`src/engine/extractLocal.ts`, `src/engine/fuzzyMatch.ts`, `src/engine/customGlossary.ts`):**
-   - Eagerly warms `chrono-node` at module load; dynamically lazy-loads `wink-nlp` + `wink-eng-lite-web-model` on browser idle (`requestIdleCallback` with `600ms` timeout fallback via `ensurePosEngineLoaded()`), keeping initial JS download at `143.71 kB` gzip (`149.35 kB` total with CSS).
+   - Eagerly warms `chrono-node` at module load; dynamically lazy-loads `wink-nlp` + `wink-eng-lite-web-model` on browser idle (`requestIdleCallback` with `600ms` timeout fallback via `ensurePosEngineLoaded()`), keeping initial JS download at `153.31 kB` gzip (`159.85 kB` total with CSS).
    - Applies 164 lexicon entries across English ambiguity cues (`a.s.a.p`, `tbd`/`tbc`, `idk`, `unlimited revisions`) plus Romanized **Indian** (Hinglish, Tanglish, Manglish, Tenglish, Kanglish, Marathi, Gujarati, Bengali, Punjabi) and **global** (Spanish, French, German, Portuguese, Arabizi, Indonesian/Malay) urgency, effort, ownership, and deferral cues.
    - Runs a Damerau-Levenshtein typo-tolerant pass (`fuzzyMatch.ts`) catching fast-typing errors (`modren`, `quikly`, `assap`, `simpel`, `urjent`, `woocomerse`, `shopfy`, `budjet`) with benign stop-word guards and corporate proper-noun suppression (`Modern Tech LLC`, `Clean Energy Corp`, `Simple Foods Pvt Ltd`, `ASAP Logistics`).
    - Masks prompt-injection directive clauses and fenced JSON directive blocks (when injection phrases appear) into equal-length `scanText` preserving UTF-16 offsets and newlines, deduplicates repeated `security_injection` cards (`×N`) and repeated vague-term cards (`×N`), and rejects zero/negative budgets (`₹0`, `$0`).
@@ -38,24 +38,29 @@ Pass 2 never runs unless the user clicks **Verify**, reads the redaction preview
 - **Fallback — stateless Cloudflare Worker (`worker/src/index.ts`):** `[observability] enabled = false`, zero KV/D1/R2 storage, strict CORS allowlist, primary `@cf/meta/llama-3.1-8b-instruct-fast`, fallback `@cf/mistralai/mistral-small-3.1-24b-instruct`. Used automatically if `ADAPTION_API_KEY` is absent or Adaption fails.
 - **Re-verification & timeout on client (`src/engine/cloudPass.ts`):** 20-second timeout (`AbortSignal.timeout(20000)` + `AbortSignal.any` + fallback `AbortController`). Every returned item re-passes `verifyCandidateSpan()` before entering workspace state; overlapping spans are deduplicated and verified cloud findings upgrade local `Missing` rows cleanly.
 
-## 3. 3-tier monochrome workspace, highlights & security headers
+## 3. Two-sided sign-off, file/OCR import & security headers
 
+- **Shareable client confirmation link (`src/engine/hash.ts`, `src/engine/shareLink.ts`, `src/components/ClientConfirmView.tsx`):** Computes a synchronous FIPS 180-4 SHA-256 scope fingerprint (`12-hex` short ID, full `64-hex` in print), redacts all 9 PII types before packing confirmed/excluded/open items into a `c1.` deflate-raw compressed URL fragment (`u1.` fallback, max 12,000-char token / 32 KB decompressed anti-zip-bomb limit). Opening `#confirm=...` renders `ClientConfirmView`, where clients answer open items and copy a `Client: Confirmed scope #<id>...` reply straight back into `+ Reply` (`ReadinessBar` renders `.score-delta-chip`).
+- **Zero-dependency print PDF (`src/components/PrintReport.tsx`):** Pure `@media print` A4 Scope Verification Record displaying confirmed quotes (`M# [start..end]`), framed Out-of-Scope Exclusions box, locked `To be confirmed` fields, deliverables, questions, and full `sha256:` source hash with 0 bytes of PDF-generator JS bloat.
+- **Local PDF & consent-gated Vision OCR (`src/engine/fileImport.ts`, `src/components/ImportOcrDialog.tsx`, `api/ocr.ts`):** Reads `.txt`/`.md`/`.eml`/`.csv` and text-based `.pdf` files locally via dynamically imported `pdfjs-dist` + same-origin `pdf.worker.min.mjs` (`0 bytes` initial load). Dropped/pasted/selected PNG/JPEG/WebP images and scanned PDFs (`< 20` extracted chars) resize to `<= 1600px` JPEG and open `ImportOcrDialog` before posting to `POST /api/ocr` (`Adaption AI gemma-4-26b-a4b-it`, `store: false`, `10 req / 10 min` per-IP limit, `3.2 MB` cap).
 - **Flat monochrome split-pane shell (`src/styles/tokens.css`, `src/styles/workspace.css`, `src/App.tsx`):** Base `#F9F8F6` / `#131312`, Elevated `#FFFFFF` / `#1C1C1A`, Depressed `#EFECE6` / `#0C0C0B`; WCAG 2.1 AA `--ink-muted` (`#66635B` light / `#9A958B` dark); pure CSS custom properties (no Tailwind). Desktop (`>= 961px`) locks `.app-shell` to `100vh`; clicking directly inside `Source` opens edit mode, 3 text-only examples fill the editor without running stale audits, `Audit` defaults to `Box` view (`Box` | `List`, zero sublines, right-side inline editing with live `Audit` ↔ `Brief` `EDITED` sync and `+ Term` glossary), and top-bar `Review` | `Diff` toggles between workspace and baseline comparison.
 - **CSS Custom Highlight API (`src/hooks/useHighlightSync.ts`):** Single registry owner over one immutable text node with non-mutating React fallback.
-- **Security headers (`vercel.json`):** `script-src 'self'`, `frame-ancestors 'none'`, `form-action 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `connect-src 'self' https://*.workers.dev`. Rewrite `/((?!api/).*)` routes `/api/review` to the Node.js serverless function.
+- **Security headers (`vercel.json`):** `script-src 'self'`, `worker-src 'self'`, `frame-ancestors 'none'`, `form-action 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `connect-src 'self' https://*.workers.dev`. Rewrite `/((?!api/).*)` routes `/api/review` and `/api/ocr` to Vercel Node.js serverless functions.
 - **Persistence (`src/hooks/usePersistedWorkspace.ts`):** Browser-only `localStorage` for draft text, domain override, theme, consent timestamps, and custom glossary (`parse.glossary.v1`).
 
 ## 4. Production bundle footprint
 
-Measured from `npm run build` (`wink-*.js` is **not** modulepreloaded in `dist/index.html`):
+Measured from `npm run build` (`wink-*.js` and `pdf-*.js` are **not** loaded on initial page load):
 
 | Asset | Load | Raw | Gzip |
 | --- | --- | ---: | ---: |
 | `dist/index.html` | Initial | 1.47 kB | 0.64 kB |
-| `dist/assets/index-*.css` | Initial | 28.59 kB | 5.29 kB |
+| `dist/assets/index-*.css` | Initial | 36.48 kB | 6.54 kB |
 | `dist/assets/chrono-*.js` | Initial | 52.34 kB | 15.03 kB |
 | `dist/assets/react-*.js` | Initial | 141.61 kB | 45.44 kB |
-| `dist/assets/index-*.js` | Initial | 247.13 kB | 77.77 kB |
+| `dist/assets/index-*.js` | Initial | 296.18 kB | 92.86 kB |
+| `dist/assets/pdf-*.js` (`pdfjs-dist`) | Lazy on PDF import | 450.87 kB | 135.42 kB |
+| `dist/assets/pdf.worker.min-*.mjs` | Same-origin worker | 1,271.92 kB | — |
 | `dist/assets/wink-*.js` (`wink-nlp` + lite model) | Idle async | 3,844.47 kB | 1,037.19 kB |
 
-Initial JS download total: **143.71 kB gzip** (**149.35 kB** total with CSS; `wink-nlp` chunk loads asynchronously on idle via `requestIdleCallback`).
+Initial JS download total: **153.31 kB gzip** (**159.85 kB** total with CSS; `pdfjs-dist` loads only when importing a `.pdf` file, and `wink-nlp` loads asynchronously on idle via `requestIdleCallback`).

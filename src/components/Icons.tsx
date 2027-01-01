@@ -251,3 +251,32 @@ export function GlobeIcon() {
     </svg>
   );
 }
+
+export function LinkIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M6.8 9.2l2.4-2.4" />
+      <path d="M9.4 4.8l1.2-1.2a2.6 2.6 0 1 1 3.7 3.7L12.6 9a2.6 2.6 0 0 1-3.7 0" />
+      <path d="M6.6 11.2l-1.2 1.2a2.6 2.6 0 1 1-3.7-3.7L3.4 7a2.6 2.6 0 0 1 3.7 0" />
+    </svg>
+  );
+}
+
+export function PrintIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M4.5 6V2.5h7V6" />
+      <rect x="2.5" y="6" width="11" height="5.2" rx="1" />
+      <rect x="4.5" y="9.2" width="7" height="4.3" rx="0.5" fill="var(--bg-elevated, #fff)" />
+    </svg>
+  );
+}
+
+export function UploadIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M8 10.5V2.8M5 5.6L8 2.6l3 3" />
+      <path d="M2.8 10.5v2a1 1 0 0 0 1 1h8.4a1 1 0 0 0 1-1v-2" />
+    </svg>
+  );
+}

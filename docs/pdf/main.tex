@@ -377,8 +377,8 @@
   All 3 named upgrades (p.\,9) & \textbf{Shipped} & CSS Custom Highlight API 2-way sync, 0 to 100 Readiness Index with Formula toggle, and Baseline vs. Verified Diff view. \\[4pt]
   Optional Pass 2 AI helper & \textbf{Changed} & Planned as Gemini/OpenAI proxy; built with Adaption AI (\texttt{gemma-4-26b-a4b-it}) via Node.js \texttt{/api/review} (\texttt{store: false}) and Cloudflare Workers AI fallback. \\[4pt]
   License \& packaging & \textbf{Changed} & Licensed under Apache-2.0 with incremental commit history, plain README, and demo GIF/screenshot in \texttt{docs/assets/}. \\[4pt]
-  10-scenario + stress test & \textbf{Shipped} & \texttt{S00} to \texttt{S10} in Vitest (44 tests, 16 languages, v1.0.1 fixes), 2 Playwright E2E tests, plus 20$\times$10k-char Chrome stress runs. \\[4pt]
-  External CRM / Slack / PDF export & \textbf{Held out} & Explicitly optional (``No integrations are required''). Held out to keep shipped flows complete; client PDF export is Roadmap Item 3. \\
+  10-scenario + stress test & \textbf{Shipped} & \texttt{S00} to \texttt{S10} + 50 unseen multilingual cases (103 Vitest, 3 E2E, CI), plus 20$\times$10k-char Chrome stress runs. \\[4pt]
+  Client link, print PDF \& OCR & \textbf{Shipped} & Redacted \texttt{\#confirm=...} link + SHA-256, \texttt{+ Reply} score delta, \texttt{@media print} A4 record, local \texttt{pdfjs-dist}, and Vision OCR (\texttt{/api/ocr}). \\
   \bottomrule
 \end{tabular}}
 
@@ -431,7 +431,7 @@
 \vspace{9bp}
 \noindent
 {\fontsize{7.5}{10.5}\selectfont\color{InkMuted}
-*Base = unverified assumptions in \texttt{baselineDiff.ts} (47 total vs. 0 in PARSE). Tests (v1.0.1): 46 passing (44 Vitest incl. 16 languages + 2 Playwright E2E), 0 TypeScript errors, 58/58 quotes exact (100.0\%), 0\% false confirms, 6.3 ms warm P50. Stress test (20$\times$10k chars): 618/618 exact quotes, 0 errors, 0 XSS, 38 PII masked, 3/3 Adaption AI HTTP 200.}
+*Base = unverified assumptions in \texttt{baselineDiff.ts} (47 total vs. 0 in PARSE). Tests: 106 passing (103 Vitest + 3 Playwright E2E, CI), 0 TS errors, 58/58 S00--S10 + 221/221 unseen exact quotes (100.0\%), 8.7 ms warm P50. Live 12-case ablation: Pass 1 65.9\% $\to$ Pass 1+2 75.6\% recall (47/47 verified, 11/12 Adaption + 1/12 Workers fallback). Stress: 618/618 exact, 0 XSS, 38 PII masked.}
 
 \PageNum{9}
 \newpage
@@ -472,8 +472,8 @@
     Mixed domains & Messages naming two domains pick the top-scoring checklist; users switch with 1 click. \\[5pt]
     Date conflicts & Budget and platform updates resolve automatically; clashing launch vs. asset dates stay flagged. \\[5pt]
     Tentative dates & Phrases like ``maybe discuss next week'' can parse as a date; users can mark them TBC inline. \\[5pt]
-    NLP chunk size & \texttt{wink-nlp} (1,037 kB gzip) loads on idle; initial JS stays 143.71 kB gzip. \\[5pt]
-    User study & Tested with 46 automated tests (16 languages) and 20$\times$10k Chrome runs; timed trials with freelancers are next. \\
+    NLP chunk size & \texttt{wink-nlp} (1,037 kB gzip) loads on idle; \texttt{pdfjs-dist} lazy-loads on PDF import; initial JS stays 153.31 kB gzip. \\[5pt]
+    User study & Verified with 106 CI tests (50 unseen cases) and 20$\times$10k Chrome runs; timed trials with freelancers remain next. \\
     \bottomrule
   \end{tabular}}
 \end{minipage}
@@ -504,7 +504,7 @@
   \begin{minipage}{0.92\linewidth}\ttfamily\fontsize{8.0}{12.5}\selectfont
     git clone https://github.com/rahulsanjivr/parse.git\\
     cd parse \&\& npm install \&\& npm run dev\\
-    npm test \hspace{1.4cm}\# 44 unit + KPI tests\\
+    npm test \hspace{1.4cm}\# 103 unit + corpus tests\\
     npm run build \&\& npm run test:e2e
   \end{minipage}\vspace{6pt}\end{minipage}}
 \end{minipage}

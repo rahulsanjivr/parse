@@ -16,6 +16,7 @@
   "dependencies": {
     "chrono-node": "^2.7.7",
     "dompurify": "^3.2.4",
+    "pdfjs-dist": "^6.5.438",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "wink-eng-lite-web-model": "^1.8.1",

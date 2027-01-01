@@ -1,14 +1,27 @@
 import { useState } from 'react';
 import { AuditLog, ExtractedItem, RiskBreakdown } from '../types/brief';
 
+export interface ScoreDelta {
+  prevScore: number;
+  nextScore: number;
+  resolvedCount: number;
+}
+
 interface ReadinessBarProps {
   risk: RiskBreakdown;
   items: ExtractedItem[];
   auditLog: AuditLog;
   isMixedDomain: boolean;
+  scoreDelta?: ScoreDelta | null;
 }
 
-export function ReadinessBar({ risk, items, auditLog, isMixedDomain }: ReadinessBarProps) {
+export function ReadinessBar({
+  risk,
+  items,
+  auditLog,
+  isMixedDomain,
+  scoreDelta = null,
+}: ReadinessBarProps) {
   const [showFormula, setShowFormula] = useState(false);
   const fillWidth = Math.max(0, Math.min(132, Math.round((risk.score / 100) * 132)));
   const confirmedCount = items.filter((i) => i.status === 'confirmed').length;
@@ -25,6 +38,15 @@ export function ReadinessBar({ risk, items, auditLog, isMixedDomain }: Readiness
           <span className={`risk-label risk-label-${risk.band}`} data-testid="risk-band">
             {risk.bandLabel}
           </span>
+          {scoreDelta && (
+            <span className="score-delta-chip tabular" data-testid="score-delta">
+              {scoreDelta.prevScore} → {scoreDelta.nextScore}
+              {scoreDelta.prevScore !== scoreDelta.nextScore
+                ? ` (${scoreDelta.nextScore - scoreDelta.prevScore > 0 ? '+' : ''}${scoreDelta.nextScore - scoreDelta.prevScore}`
+                : ' (0'}
+              {scoreDelta.resolvedCount > 0 ? ` · ${scoreDelta.resolvedCount} resolved` : ''})
+            </span>
+          )}
         </div>
 
         <svg
