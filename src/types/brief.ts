@@ -32,6 +32,16 @@ export type SmellCategory =
 
 export type ExtractionSource = 'local' | 'cloud_ai';
 
+export type CustomTermKind = 'unclear' | 'deadline' | 'confirmed' | 'exclude';
+
+export interface CustomTermEntry {
+  id: string;
+  term: string;
+  kind: CustomTermKind;
+  fieldKey?: string;
+  meaning?: string;
+}
+
 export interface ParsedTurn {
   index: number;
   start: number;
@@ -69,6 +79,8 @@ export interface ExtractedItem {
   supersededQuote?: string | null;
   supersededValue?: string | null;
   manualOverride?: RequirementStatus;
+  editedByUser?: boolean;
+  customTerm?: boolean;
 }
 
 export interface BriefField {
@@ -115,7 +127,7 @@ export interface RejectedClaim {
     | 'missing_negation'
     | 'superseded_turn'
     | 'ungrounded_assumption';
-  source: 'local' | 'cloud_ai' | 'naive_baseline';
+  source: 'local' | 'cloud_ai' | 'baseline_diff';
   detail: string;
 }
 
@@ -135,7 +147,7 @@ export interface RiskBreakdown {
 
 export interface PiiEntity {
   id: string;
-  type: 'email' | 'phone' | 'upi' | 'gstin' | 'token_url';
+  type: 'email' | 'phone' | 'upi' | 'gstin' | 'pan' | 'aadhaar' | 'ifsc' | 'bank_account' | 'token_url';
   label: string;
   original: string;
   placeholder: string;
@@ -179,7 +191,7 @@ export interface AuditLog {
   ignoredTermsCount: number;
 }
 
-export interface NaiveClaim {
+export interface BaselineClaim {
   id: string;
   field: string;
   value: string;
@@ -187,10 +199,10 @@ export interface NaiveClaim {
   reason: string;
 }
 
-export interface NaiveBaselineResult {
+export interface BaselineDiffResult {
   source: 'local_simulation' | 'cloud_llm';
   summary: string;
-  claims: NaiveClaim[];
+  claims: BaselineClaim[];
   inventionCount: number;
 }
 
@@ -209,7 +221,7 @@ export interface ReviewResult {
   deferredExclusionsCount: number;
   risk: RiskBreakdown;
   auditLog: AuditLog;
-  naiveBaseline: NaiveBaselineResult;
+  baselineDiff: BaselineDiffResult;
   analyzedAt: string;
 }
 

@@ -50,9 +50,51 @@ describe('UTF-16 Exact-Substring Verification Gate', () => {
     }
   });
 
+  it('catches negation across long run-on clauses without bleeding across clause boundaries', () => {
+    const runOn =
+      'We absolutely do not under any circumstances, even if the remaining budget allows for extra scope, need a payment gateway.';
+    const blocked = verifyCandidateSpan(runOn, 'payment gateway', null, null, {
+      requirePositivePolarity: true,
+    });
+    expect(blocked.ok).toBe(false);
+    if (!blocked.ok) {
+      expect(blocked.reason).toBe('missing_negation');
+    }
+
+    const acrossBut =
+      'We do not want a blog section, but we definitely need a payment gateway.';
+    const allowed = verifyCandidateSpan(acrossBut, 'payment gateway', null, null, {
+      requirePositivePolarity: true,
+    });
+    expect(allowed.ok).toBe(true);
+
+    const acrossSentence =
+      'No mobile app is required. Please include payment gateway.';
+    const allowed2 = verifyCandidateSpan(acrossSentence, 'payment gateway', null, null, {
+      requirePositivePolarity: true,
+    });
+    expect(allowed2.ok).toBe(true);
+  });
+
   it('rejects empty or null quotes as ungrounded assumptions', () => {
     expect(verifyCandidateSpan('Build a site.', null).ok).toBe(false);
     expect(verifyCandidateSpan('Build a site.', '   ').ok).toBe(false);
+  });
+
+  it('ignores decorative emojis during lossless remap while keeping typo rejection strict', () => {
+    const raw = 'Need launch 🚀 Friday for the store.';
+    const remapped = verifyCandidateSpan(raw, 'launch Friday');
+    expect(remapped.ok).toBe(true);
+    if (remapped.ok) {
+      expect(remapped.matchKind).toBe('lossless_remap');
+      expect(raw.slice(remapped.span.start, remapped.span.end)).toBe('launch 🚀 Friday');
+    }
+
+    const typo = verifyCandidateSpan(raw, 'launch Frday');
+    expect(typo.ok).toBe(false);
+    if (!typo.ok) {
+      expect(typo.reason).toBe('paraphrased_or_typo_altered');
+    }
   });
 
   it('disambiguates repeated phrases by nearest offset hint', () => {
@@ -62,6 +104,24 @@ describe('UTF-16 Exact-Substring Verification Gate', () => {
     expect(verdict.ok).toBe(true);
     if (verdict.ok) {
       expect(verdict.span.start).toBe(secondIdx);
+    }
+  });
+
+  it('rejects trailing SOV and French negations under requirePositivePolarity', () => {
+    const cases = [
+      { raw: 'Website build. Payment gateway vendam.', quote: 'Payment gateway' },
+      { raw: 'Website build. User login nahi chahiye.', quote: 'User login' },
+      { raw: 'Website build. SEO vaddu.', quote: 'SEO' },
+      { raw: 'Je veux un website rapide, pas besoin de payment gateway.', quote: 'payment gateway' },
+    ];
+    for (const c of cases) {
+      const verdict = verifyCandidateSpan(c.raw, c.quote, null, null, {
+        requirePositivePolarity: true,
+      });
+      expect(verdict.ok, `Expected rejection for: ${c.raw}`).toBe(false);
+      if (!verdict.ok) {
+        expect(verdict.reason).toBe('missing_negation');
+      }
     }
   });
 });

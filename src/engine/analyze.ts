@@ -1,6 +1,7 @@
 import { DOMAIN_MAP } from '../data/checklists';
 import {
   BriefField,
+  CustomTermEntry,
   DeliverableItem,
   DomainId,
   ExtractedItem,
@@ -8,7 +9,7 @@ import {
 } from '../types/brief';
 import { detectDomain } from './domainRouter';
 import { extractLocal } from './extractLocal';
-import { buildNaiveBaseline } from './naiveBaseline';
+import { buildBaselineDiff } from './baselineDiff';
 import { buildClientQuestions } from './questionBuilder';
 import { calculateRisk } from './riskMeter';
 import { sanitizePlainText, segmentTurns } from './sanitize';
@@ -114,14 +115,20 @@ export function buildDerivedState(
 
 export function analyzeRequest(
   rawInput: string,
-  options?: { overrideDomain?: DomainId; refDate?: Date },
+  options?: { overrideDomain?: DomainId; refDate?: Date; customTerms?: CustomTermEntry[] },
 ): ReviewResult {
   const normalizedInput = sanitizePlainText(rawInput);
   const turns = segmentTurns(normalizedInput);
   const detection = detectDomain(normalizedInput);
   const domain = options?.overrideDomain ?? detection.domain;
 
-  const { items, auditPatch } = extractLocal(normalizedInput, domain, turns, options?.refDate);
+  const { items, auditPatch } = extractLocal(
+    normalizedInput,
+    domain,
+    turns,
+    options?.refDate,
+    options?.customTerms,
+  );
   const { briefFields, deliverables } = buildDerivedState(domain, items);
   const risk = calculateRisk(domain, items);
   const { questions, deferredExclusionsCount } = buildClientQuestions(
@@ -138,7 +145,7 @@ export function analyzeRequest(
     cloudMessage: null,
   };
 
-  const naiveBaseline = buildNaiveBaseline(normalizedInput, domain, items, auditLog);
+  const baselineDiff = buildBaselineDiff(normalizedInput, domain, items, auditLog);
 
   return {
     rawInput,
@@ -155,7 +162,7 @@ export function analyzeRequest(
     deferredExclusionsCount,
     risk,
     auditLog,
-    naiveBaseline,
+    baselineDiff,
     analyzedAt: new Date().toISOString(),
   };
 }

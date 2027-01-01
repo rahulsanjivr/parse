@@ -36,6 +36,7 @@ export function calculateRisk(domain: DomainId, items: ExtractedItem[]): RiskBre
 
   let weightedGaps = 0;
   let missingBlockers = 0;
+  let unclearBlockers = 0;
   let missingHigh = 0;
   let missingMedium = 0;
   let confirmedCount = 0;
@@ -50,6 +51,7 @@ export function calculateRisk(domain: DomainId, items: ExtractedItem[]): RiskBre
       confirmedCount++;
     } else if (status === 'unclear') {
       unclearCount++;
+      if (field.impactTier === 'blocker') unclearBlockers++;
     } else {
       missingCount++;
       if (field.impactTier === 'blocker') missingBlockers++;
@@ -72,7 +74,7 @@ export function calculateRisk(domain: DomainId, items: ExtractedItem[]): RiskBre
   if (score > 60) {
     band = 'high';
     bandLabel = 'High scope risk';
-  } else if (score > 20) {
+  } else if (score > 20 || missingBlockers > 0 || unclearBlockers > 0) {
     band = 'clarify';
     bandLabel = 'Clarify first';
   }

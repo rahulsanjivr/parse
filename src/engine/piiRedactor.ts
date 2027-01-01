@@ -38,16 +38,18 @@ interface RawHit {
 export function detectPii(text: string): PiiEntity[] {
   const hits: RawHit[] = [];
 
-  // 1. Tokenized repository / secret URLs
+  // 1. Tokenized repository / secret URLs (trim trailing sentence punctuation)
   const urlRe = /https?:\/\/[^\s)>\]]+(?:token|key|secret|auth|password|sig)=[^\s)>\]]+/gi;
   let m: RegExpExecArray | null;
   while ((m = urlRe.exec(text)) !== null) {
+    const cleaned = m[0].replace(/[.,;:!?]+$/, '');
+    if (!cleaned) continue;
     hits.push({
       type: 'token_url',
       label: 'Tokenized URL',
       start: m.index,
-      end: m.index + m[0].length,
-      original: m[0],
+      end: m.index + cleaned.length,
+      original: cleaned,
       tag: 'REDACTED_URL',
     });
   }
@@ -65,31 +67,101 @@ export function detectPii(text: string): PiiEntity[] {
     });
   }
 
-  // 3. Email addresses (must contain a dot in the domain part)
+  // 2b. PAN (10-character Indian tax identifier; skip spans overlapping GSTIN)
+  const panRe = /\b[A-Z]{5}[0-9]{4}[A-Z]\b/g;
+  while ((m = panRe.exec(text)) !== null) {
+    const start = m.index;
+    const end = start + m[0].length;
+    if (hits.some((h) => start < h.end && end > h.start)) continue;
+    hits.push({
+      type: 'pan',
+      label: 'PAN',
+      start,
+      end,
+      original: m[0],
+      tag: 'REDACTED_PAN',
+    });
+  }
+
+  // 3. IFSC code (11-character Indian bank branch code; skip overlaps)
+  const ifscRe = /\b[A-Z]{4}0[A-Z0-9]{6}\b/g;
+  while ((m = ifscRe.exec(text)) !== null) {
+    const start = m.index;
+    const end = start + m[0].length;
+    if (hits.some((h) => start < h.end && end > h.start)) continue;
+    hits.push({
+      type: 'ifsc',
+      label: 'IFSC',
+      start,
+      end,
+      original: m[0],
+      tag: 'REDACTED_IFSC',
+    });
+  }
+
+  // 4. Context-anchored Bank Account numbers (9-18 digits after A/C, Account, Acct)
+  // Redact only the digits span and run before Aadhaar and phone detection.
+  const bankRe = /\b(?:a\/c|account|acct)(?:\s*(?:no\.?|number|#))?\s*[:#-]?\s*(\d{9,18})\b/gi;
+  while ((m = bankRe.exec(text)) !== null) {
+    const digits = m[1];
+    const digitsStart = m.index + m[0].lastIndexOf(digits);
+    const digitsEnd = digitsStart + digits.length;
+    if (hits.some((h) => digitsStart < h.end && digitsEnd > h.start)) continue;
+    hits.push({
+      type: 'bank_account',
+      label: 'Bank account',
+      start: digitsStart,
+      end: digitsEnd,
+      original: digits,
+      tag: 'REDACTED_BANK_ACCOUNT',
+    });
+  }
+
+  // 5. Aadhaar (12-digit Indian national ID starting with 2-9; run before phone)
+  const aadhaarRe = /\b[2-9]\d{3}[\s-]?\d{4}[\s-]?\d{4}\b/g;
+  while ((m = aadhaarRe.exec(text)) !== null) {
+    const start = m.index;
+    const end = start + m[0].length;
+    if (hits.some((h) => start < h.end && end > h.start)) continue;
+    hits.push({
+      type: 'aadhaar',
+      label: 'Aadhaar',
+      start,
+      end,
+      original: m[0],
+      tag: 'REDACTED_AADHAAR',
+    });
+  }
+
+  // 6. Email addresses (must contain a dot in the domain part)
   const emailRe = /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g;
   while ((m = emailRe.exec(text)) !== null) {
+    const start = m.index;
+    const end = start + m[0].length;
+    if (hits.some((h) => start < h.end && end > h.start)) continue;
     hits.push({
       type: 'email',
       label: 'Email address',
-      start: m.index,
-      end: m.index + m[0].length,
+      start,
+      end,
       original: m[0],
       tag: 'REDACTED_EMAIL',
     });
   }
 
-  // 4. UPI IDs (no domain dot after @; allow sentence-ending period like "9876543210@ybl.")
-  const upiRe = /\b([a-zA-Z0-9._-]{2,64})@([a-zA-Z]{2,20})\b/g;
+  // 7. UPI IDs (negative lookahead excludes emails while allowing trailing sentence period)
+  const upiRe = /\b([a-zA-Z0-9._-]{2,64})@([a-zA-Z]{2,20})\b(?!\.[a-zA-Z0-9])/g;
   while ((m = upiRe.exec(text)) !== null) {
-    const end = m.index + m[0].length;
-    if (text[end] === '.' && /[a-zA-Z0-9]/.test(text[end + 1] || '')) continue;
+    const start = m.index;
+    const end = start + m[0].length;
+    if (hits.some((h) => start < h.end && end > h.start)) continue;
     const handle = m[2].toLowerCase();
     const userPart = m[1];
     if (UPI_HANDLES.has(handle) || /^\d{10}$/.test(userPart)) {
       hits.push({
         type: 'upi',
         label: 'UPI ID',
-        start: m.index,
+        start,
         end,
         original: m[0],
         tag: 'REDACTED_UPI',
@@ -97,13 +169,13 @@ export function detectPii(text: string): PiiEntity[] {
     }
   }
 
-  // 5. Indian (+91) and international phone numbers (skip timestamps and GSTIN substrings)
-  const phoneRe = /(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}\b|\+\d{1,3}[\s-]?\(?\d{2,4}\)?[\s-]?\d{3,4}[\s-]?\d{4}\b/g;
+  // 8. Indian (+91) and international phone numbers (leading boundary prevents partial serial matches)
+  const phoneRe =
+    /(?<![\d+])(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}\b|(?<![\d+])\+\d{1,3}[\s-]?\(?\d{2,4}\)?[\s-]?\d{3,4}[\s-]?\d{4}\b/g;
   while ((m = phoneRe.exec(text)) !== null) {
     const start = m.index;
     const end = start + m[0].length;
-    // Skip if inside an already captured UPI ID or GSTIN
-    if (hits.some((h) => start >= h.start && end <= h.end)) continue;
+    if (hits.some((h) => start < h.end && end > h.start)) continue;
     hits.push({
       type: 'phone',
       label: 'Phone number',

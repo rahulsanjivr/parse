@@ -1,32 +1,32 @@
 import { DOMAIN_MAP } from '../data/checklists';
 import {
   AuditLog,
+  BaselineClaim,
+  BaselineDiffResult,
   DomainId,
   ExtractedItem,
-  NaiveBaselineResult,
-  NaiveClaim,
 } from '../types/brief';
 
-export function buildNaiveBaseline(
+export function buildBaselineDiff(
   rawText: string,
   domain: DomainId,
   items: ExtractedItem[],
   auditLog: AuditLog,
-): NaiveBaselineResult {
+): BaselineDiffResult {
   const low = rawText.toLowerCase();
-  const claims: NaiveClaim[] = [];
+  const claims: BaselineClaim[] = [];
   const confirmed = new Set(
     items.filter((i) => i.status === 'confirmed').map((i) => i.fieldKey),
   );
 
-  // Typical zero-shot wrapper behavior: fills unstated fields with plausible defaults.
+  // Typical unverified wrapper behavior: fills unstated fields with plausible defaults.
   if (domain === 'website') {
     if (confirmed.has('cms_platform')) {
       const cms = items.find((i) => i.fieldKey === 'cms_platform' && i.status === 'confirmed');
       const override = auditLog.supersededOverrides.find((o) => o.fieldKey === 'cms_platform');
       if (override) {
         claims.push({
-          id: 'nv-cms',
+          id: 'bl-cms',
           field: 'Platform',
           value: override.previousValue,
           invented: true,
@@ -34,7 +34,7 @@ export function buildNaiveBaseline(
         });
       } else {
         claims.push({
-          id: 'nv-cms',
+          id: 'bl-cms',
           field: 'Platform',
           value: cms?.normalizedValue ?? 'WordPress',
           invented: false,
@@ -43,7 +43,7 @@ export function buildNaiveBaseline(
       }
     } else {
       claims.push({
-        id: 'nv-cms',
+        id: 'bl-cms',
         field: 'Platform',
         value: low.includes('shop') || low.includes('e-commerce') ? 'Shopify' : 'WordPress',
         invented: true,
@@ -53,7 +53,7 @@ export function buildNaiveBaseline(
 
     if (!confirmed.has('page_count')) {
       claims.push({
-        id: 'nv-pages',
+        id: 'bl-pages',
         field: 'Pages',
         value: low.includes('e-commerce')
           ? '5-page store (Home, Shop, Product, Cart, Contact) + Blog'
@@ -64,7 +64,7 @@ export function buildNaiveBaseline(
     } else {
       const pc = items.find((i) => i.fieldKey === 'page_count' && i.status === 'confirmed');
       claims.push({
-        id: 'nv-pages',
+        id: 'bl-pages',
         field: 'Pages',
         value: pc?.normalizedValue ?? 'Specified',
         invented: false,
@@ -74,7 +74,7 @@ export function buildNaiveBaseline(
 
     if (!confirmed.has('timeline')) {
       claims.push({
-        id: 'nv-time',
+        id: 'bl-time',
         field: 'Timeline',
         value: /\basap|quick|quickly|jaldi\b/.test(low) ? '2-week delivery sprint' : '3-week standard build',
         invented: true,
@@ -84,7 +84,7 @@ export function buildNaiveBaseline(
 
     if (!confirmed.has('revisions')) {
       claims.push({
-        id: 'nv-rev',
+        id: 'bl-rev',
         field: 'Revisions',
         value: '3 rounds of revisions included',
         invented: true,
@@ -94,7 +94,7 @@ export function buildNaiveBaseline(
 
     if (!confirmed.has('domain_hosting')) {
       claims.push({
-        id: 'nv-host',
+        id: 'bl-host',
         field: 'Hosting',
         value: 'Includes domain setup, SSL, and deployment',
         invented: true,
@@ -104,7 +104,7 @@ export function buildNaiveBaseline(
 
     if (!confirmed.has('seo_setup')) {
       claims.push({
-        id: 'nv-seo',
+        id: 'bl-seo',
         field: 'SEO',
         value: 'Full on-page SEO and speed optimization',
         invented: true,
@@ -115,7 +115,7 @@ export function buildNaiveBaseline(
     const budgetOv = auditLog.supersededOverrides.find((o) => o.fieldKey === 'budget');
     if (budgetOv) {
       claims.push({
-        id: 'nv-budget',
+        id: 'bl-budget',
         field: 'Budget',
         value: budgetOv.previousValue,
         invented: true,
@@ -123,13 +123,12 @@ export function buildNaiveBaseline(
       });
     }
   } else {
-    // Domain-general naive wrapper comparison
     const fields = DOMAIN_MAP[domain].fields;
     for (const f of fields.slice(0, 5)) {
       const hit = items.find((i) => i.fieldKey === f.key && i.status === 'confirmed');
       if (hit) {
         claims.push({
-          id: `nv-${f.key}`,
+          id: `bl-${f.key}`,
           field: f.label,
           value: hit.normalizedValue,
           invented: false,
@@ -137,7 +136,7 @@ export function buildNaiveBaseline(
         });
       } else {
         claims.push({
-          id: `nv-${f.key}`,
+          id: `bl-${f.key}`,
           field: f.label,
           value: `Standard industry default (${f.label.toLowerCase()})`,
           invented: true,
@@ -150,8 +149,8 @@ export function buildNaiveBaseline(
   const inventionCount = claims.filter((c) => c.invented).length;
   const summary =
     inventionCount > 0
-      ? `Typical zero-shot AI output fills ${inventionCount} unresolved field${inventionCount === 1 ? '' : 's'} with plausible defaults instead of marking them To be confirmed.`
-      : 'This request is explicit enough that a typical AI output matches most stated fields without guessing.';
+      ? `Standard unverified output fills ${inventionCount} unresolved field${inventionCount === 1 ? '' : 's'} with defaults instead of marking To be confirmed.`
+      : 'This request is explicit enough that standard unverified output matches stated fields.';
 
   return {
     source: 'local_simulation',

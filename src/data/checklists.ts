@@ -5,6 +5,31 @@ const extractFirstNumber = (matchText: string): string => {
   return m ? m[0] : matchText.trim();
 };
 
+const WORD_NUM_MAP: Record<string, number> = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+};
+
+function parseCountToken(raw: string): string {
+  const digit = raw.match(/\d[\d,]*/);
+  if (digit) return digit[0];
+  const lower = raw.toLowerCase();
+  for (const [word, num] of Object.entries(WORD_NUM_MAP)) {
+    if (new RegExp(`\\b${word}\\b`, 'i').test(lower)) return String(num);
+  }
+  return raw.trim();
+}
+
 export const DOMAIN_CONFIGS: DomainConfig[] = [
   {
     id: 'website',
@@ -12,13 +37,14 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
     shortLabel: 'Website',
     standardRef: 'IEEE 29148',
     routingKeywords: [
-      { pattern: /\bwordpress\b/i, term: 'WordPress', weight: 3 },
-      { pattern: /\bshopify\b/i, term: 'Shopify', weight: 3 },
-      { pattern: /\bwoocommerce\b/i, term: 'WooCommerce', weight: 3 },
-      { pattern: /\bwebflow\b/i, term: 'Webflow', weight: 3 },
+      { pattern: /\b(?:wordpress|wordpres)\b/i, term: 'WordPress', weight: 3 },
+      { pattern: /\b(?:shopify|shopfy)\b/i, term: 'Shopify', weight: 3 },
+      { pattern: /\b(?:woocommerce|woocomerse|woocomerce)\b/i, term: 'WooCommerce', weight: 3 },
+      { pattern: /\b(?:webflow|webfow)\b/i, term: 'Webflow', weight: 3 },
       { pattern: /\bframer\b/i, term: 'Framer', weight: 3 },
       { pattern: /\bwix\b/i, term: 'Wix', weight: 3 },
-      { pattern: /\bsquarespace\b/i, term: 'Squarespace', weight: 3 },
+      { pattern: /\b(?:squarespace)\b/i, term: 'Squarespace', weight: 3 },
+      { pattern: /\b(?:next\.?js|astro|laravel|django|ghost|magento|bubble)\b/i, term: 'Web stack', weight: 2 },
       { pattern: /\bcms\b/i, term: 'CMS', weight: 2 },
       { pattern: /\bseo\b/i, term: 'SEO', weight: 2 },
       { pattern: /\blanding\s+page\b/i, term: 'landing page', weight: 2 },
@@ -43,12 +69,38 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
           'Are you looking for a standard 5-page setup (Home, About, Services/Shop, FAQ, Contact), or a custom page list?',
         whyItMatters: 'Without a fixed count, page scope expands freely during build.',
         patterns: [
+          /\b(?:~|approx\.?|around)\s*(\d{1,3})\s*pages?\b/i,
+          /\b(\d{1,3})\s*(?:-|–|to)\s*(\d{1,3})\s*pages?\b/i,
+          /\b(\d{1,3})\+\s*pages?\b/i,
           /\b(\d{1,3})\s*(?:-\s*)?pages?\b(?:\s*\(([^)]{2,80})\)|\s*:\s*([^.;\n]{3,80}))?/i,
+          /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:-\s*)?pages?\b/i,
+          /\b(\d{1,3})\s*pgs?\b/i,
           /\bsingle[\s-]+page\b|\bone[\s-]+page\b|\blanding\s+page\b/i,
+          /\bmulti[- ]?page\b/i,
+          /\b(?:home|about|services|products|shop|pricing|portfolio|blog|faq|contact)(?:\s*(?:,|\/|&|\band\b)\s*(?:home|about|services|products|shop|pricing|portfolio|blog|faq|contact)){2,}\b/i,
         ],
         valueExtractor: (m) => {
-          if (/single|one[\s-]+page|landing\s+page/i.test(m)) return '1 landing page';
-          return m.replace(/\s+/g, ' ').trim();
+          const clean = m.replace(/\s+/g, ' ').trim();
+          if (/single|one[\s-]+page|landing\s+page/i.test(clean)) return '1 landing page';
+          if (/^multi[- ]?page$/i.test(clean)) return clean;
+          if (/^(?:~|approx\.?|around)\s*\d+/i.test(clean) || /\d+\s*(?:-|–|to)\s*\d+/i.test(clean) || /\d+\+/.test(clean)) {
+            return clean;
+          }
+          if (/^(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i.test(clean)) {
+            return `${parseCountToken(clean)} pages`;
+          }
+          if (/^\d{1,3}\s*pgs?$/i.test(clean)) {
+            return `${extractFirstNumber(clean)} pages`;
+          }
+          if (/^(?:home|about|services|products|shop|pricing|portfolio|blog|faq|contact)\b/i.test(clean)) {
+            const parts = clean
+              .split(/\s*(?:,|\/|&|\band\b)\s*/i)
+              .map((p) => p.trim())
+              .filter(Boolean);
+            const unique = Array.from(new Set(parts.map((p) => p.toLowerCase())));
+            return `${unique.length} pages (${parts.join(', ')})`;
+          }
+          return clean;
         },
         deliverableTemplate: (v) => `Build ${v}`,
       },
@@ -63,12 +115,12 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
           'Do you already have a platform in mind (for example WordPress/WooCommerce, Shopify, Webflow, or custom code)?',
         whyItMatters: 'Switching platforms mid-build forces a complete rebuild.',
         patterns: [
-          /\b(?:use|using|on|in|build\s+(?:on|in|with)|switch\s+to|move\s+to|scrap)\s+(wordpress|woocommerce|shopify|webflow|framer|wix|squarespace|next\.?js|react|html)\b/i,
-          /\b(wordpress|woocommerce|shopify|webflow|framer|wix|squarespace)\b/i,
+          /\b(?:use|using|on|in|build\s+(?:on|in|with)|switch\s+to|move\s+to|scrap)\s+(wordpress|woocommerce|shopify|webflow|framer|wix|squarespace|next\.?js|astro|laravel|django|ghost|magento|bubble|react(?!\s+native)|vue|angular|svelte|html)\b/i,
+          /\b(wordpress|woocommerce|shopify|webflow|framer|wix|squarespace|next\.?js|astro|laravel|django|ghost|magento|bubble|react(?!\s+native)|vue|angular|svelte)\b/i,
         ],
         valueExtractor: (m) => {
           const hit = m.match(
-            /(wordpress|woocommerce|shopify|webflow|framer|wix|squarespace|next\.?js|react|html)/i,
+            /(wordpress|woocommerce|shopify|webflow|framer|wix|squarespace|next\.?js|astro|laravel|django|ghost|magento|bubble|react(?!\s+native)|vue|angular|svelte|html)/i,
           );
           return hit ? hit[1] : m.trim();
         },
@@ -85,11 +137,46 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
           'Do you already own the domain and hosting, or should setup be included in the quote?',
         whyItMatters: 'Missing access turns launch day into unbilled IT setup.',
         patterns: [
-          /\bhosting\s+(?:humara|hamara|ours|included|ready|provided|on\s+us)\b/i,
-          /\b(?:we|i|client)\s+(?:will\s+)?(?:provide|have|own|manage|handle)\s+(?:the\s+)?(?:domain|hosting|domain\s*(?:and|&|\/)\s*hosting)\b/i,
-          /\bown\s+(?:our\s+)?(?:domain|hosting)\b/i,
+          /\b(?:godaddy|namecheap|cloudflare|vercel|netlify|aws|gcp|azure|hostinger|bluehost|siteground|digitalocean|render|railway|firebase|bigrock)(?:\s+[a-z0-9-]+)?\s+(?:domain|hosting)(?:\s+(?:and|&)\s+(?:(?:godaddy|namecheap|cloudflare|vercel|netlify|aws|gcp|azure|hostinger|bluehost|siteground|digitalocean|render|railway|firebase|bigrock)(?:\s+[a-z0-9-]+)?\s+)?(?:domain|hosting))?(?:\s+(?:ready|set\s+up|owned|active|available))?\b/i,
+          /\b(?:client|we|our\s+team)\s+(?:already\s+)?(?:owns?|manages?|handles?|hosts?)\s+(?:[\w.-]+\.(?:com|in|org|net|io|co|ai|dev|app|xyz|me|example)|(?:its|our|the)\s+(?:own\s+)?(?:domain|hosting)|(?:aws|gcp|azure|vercel|cloudflare|netlify|digitalocean|godaddy|namecheap|hostinger)(?:\s+[a-z0-9-]+)?\s+hosting)\b/i,
+          /\b(?:hosting|domains?)\s+(?:aap\s+(?:dekh\s+lena|sambhal\s+lena|khud\s+kar\s+lena)|tum\s+kardo|neenga\s+paathukonga|neengale\s+pannidunga|ungalodathu|your\s+side|you\s+(?:handle|manage))\b/i,
+          /\b(?:you\s+(?:handle|manage)|please\s+take\s+care\s+of|can\s+you\s+manage|your\s+side\s+(?:will\s+)?(?:handle|manage))\s+(?:the\s+)?(?:hosting|domains?)\b/i,
+          /\bour\s+side\s+(?:will\s+)?(?:handle|manage|provide)s?\s+(?:the\s+)?(?:domains?|hosting)\b/i,
+          /\b(?:hosting|domains?)\s+(?:humara|hamara|hamari|meri|humaari\s+taraf\s+se|mere\s+paas\s+hai|engalodathu|engaloda|namma\s+kitta(?:\s+irukku)?|naanga\s+tharom|njangalude|maadi|nammadu|aapla|amcha|amaru|amader|saada|ours|included|ready|provided|on\s+us)\b/i,
+          /\b(?:we|i|client)\s+(?:will\s+)?(?:provide|have|own|manage|handle)\s+(?:the\s+)?(?:domains?|hosting|domain\s*(?:and|&|\/)\s*hosting)\b/i,
+          /\bown\s+(?:our\s+)?(?:domains?|hosting)\b/i,
         ],
-        valueExtractor: () => 'Client provides hosting / domain',
+        valueExtractor: (m) => {
+          if (
+            /aap\s+|tum\s+kardo|neenga|ungalodathu|your\s+side|you\s+(?:handle|manage)|take\s+care\s+of|can\s+you\s+manage/i.test(
+              m,
+            )
+          ) {
+            return 'Builder handles hosting / domain';
+          }
+          const providerMap: Array<[RegExp, string]> = [
+            [/\bgodaddy\b/i, 'GoDaddy'],
+            [/\bnamecheap\b/i, 'Namecheap'],
+            [/\bcloudflare\b/i, 'Cloudflare'],
+            [/\bvercel\b/i, 'Vercel'],
+            [/\bnetlify\b/i, 'Netlify'],
+            [/\baws\b/i, 'AWS'],
+            [/\bgcp\b/i, 'GCP'],
+            [/\bazure\b/i, 'Azure'],
+            [/\bhostinger\b/i, 'Hostinger'],
+            [/\bbluehost\b/i, 'Bluehost'],
+            [/\bsiteground\b/i, 'SiteGround'],
+            [/\bdigitalocean\b/i, 'DigitalOcean'],
+            [/\brender\b/i, 'Render'],
+            [/\brailway\b/i, 'Railway'],
+            [/\bfirebase\b/i, 'Firebase'],
+            [/\bbigrock\b/i, 'BigRock'],
+          ];
+          const found = providerMap.filter(([re]) => re.test(m)).map(([, label]) => label);
+          return found.length > 0
+            ? `Client provides hosting / domain (${found.join(', ')})`
+            : 'Client provides hosting / domain';
+        },
       },
       {
         key: 'content_copy',
@@ -102,11 +189,20 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
           'Will your team send the final text copy and product details, or should copywriting be quoted separately?',
         whyItMatters: 'Unassigned copy stalls delivery or shifts writing onto the builder.',
         patterns: [
-          /\b(?:content|copy|text)\s+(?:main\s+)?(?:kal\s+)?(?:bhej\s+dunga|provided|ready|attached|included|by\s+us|from\s+our\s+side)\b/i,
-          /\b(?:we|i)\s+(?:will\s+)?(?:provide|send|supply|share)\s+(?:the\s+)?(?:final\s+)?(?:content|copy|text)\b/i,
+          /\b(?:content|copy|text)\s+(?:aap\s+(?:dekh\s+lena|likh\s+dena|sambhal\s+lena)|tum\s+kardo|neenga\s+paathukonga|neengale\s+pannidunga|ungalodathu|your\s+side|you\s+(?:handle|write))\b/i,
+          /\b(?:you\s+(?:handle|write)|please\s+take\s+care\s+of)\s+(?:the\s+)?(?:content|copy|text)\b/i,
+          /\b(?:hum|we)\s+(?:will\s+)?(?:bhej\s+denge|de\s+denge|send|share|provide)\s+(?:the\s+)?(?:final\s+)?(?:written\s+)?(?:content|copy|text)\b/i,
+          /\bour\s+side\s+(?:will\s+)?(?:handle|provide|send|share)\s+(?:the\s+)?(?:content|copy|text)\b/i,
+          /\b(?:content|copy|text)(?:\s+(?:and|&)\s+(?:photos?|images?|pictures?|logos?|brand\s+(?:assets?|colors?)|assets?))?\s+(?:is\s+on\s+us|from\s+our\s+(?:side|end)|(?:main\s+|naan\s+|nanga\s+|naanga\s+|njan\s+|nenu\s+|naanu\s+|hum\s+|our\s+team\s+|enga\s+team\s+|hamari\s+team\s+|ma\s+team\s+|namma\s+team\s+)?(?:kal\s+)?(?:bhej\s+(?:dunga|denge|degi)|anupu(?:vanga|vom|ren)|send\s+pan(?:ren|nuvom)|tharom|ayakkam|tharam|pampist(?:a|am|undi)|istanu|kalist(?:ini|are)|kodtini|will\s+(?:send|share|provide)|provided|ready|attached|included|by\s+us|from\s+our\s+(?:side|end)))\b/i,
+          /\b(?:we|i|our\s+team|enga\s+team|hamari\s+team|ma\s+team|namma\s+team)\s+(?:will\s+)?(?:provide|send|supply|share|handle)\s+(?:the\s+)?(?:final\s+)?(?:written\s+)?(?:content|copy|text)\b/i,
           /\bassets?\s+attached\b/i,
         ],
-        valueExtractor: () => 'Client provides content / copy',
+        valueExtractor: (m) =>
+          /aap\s+|tum\s+kardo|neenga|ungalodathu|your\s+side|you\s+(?:handle|write)|take\s+care\s+of/i.test(
+            m,
+          )
+            ? 'Builder writes content / copy'
+            : 'Client provides content / copy',
       },
       {
         key: 'assets_media',
@@ -119,11 +215,21 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
           'Do you have final logos and high-resolution photos ready, or should stock sourcing be included?',
         whyItMatters: 'Missing photography forces hours of unpaid sourcing or placeholders.',
         patterns: [
-          /\b(?:photos?|images?|pictures?|logos?|brand\s+colors?|assets?)\s+(?:are\s+)?(?:attached|ready|included|provided)\b/i,
-          /\b(?:we|i)(?:'ll|\s+will)?\s+(?:be\s+)?(?:send|sending|provide|share)\s+(?:over\s+)?(?:the\s+)?(?:final\s+)?(?:photos?|images?|pictures?|logos?|brand\s+colors?|assets?)\b/i,
+          /\b(?:photos?|images?|logos?|brand\s+assets?|assets?)\s+(?:aap\s+(?:dekh\s+lena|sambhal\s+lena)|neenga\s+paathukonga|ungalodathu|your\s+side)\b/i,
+          /\b(?:we\s+need\s+a\s+new\s+logo|stock\s+photos?\s+needed)\b/i,
+          /\bwill\s+(?:share|send|provide)\s+(?:the\s+)?(?:final\s+)?(?:photos?|images?|pictures?|logos?|brand\s+(?:guidelines|assets|colors?)|assets?)\b/i,
+          /\b(?:humara|hamara|our)\s+brand\s+guidelines\b/i,
+          /\b(?:photos?|images?|pictures?|logos?|brand\s+colors?|assets?)(?:\s+(?:and|&)\s+(?:brand\s+)?(?:copy|content|text|logos?|images?|photos?|assets?))?\s+(?:(?:naan|nanga|naanga|njan|nenu|naanu|hum|main|our\s+team|enga\s+team|hamari\s+team|ma\s+team|namma\s+team)\s+)?(?:anupu(?:vanga|vom|ren)|send\s+pan(?:ren|nuvom)|ayakkam|tharam|pampist(?:a|am|undi)|kalist(?:ini|are)|bhej\s+(?:dunga|denge|degi)|will\s+(?:send|share|provide)|are\s+(?:attached|ready|included|provided|on\s+us)|is\s+on\s+us|from\s+our\s+(?:side|end)|attached|ready|included|provided)\b/i,
+          /\b(?:we|i|our\s+team|enga\s+team|hamari\s+team|ma\s+team|namma\s+team)(?:'ll|\s+will)?\s+(?:be\s+)?(?:send|sending|provide|share|handle)\s+(?:over\s+)?(?:the\s+)?(?:final\s+)?(?:photos?|images?|pictures?|logos?|brand\s+colors?|assets?)\b/i,
           /\bwe\s+have\s+(?:some\s+)?(?:photos?|images?|pictures?|logos?)\b/i,
         ],
-        valueExtractor: (m) => m.trim(),
+        valueExtractor: (m) => {
+          if (/\bsome\s+(?:photos?|images?|pictures?)\b/i.test(m)) return m.trim();
+          if (/aap\s+|neenga|ungalodathu|your\s+side|new\s+logo|stock\s+photos?/i.test(m)) {
+            return 'Builder creates / sources assets';
+          }
+          return 'Client provides photos / assets';
+        },
       },
       {
         key: 'revisions',
@@ -136,10 +242,11 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
           'Does 2 consolidated rounds of revisions fit your review process before handover?',
         whyItMatters: 'Uncapped tweaks turn fixed quotes into open-ended loops.',
         patterns: [
-          /\b(\d{1,2})\s*(?:consolidated\s+)?(?:rounds?\s+of\s+)?revisions?\b/i,
+          /\b(\d{1,2})\s*(?:consolidated\s+)?(?:rounds?\s+of\s+)?(?:revisions?|iterations?|feedback\s+rounds?|edits?)\b/i,
+          /\b(one|two|three|four|five)\s*(?:consolidated\s+)?(?:rounds?\s+of\s+)?(?:revisions?|iterations?|feedback\s+rounds?|edits?)\b/i,
           /\brevisions?\s*:\s*(\d{1,2})\b/i,
         ],
-        valueExtractor: (m) => `${extractFirstNumber(m)} revision round(s)`,
+        valueExtractor: (m) => `${parseCountToken(m)} revision round(s)`,
       },
       {
         key: 'budget',
@@ -176,8 +283,9 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
           'Which payment provider (for example Razorpay, Stripe, or COD) needs to be connected?',
         whyItMatters: 'Checkout adds webhook, refund, tax, and compliance work.',
         patterns: [
-          /\bpayment\s+gateway(?:\s+integrate(?:\s+karna\s+hai)?)?\b/i,
+          /\bpayment\s+gateway(?:\s+(?:integrate(?:\s+karna\s+hai)?|venum|chahiye|kavali|beku))?\b/i,
           /\b(?:stripe|razorpay|paypal|cashfree)\b/i,
+          /\b(?:upi|gpay|phonepe|paytm)\s+(?:payment|checkout|integration)\b/i,
           /\b(?:handle\s+all\s+the\s+payments?|online\s+payments?|checkout)\b/i,
         ],
         valueExtractor: (m) => m.trim(),
@@ -228,9 +336,16 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
           'Will your team handle updates after launch, or should a maintenance window be quoted?',
         whyItMatters: 'Without a cutoff, small updates continue past final payment.',
         patterns: [
+          /\b(?:maintenance|post-launch\s+support)\s+(?:aap\s+(?:sambhal\s+lena|dekh\s+lena)|neenga\s+paathukonga|ungalodathu|your\s+side|you\s+(?:handle|manage))\b/i,
           /\b(?:monthly\s+maintenance|post-launch\s+support|code\s+ownership|own\s+code\s+until\s+final\s+payment)\b/i,
+          /\b\d{1,2}[\s-]*(?:month|months|mo|year|years|yr|week|weeks)\s+(?:of\s+)?(?:post-launch\s+)?(?:maintenance|support|sla|amc)(?:\s+sla)?(?:\s+(?:included|covered|provided))?(?:\s+by\s+(?:the\s+)?(?:agency|builder|vendor|us))?\b/i,
+          /\b(?:annual|quarterly|ongoing|retainer)\s+(?:maintenance|support)(?:\s+(?:contract|plan|sla|included|covered))?\b/i,
+          /\b(?:agency|builder|vendor|client|our\s+team)\s+(?:handles?|covers?|manages?|owns?)\s+(?:post-launch\s+)?(?:maintenance|support|updates)\b/i,
         ],
-        valueExtractor: (m) => m.trim(),
+        valueExtractor: (m) =>
+          /aap\s+|neenga|ungalodathu|your\s+side|you\s+(?:handle|manage)/i.test(m)
+            ? 'Builder handles maintenance'
+            : m.trim(),
       },
     ],
   },

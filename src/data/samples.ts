@@ -55,7 +55,7 @@ Update: Actually, let's scrap Shopify. Switch to WooCommerce because of our acco
     expectedDomain: 'website',
     tags: ['Timestamps', 'Multi-turn'],
     description: 'WhatsApp export timestamps and freelancer turns preserved without breaking UTF-16 indices.',
-    text: `[12/10/26, 14:02] Client: Are you free this week? 🦊
+    text: `[12/10/26, 14:02] Client: Are you free this week?
 [12/10/26, 14:05] Client: Need a landing page by next Friday.
 [12/10/26, 14:10] Me: Okay, what's the budget?
 [12/10/26, 14:12] Client: 500 dollars.`,
@@ -115,3 +115,21 @@ Extras: Basic on-page SEO setup and code ownership until final payment. No onlin
 
 export const FLAGSHIP_SAMPLE = BENCHMARK_SAMPLES[0];
 export const TEN_BENCHMARK_SAMPLES = BENCHMARK_SAMPLES.filter((s) => s.id !== 'S00');
+
+export const UI_EXAMPLES: Array<{ id: string; label: string; text: string }> = [
+  {
+    id: 'whatsapp',
+    label: 'WhatsApp',
+    text: BENCHMARK_SAMPLES[0].text,
+  },
+  {
+    id: 'hinglish',
+    label: 'Hinglish',
+    text: BENCHMARK_SAMPLES[4].text,
+  },
+  {
+    id: 'tanglish',
+    label: 'Tanglish',
+    text: 'Bro simple ah website venum seekiram. Hosting engalodathu, content naan anupuren. Payment gateway vendam, budjet apram paakalam.',
+  },
+];

@@ -8,8 +8,8 @@ export function sanitizePlainText(raw: string): string {
   const clipped = raw.slice(0, MAX_INPUT_CHARS);
   // Normalize CRLF/CR first so line breaks remain intact during sanitization.
   const lineNormalized = clipped.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-  // Preserve explicit comparisons like "< 200ms" while stripping actual HTML tags via DOMPurify.
-  const shielded = lineNormalized.replace(/<(\s+\d)/g, '&lt;$1');
+  // Preserve explicit comparisons like "<5" or "< 200ms" while stripping actual HTML tags via DOMPurify.
+  const shielded = lineNormalized.replace(/<(\s*\d)/g, '&lt;$1');
   const purified = DOMPurify.sanitize(shielded, {
     ALLOWED_TAGS: [],
     ALLOWED_ATTR: [],
@@ -24,7 +24,7 @@ export function sanitizePlainText(raw: string): string {
 }
 
 const TURN_HEADER_RE =
-  /^(?:\[(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?,?\s*\d{1,2}:\d{2}(?:\s*[APMapm]{2})?|\d{1,2}:\d{2}\s*[APMapm]{2})\]\s*([^:\n]{1,36}):\s*|(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?,\s*\d{1,2}:\d{2}(?:\s*[APMapm]{2})?)\s*-\s*([^:\n]{1,36}):\s*|(?:From|Sender):\s*([^\n]+)$|(First\s+message|Update|Follow[- ]?up|Client|Me|You|Freelancer|Builder):\s*)/i;
+  /^(?:\[(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?,?\s*\d{1,2}:\d{2}(?::\d{2})?(?:[\s\u202f]*[APMapm]{2})?|\d{1,2}:\d{2}(?::\d{2})?[\s\u202f]*[APMapm]{2})\]\s*([^:\n]{1,36}):\s*|(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?,\s*\d{1,2}:\d{2}(?::\d{2})?(?:[\s\u202f]*[APMapm]{2})?)\s*-\s*([^:\n]{1,36}):\s*|([A-Za-z][A-Za-z0-9 ._]{1,24})\s{2,}(\d{1,2}:\d{2}(?:[\s\u202f]*[APMapm]{2})?)\s+|(?:From|Sender):\s*([^\n]+)$|(First\s+message|Update|Follow[- ]?up|Client|Me|You|Freelancer|Builder):\s*)/i;
 
 const FREELANCER_SENDERS = /^(?:me|you|freelancer|builder|developer|designer)$/i;
 
@@ -68,8 +68,8 @@ export function segmentTurns(text: string): ParsedTurn[] {
         flush(lineStart - 1);
       }
       currentStart = lineStart;
-      currentTimestamp = (match[1] || match[3] || '').trim() || null;
-      const rawSender = (match[2] || match[4] || match[5] || match[6] || '').trim();
+      currentTimestamp = (match[1] || match[3] || match[6] || '').trim() || null;
+      const rawSender = (match[2] || match[4] || match[5] || match[7] || match[8] || '').trim();
       currentSender = rawSender || null;
       currentBodyStart = lineStart + match[0].length;
     }
@@ -115,14 +115,19 @@ export function getClauseWindow(
     before.lastIndexOf('! '),
     before.lastIndexOf('? '),
     before.lastIndexOf('; '),
+    before.lastIndexOf(' | '),
   );
-  const clauseStart = prevBreak === -1 ? 0 : prevBreak + (text[prevBreak] === '\n' ? 1 : 2);
+  const clauseStart =
+    prevBreak === -1
+      ? 0
+      : prevBreak + (text[prevBreak] === '\n' ? 1 : text.slice(prevBreak, prevBreak + 3) === ' | ' ? 3 : 2);
   const nextMatches = [
     after.indexOf('\n'),
     after.indexOf('. '),
     after.indexOf('! '),
     after.indexOf('? '),
     after.indexOf('; '),
+    after.indexOf(' | '),
   ].filter((idx) => idx !== -1);
   const clauseEnd = nextMatches.length > 0 ? end + Math.min(...nextMatches) : text.length;
   return {

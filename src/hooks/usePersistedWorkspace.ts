@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ConsentRecord, DomainId } from '../types/brief';
+import { ConsentRecord, CustomTermEntry, DomainId } from '../types/brief';
 
 const DRAFT_KEY = 'parse.workspace.v1';
 const CONSENT_KEY = 'parse.cloud.consent.v1';
 const THEME_KEY = 'parse.theme';
+const GLOSSARY_KEY = 'parse.glossary.v1';
 
 export interface SavedWorkspace {
   rawInput: string;
@@ -52,6 +53,36 @@ export function appendConsentRecord(record: ConsentRecord): void {
   }
 }
 
+export function loadCustomGlossary(): CustomTermEntry[] {
+  try {
+    const raw = window.localStorage.getItem(GLOSSARY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is CustomTermEntry =>
+        Boolean(item) &&
+        typeof item.id === 'string' &&
+        typeof item.term === 'string' &&
+        item.term.trim().length >= 2 &&
+        (item.kind === 'unclear' ||
+          item.kind === 'deadline' ||
+          item.kind === 'confirmed' ||
+          item.kind === 'exclude'),
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomGlossary(entries: CustomTermEntry[]): void {
+  try {
+    window.localStorage.setItem(GLOSSARY_KEY, JSON.stringify(entries));
+  } catch {
+    // Ignore quota or restricted-storage failures.
+  }
+}
+
 export function useTheme() {
   const [dark, setDark] = useState<boolean>(() => {
     if (typeof document === 'undefined') return false;
@@ -62,7 +93,7 @@ export function useTheme() {
     document.documentElement.classList.toggle('dark', dark);
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#161614' : '#F7F7F5');
+    if (meta) meta.setAttribute('content', dark ? '#131312' : '#F9F8F6');
     try {
       window.localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
     } catch {

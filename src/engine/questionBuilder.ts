@@ -81,7 +81,10 @@ export function buildClientQuestions(
   // 4. High-risk standalone ambiguity smells (absolutes, open scope, subjective aesthetic)
   const smellBuckets = items.filter((i) => i.fieldKey.startsWith('smell_') && i.status === 'unclear');
   const seenSmellQuestions = new Set<string>();
+  const barePronounRe =
+    /\b(?:this optional item|include this|quote this|this pending item|this decision)\b/i;
   for (const smell of smellBuckets) {
+    if (barePronounRe.test(smell.normalizedValue)) continue;
     if (seenSmellQuestions.has(smell.normalizedValue)) continue;
     seenSmellQuestions.add(smell.normalizedValue);
     const weight =
