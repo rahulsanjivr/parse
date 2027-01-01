@@ -242,3 +242,12 @@ export function GridIcon() {
     </svg>
   );
 }
+
+export function GlobeIcon() {
+  return (
+    <svg {...iconProps}>
+      <circle cx="8" cy="8" r="6" />
+      <path d="M2.2 8h11.6M8 2a9.5 9.5 0 0 1 0 12M8 2a9.5 9.5 0 0 0 0 12" />
+    </svg>
+  );
+}

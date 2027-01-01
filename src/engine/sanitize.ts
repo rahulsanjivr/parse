@@ -24,7 +24,7 @@ export function sanitizePlainText(raw: string): string {
 }
 
 const TURN_HEADER_RE =
-  /^(?:\[(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?,?\s*\d{1,2}:\d{2}(?::\d{2})?(?:[\s\u202f]*[APMapm]{2})?|\d{1,2}:\d{2}(?::\d{2})?[\s\u202f]*[APMapm]{2})\]\s*([^:\n]{1,36}):\s*|(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?,\s*\d{1,2}:\d{2}(?::\d{2})?(?:[\s\u202f]*[APMapm]{2})?)\s*-\s*([^:\n]{1,36}):\s*|([A-Za-z][A-Za-z0-9 ._]{1,24})\s{2,}(\d{1,2}:\d{2}(?:[\s\u202f]*[APMapm]{2})?)\s+|(?:From|Sender):\s*([^\n]+)$|(First\s+message|Update|Follow[- ]?up|Client|Me|You|Freelancer|Builder):\s*)/i;
+  /^(?:\[(\d{1,4}[/.-]\d{1,2}(?:[/.-]\d{2,4})?,?\s*\d{1,2}:\d{2}(?::\d{2})?(?:[\s\u202f]*[APMapm]{2})?|\d{1,2}:\d{2}(?::\d{2})?(?:[\s\u202f]*[APMapm]{2})?)\]\s*(?:-\s*)?(?:([^:\n]{1,64}):\s*)?|(\d{1,4}[/.-]\d{1,2}(?:[/.-]\d{2,4})?,\s*\d{1,2}:\d{2}(?::\d{2})?(?:[\s\u202f]*[APMapm]{2})?)\s*-\s*([^:\n]{1,64}):\s*|([A-Za-z][A-Za-z0-9 ._]{1,24})\s{2,}(\d{1,2}:\d{2}(?:[\s\u202f]*[APMapm]{2})?)\s+|(?:From|Sender):\s*([^\n]+)$|(First\s+message|Update|Follow[- ]?up|Client|Me|You|Freelancer|Builder):\s*)/i;
 
 const FREELANCER_SENDERS = /^(?:me|you|freelancer|builder|developer|designer)$/i;
 

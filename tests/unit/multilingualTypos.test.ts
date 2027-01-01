@@ -440,4 +440,88 @@ describe('Multilingual Romanized Cues, Typos, and SOV Trailing Negation', () => 
       expect(res.questions.some((q) => q.fieldKeys.includes('payments')), text).toBe(false);
     }
   });
+
+  it('handles 9-turn multilingual thread edge cases without Framer/retainer/kickoff/prose regressions', () => {
+    const megaThread = [
+      '[01/01/2027, 09:12] Arjun (Founder, Acme): Quick brief for our 8-page website (Home, About, Features, Pricing, Blog, FAQ, Contact/Support, Legal) built on Next.js.',
+      '[01/01/2027, 09:14] Arjun (Founder, Acme): Last Diwali flash sale taught us speed matters, so animations should use Framer Motion.',
+      '[01/01/2027, 09:18] Arjun (Founder, Acme): Hosting is already ready on Vercel and we own our GoDaddy domain.',
+      '[01/01/2027, 09:22] Arjun (Founder, Acme): Initial budget was EUR 11.500.',
+      '[01/01/2027, 09:25] Arjun (Founder, Acme): Updated project budget is EUR 14,000 total.',
+      '[01/01/2027, 09:30] Arjun (Founder, Acme): Post-launch maintenance retainer will be EUR 600/month separately.',
+      '[01/01/2027, 09:35] Arjun (Founder, Acme): We can have a kal (Jan 2) kickoff call, and final launch deadline is spätestens 15. März 2027.',
+      '[01/01/2027, 09:41] Arjun (Founder, Acme): Assets and English content client side-la irundhu varum, and our Paris office fournit 100 % des photos.',
+      '[01/01/2027, 09:47] Arjun (Founder, Acme): Max 2 structured design revision rounds (2 feste Korrekturschleifen). Perfect summary — I will review as soon as you send it. Maybe add analytics mit',
+    ].join('\n');
+
+    const res = assertAllQuotesExact(megaThread);
+    // 1. Multi-turn splitting into M1..M9
+    expect(res.turns).toHaveLength(9);
+    expect(res.turns[0].timestamp).toBe('01/01/2027, 09:12');
+    expect(res.turns[8].timestamp).toBe('01/01/2027, 09:47');
+
+    const get = (key: string) => res.items.find((i) => i.fieldKey === key);
+    // 2. Framer Motion does NOT override Next.js
+    expect(get('cms_platform')?.status).toBe('confirmed');
+    expect(get('cms_platform')?.normalizedValue).toBe('Next.js');
+    expect(res.deliverables.some((d) => /framer/i.test(d.text))).toBe(false);
+
+    // 3. EUR 14,000 overrides EUR 11.500, and EUR 600/month retainer does NOT overwrite total budget
+    const budget = get('budget');
+    expect(budget?.status).toBe('confirmed');
+    expect(budget?.normalizedValue).toBe('€14,000');
+    expect(budget?.supersededValue).toBe('€11,500');
+
+    // 4. Kickoff call Jan 2 ignored; 15. März 2027 confirmed as launch deadline with zero false conflict
+    const timeline = get('timeline');
+    expect(timeline?.status).toBe('confirmed');
+    expect(timeline?.normalizedValue).toBe('15 Mar 2027');
+    expect(res.items.some((i) => i.smellCategory === 'timeline_conflict')).toBe(false);
+
+    // 5. Assets, copy, and revisions all confirmed
+    expect(get('content_copy')?.status).toBe('confirmed');
+    expect(get('content_copy')?.normalizedValue).toContain('Client provides');
+    expect(get('assets_media')?.status).toBe('confirmed');
+    expect(get('assets_media')?.normalizedValue).toContain('Client provides');
+    expect(get('revisions')?.status).toBe('confirmed');
+    expect(get('revisions')?.normalizedValue).toBe('2 revision round(s)');
+
+    // 6. Prose false positives suppressed
+    const quotes = res.items.map((i) => i.verbatimQuote?.toLowerCase() ?? '');
+    expect(quotes).not.toContain('support');
+    expect(quotes).not.toContain('diwali');
+    expect(quotes).not.toContain('perfect');
+    expect(quotes).not.toContain('quick');
+    expect(quotes).not.toContain('soon');
+
+    // 7. Questions are capitalized, grounded, and never end mid-phrase on "mit"
+    for (const q of res.questions) {
+      expect(q.text[0]).toMatch(/[A-Z]/);
+      expect(q.text).not.toMatch(/\b(?:is this mandatory|this optional item|include this|quote this)\b/i);
+      expect(q.text).not.toMatch(/\bmit"\s/);
+    }
+  });
+
+  it('guards recurring rates, European decimals, non-ASCII month dates, and standalone German revisions', () => {
+    const recurring = assertAllQuotesExact(
+      'Need a WordPress site. Project budget is $12,000. Ongoing hosting fee is $29/mo, consulting at $75/hr, extra support ₹5,000 per month.',
+    );
+    expect(recurring.items.find((i) => i.fieldKey === 'budget')?.normalizedValue).toBe('$12,000');
+
+    const euroDec = assertAllQuotesExact(
+      'Website build, budget EUR 11.500,50, launch deadline 15 mars 2027, 2 feste Korrekturschleifen.',
+    );
+    expect(euroDec.items.find((i) => i.fieldKey === 'budget')?.normalizedValue).toBe('€11,501');
+    expect(euroDec.items.find((i) => i.fieldKey === 'timeline')?.normalizedValue).toBe('15 Mar 2027');
+    expect(euroDec.items.find((i) => i.fieldKey === 'revisions')?.normalizedValue).toBe(
+      '2 revision round(s)',
+    );
+
+    const meetingOnly = assertAllQuotesExact(
+      'Website build. Discovery call on 2027-01-05. Target launch date is 2027-02-20.',
+    );
+    expect(meetingOnly.items.find((i) => i.fieldKey === 'timeline')?.normalizedValue).toBe(
+      '20 Feb 2027',
+    );
+  });
 });

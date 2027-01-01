@@ -7,6 +7,15 @@ const TIER_SCORE: Record<ImpactTier, number> = {
   medium: 1,
 };
 
+const BARE_PRONOUN_RE =
+  /\b(?:is\s+this\s+mandatory|this\s+optional\s+item|include\s+this|quote\s+this|this\s+pending\s+item|this\s+decision|this\s+item|keep\s+this\s+out|list\s+this\s+under|should\s+this\s+stay|revisit\s+this\s+pending\s+decision|agree\s+on\s+this\s+boundary|confirm\s+this\s+pending\s+item|do\s+you\s+want\s+this\s+quoted)\b/i;
+
+function normalizeQuestionText(text: string): string {
+  const trimmed = text.trim();
+  if (!trimmed) return trimmed;
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+}
+
 export function buildClientQuestions(
   domain: DomainId,
   items: ExtractedItem[],
@@ -81,12 +90,11 @@ export function buildClientQuestions(
   // 4. High-risk standalone ambiguity smells (absolutes, open scope, subjective aesthetic)
   const smellBuckets = items.filter((i) => i.fieldKey.startsWith('smell_') && i.status === 'unclear');
   const seenSmellQuestions = new Set<string>();
-  const barePronounRe =
-    /\b(?:this optional item|include this|quote this|this pending item|this decision)\b/i;
   for (const smell of smellBuckets) {
-    if (barePronounRe.test(smell.normalizedValue)) continue;
-    if (seenSmellQuestions.has(smell.normalizedValue)) continue;
-    seenSmellQuestions.add(smell.normalizedValue);
+    if (BARE_PRONOUN_RE.test(smell.normalizedValue)) continue;
+    const normalizedQ = normalizeQuestionText(smell.normalizedValue);
+    if (seenSmellQuestions.has(normalizedQ)) continue;
+    seenSmellQuestions.add(normalizedQ);
     const weight =
       smell.smellCategory === 'absolute'
         ? 4.2
@@ -103,7 +111,7 @@ export function buildClientQuestions(
         fieldKeys: [smell.fieldKey],
         priority: weight,
         tier: smell.impactTier,
-        text: smell.normalizedValue,
+        text: normalizedQ,
         reason: smell.label,
       });
     }
@@ -122,7 +130,7 @@ export function buildClientQuestions(
       fieldKeys: entry.fieldKeys,
       priority: idx + 1,
       tier: entry.tier ?? def?.impactTier ?? 'medium',
-      text: entry.text,
+      text: normalizeQuestionText(entry.text),
       reason: entry.reason,
     };
   });

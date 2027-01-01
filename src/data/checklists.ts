@@ -18,6 +18,14 @@ const WORD_NUM_MAP: Record<string, number> = {
   ten: 10,
   eleven: 11,
   twelve: 12,
+  zwei: 2,
+  drei: 3,
+  vier: 4,
+  deux: 2,
+  trois: 3,
+  dos: 2,
+  tres: 3,
+  dois: 2,
 };
 
 function parseCountToken(raw: string): string {
@@ -41,7 +49,7 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
       { pattern: /\b(?:shopify|shopfy)\b/i, term: 'Shopify', weight: 3 },
       { pattern: /\b(?:woocommerce|woocomerse|woocomerce)\b/i, term: 'WooCommerce', weight: 3 },
       { pattern: /\b(?:webflow|webfow)\b/i, term: 'Webflow', weight: 3 },
-      { pattern: /\bframer\b/i, term: 'Framer', weight: 3 },
+      { pattern: /\bframer\b(?!\s*motion\b)/i, term: 'Framer', weight: 3 },
       { pattern: /\bwix\b/i, term: 'Wix', weight: 3 },
       { pattern: /\b(?:squarespace)\b/i, term: 'Squarespace', weight: 3 },
       { pattern: /\b(?:next\.?js|astro|laravel|django|ghost|magento|bubble)\b/i, term: 'Web stack', weight: 2 },
@@ -115,12 +123,12 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
           'Do you already have a platform in mind (for example WordPress/WooCommerce, Shopify, Webflow, or custom code)?',
         whyItMatters: 'Switching platforms mid-build forces a complete rebuild.',
         patterns: [
-          /\b(?:use|using|on|in|build\s+(?:on|in|with)|switch\s+to|move\s+to|scrap)\s+(wordpress|woocommerce|shopify|webflow|framer|wix|squarespace|next\.?js|astro|laravel|django|ghost|magento|bubble|react(?!\s+native)|vue|angular|svelte|html)\b/i,
-          /\b(wordpress|woocommerce|shopify|webflow|framer|wix|squarespace|next\.?js|astro|laravel|django|ghost|magento|bubble|react(?!\s+native)|vue|angular|svelte)\b/i,
+          /\b(?:use|using|on|in|build\s+(?:on|in|with)|switch\s+to|move\s+to|scrap)\s+(wordpress|woocommerce|shopify|webflow|framer(?!\s*motion\b)|wix|squarespace|next\.?js|astro|laravel|django|ghost|magento|bubble|react(?!\s+native)|vue|angular|svelte|html)\b/i,
+          /\b(wordpress|woocommerce|shopify|webflow|framer(?!\s*motion\b)|wix|squarespace|next\.?js|astro|laravel|django|ghost|magento|bubble|react(?!\s+native)|vue|angular|svelte)\b/i,
         ],
         valueExtractor: (m) => {
           const hit = m.match(
-            /(wordpress|woocommerce|shopify|webflow|framer|wix|squarespace|next\.?js|astro|laravel|django|ghost|magento|bubble|react(?!\s+native)|vue|angular|svelte|html)/i,
+            /(wordpress|woocommerce|shopify|webflow|framer(?!\s*motion\b)|wix|squarespace|next\.?js|astro|laravel|django|ghost|magento|bubble|react(?!\s+native)|vue|angular|svelte|html)/i,
           );
           return hit ? hit[1] : m.trim();
         },
@@ -202,6 +210,8 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
           /\bn[oó]s\s+(?:enviamos|fornecemos|mandamos)\s+(?:o\s+|a\s+|os\s+|as\s+)?(?:conte[uú]do|textos?|copy)\b/i,
           /\b(?:content|mohtawa)(?:\s+(?:w|and|&)\s+(?:photos?|fotos?|images?|logos?))?\s+e7na\s+(?:haneb3at(?:o|hom)?|hanb3at(?:o|hom)?|3andena)\b/i,
           /\b(?:konten|teks|content)(?:\s+(?:dan|&)\s+(?:foto|gambar|logo))?\s+(?:kami\s+(?:kirim|sediakan|kasih|siapkan)|dari\s+kami)\b|\bkami\s+(?:kirim|sediakan|kasih|siapkan)\s+(?:konten|teks|content)\b/i,
+          /\b(?:content|copy|text(?:os?|es?|e)?|contenido|contenu|inhalte?|conte[uú]do|konten|mohtawa)(?:[^.,;\n]{0,36}?)\b(?:client(?:'s)?\s+side(?:[- ]la\s+irundhu\s+varum|\s+se\s+aayega|\s+se|\s+will\s+(?:provide|send|upload|share))?|from\s+(?:the\s+)?client(?:\s+side)?)\b/i,
+          /\bfournit\s+(?:(?:100\s*%|all|tous|toutes|des?|les?)\s+){0,3}(?:contenu|textes?|copy)\b/i,
           /\bassets?\s+attached\b/i,
         ],
         valueExtractor: (m) =>
@@ -234,6 +244,9 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
           /\bn[oó]s\s+(?:enviamos|fornecemos|mandamos)\s+(?:(?:o\s+|a\s+|os\s+|as\s+)?(?:conte[uú]do|textos?|copy)\s+(?:e|&)\s+)?(?:as?\s+|os?\s+)?(?:fotos?|imagens?|logos?)\b/i,
           /\b(?:(?:content|mohtawa)\s+(?:w|and|&)\s+)?(?:photos?|fotos?|images?|logos?)\s+e7na\s+(?:haneb3at(?:o|hom)?|hanb3at(?:o|hom)?|3andena)\b/i,
           /\b(?:(?:konten|teks|content)\s+(?:dan|&)\s+)?(?:foto|gambar|photos?|logos?)\s+(?:kami\s+(?:kirim|sediakan|kasih|siapkan)|dari\s+kami)\b|\bkami\s+(?:kirim|sediakan|kasih|siapkan)\s+(?:(?:konten|teks|content)\s+(?:dan|&)\s+)?(?:foto|gambar|photos?|logos?)\b/i,
+          /\b(?:photos?|fotos?|images?|im[aá]genes?|bilder|pictures?|logos?|brand\s+(?:assets?|colors?|guidelines)|assets?)(?:[^.,;\n]{0,48}?)\b(?:client(?:'s)?\s+side(?:[- ]la\s+irundhu\s+varum|\s+se\s+aayega|\s+se|\s+will\s+(?:provide|send|upload|share))?|client\s+(?:will\s+)?(?:provide|provides|send|sends|supply|supplies|upload|uploads|share|shares|handles?)|from\s+(?:the\s+)?client(?:\s+side)?)\b/i,
+          /\b(?:client|we|our\s+team|on|nous)\s+(?:will\s+)?(?:provide|provides|supply|supplies|upload|uploads|send|sends|share|shares|fournit|fournissons|envoie|envoyons)\s+(?:(?:100\s*%|all|tous|toutes|des?|les?|the|our|final)\s+){0,3}(?:(?:english|final|written)\s+)?(?:(?:content|copy|text(?:os?|es?|e)?|contenido|contenu)\s+(?:and|&|et|y|e|und)\s+)?(?:photos?|fotos?|images?|im[aá]genes?|bilder|pictures?|logos?|brand\s+(?:assets?|colors?)|assets?)\b/i,
+          /\bfournit\s+(?:(?:100\s*%|all|tous|toutes|des?|les?)\s+){0,3}(?:photos?|images?|visuels?|logos?|assets?)\b/i,
           /\bwe\s+have\s+(?:some\s+)?(?:photos?|images?|pictures?|logos?)\b/i,
         ],
         valueExtractor: (m) => {
@@ -255,8 +268,9 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
           'Does 2 consolidated rounds of revisions fit your review process before handover?',
         whyItMatters: 'Uncapped tweaks turn fixed quotes into open-ended loops.',
         patterns: [
-          /\b(\d{1,2})\s*(?:consolidated\s+)?(?:rounds?\s+of\s+)?(?:revis(?:i(?:ons?|ones?|onen)?|[oõ]es)|r[eé]visions?|iterations?|feedback\s+rounds?|edits?)\b/i,
-          /\b(one|two|three|four|five)\s*(?:consolidated\s+)?(?:rounds?\s+of\s+)?(?:revis(?:i(?:ons?|ones?|onen)?|[oõ]es)|r[eé]visions?|iterations?|feedback\s+rounds?|edits?)\b/i,
+          /\b(?:(?:max(?:imum)?|up\s+to)\s+)?(\d{1,2})\s+(?:consolidated\s+)?(?:rounds?|rondes?|rondas?|rodadas?)\s+(?:of|de)\s+(?:revis(?:i(?:ons?|ones?|onen)?|[oõ]es)|r[eé]visions?|edits?|feedback)\b/i,
+          /\b(?:(?:max(?:imum)?|up\s+to)\s+)?(\d{1,2})\s+(?:(?:[A-Za-zÀ-ÿ-]+\s+){0,3})?(?:revis(?:i(?:ons?|ones?|onen)?|[oõ]es)(?:\s+rounds?)?|r[eé]visions?|korrekturschleifen?|korrekturrunden?|[aä]nderungsrunden?|iterations?|feedback\s+rounds?|edits?)\b/i,
+          /\b(?:(?:max(?:imum)?|up\s+to)\s+)?(one|two|three|four|five|zwei|drei|vier|deux|trois|dos|tres|dois)\s+(?:(?:[A-Za-zÀ-ÿ-]+\s+){0,3})?(?:revis(?:i(?:ons?|ones?|onen)?|[oõ]es)(?:\s+rounds?)?|r[eé]visions?|korrekturschleifen?|korrekturrunden?|[aä]nderungsrunden?|iterations?|feedback\s+rounds?|edits?)\b/i,
           /\brevisions?\s*:\s*(\d{1,2})\b/i,
         ],
         valueExtractor: (m) => `${parseCountToken(m)} revision round(s)`,

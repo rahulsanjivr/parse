@@ -33,9 +33,17 @@ test.describe('Workspace end-to-end verification', () => {
     await expect(page.getByRole('heading', { name: 'Ready' })).toBeVisible();
     await expect(page.getByTestId('review-submit')).toBeVisible();
 
-    // Only 3 example buttons, no "All 11" drawer
+    // Only 3 example buttons, no "All 11" drawer, plus Languages 16 dialog button beside Examples
     await expect(page.getByRole('group', { name: 'Examples' }).getByRole('button')).toHaveCount(3);
     await expect(page.getByText('All 11')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Supported languages (16)' }).click();
+    const langDialog = page.getByRole('dialog', { name: /Supported languages/i });
+    await expect(langDialog).toBeVisible();
+    for (const lang of ['English', 'Hinglish', 'Tanglish', 'Manglish', 'Tenglish', 'Kanglish', 'Marathi', 'Gujarati', 'Bengali', 'Punjabi', 'Spanish', 'French', 'German', 'Portuguese', 'Arabizi', 'Indonesian / Malay']) {
+      await expect(langDialog).toContainText(lang);
+    }
+    await page.keyboard.press('Escape');
+    await expect(langDialog).not.toBeVisible();
 
     if (SAVE_SCREENSHOTS) {
       await page.screenshot({ path: path.join(QA_DIR, 'empty-light.png') });

@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { UI_EXAMPLES } from '../data/samples';
 import { useHighlightSync } from '../hooks/useHighlightSync';
 import { ExtractedItem } from '../types/brief';
-import { EditIcon, ResetIcon, SourceIcon } from './Icons';
+import { EditIcon, GlobeIcon, ResetIcon, SourceIcon } from './Icons';
+import { LanguagesDialog } from './LanguagesDialog';
 
 interface SourcePaneProps {
   draftText: string;
@@ -76,6 +77,7 @@ export function SourcePane({
   auditContainerRef,
 }: SourcePaneProps) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const [languagesOpen, setLanguagesOpen] = useState(false);
 
   const { cssHighlightSupported, resolveItemAtPoint } = useHighlightSync(
     auditContainerRef,
@@ -192,6 +194,17 @@ export function SourcePane({
                     </button>
                   ))}
                 </div>
+                <button
+                  type="button"
+                  className="sample-btn lang-btn"
+                  onClick={() => setLanguagesOpen(true)}
+                  aria-haspopup="dialog"
+                  aria-label="Supported languages (16)"
+                >
+                  <GlobeIcon />
+                  <span>Languages</span>
+                  <span className="lang-count">16</span>
+                </button>
               </div>
               <div className="section-actions">
                 <span className="char-hint">{draftText.length.toLocaleString('en-US')} / 24,000</span>
@@ -257,17 +270,30 @@ export function SourcePane({
                 <span className="legend-confirmed">Confirmed</span>
                 <span className="legend-unclear">Unclear</span>
               </div>
-              <div className="example-row" role="group" aria-label="Examples">
-                {UI_EXAMPLES.map((ex) => (
-                  <button
-                    key={ex.id}
-                    type="button"
-                    className="sample-btn"
-                    onClick={() => onInsertExample(ex.text)}
-                  >
-                    {ex.label}
-                  </button>
-                ))}
+              <div className="source-footer-left">
+                <div className="example-row" role="group" aria-label="Examples">
+                  {UI_EXAMPLES.map((ex) => (
+                    <button
+                      key={ex.id}
+                      type="button"
+                      className="sample-btn"
+                      onClick={() => onInsertExample(ex.text)}
+                    >
+                      {ex.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="sample-btn lang-btn"
+                  onClick={() => setLanguagesOpen(true)}
+                  aria-haspopup="dialog"
+                  aria-label="Supported languages (16)"
+                >
+                  <GlobeIcon />
+                  <span>Languages</span>
+                  <span className="lang-count">16</span>
+                </button>
               </div>
             </div>
           </>
@@ -279,6 +305,8 @@ export function SourcePane({
           {validationError}
         </div>
       )}
+
+      <LanguagesDialog open={languagesOpen} onClose={() => setLanguagesOpen(false)} />
     </section>
   );
 }
