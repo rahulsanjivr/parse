@@ -15,6 +15,16 @@
 
 <sub>Static view & reports: [Workspace Screenshot](docs/assets/parse-workspace.png) · [Final Report PDF](docs/pdf/Parse_Project.pdf) · [Round 1 Plan PDF](docs/pdf/Proposed_Plan.pdf)</sub>
 
+## Flow
+
+```mermaid
+flowchart TD
+    A["parse.rahulsanjivr.me"] --> B["Tanglish → Review"]
+    B --> C["Audit card"]
+    C --> D["Verify → Send Redacted"]
+    D --> E["Brief · Queries → Copy"]
+```
+
 Quoting a project from a messy WhatsApp chat, Slack thread, or email? `PARSE` replaces guesswork with a flat monochrome split-pane workspace: click-to-edit `Source` intake on the left, exact UTF-16 verified `Audit` cards (`Box` or `List`), a locked `To be confirmed` `Brief` + `Tasks` sheet, and up to 7 editable `Queries` ready for WhatsApp, Markdown, or sanitized JSON. Built for the **BriefReady: Project Brief Review** problem statement at MeetAndHack Hackathon Round 2 (Team DREAM, Rahul Sanjiv R).
 
 ![PARSE split-pane monochrome workspace showing Source intake beside Audit cards in Box view](docs/assets/parse-workspace.png)
