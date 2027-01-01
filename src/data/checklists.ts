@@ -604,7 +604,7 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
         questionCluster: 'design_files',
         questionTemplate: 'How many unique screens, logo concepts, or brand assets are included in this phase?',
         whyItMatters: 'Unbounded concept and screen counts erode fixed fees quickly.',
-        patterns: [/\b(\d{1,3})\s*(?:unique\s+)?(?:screens?|concepts?|logos?|slides?|assets?)\b/i],
+        patterns: [/\b(\d{1,3})\s*(?:-\s*)?(?:unique\s+)?(?:screens?|concepts?|logos?|slides?|assets?)\b/i],
         valueExtractor: (m) => m.trim(),
         deliverableTemplate: (v) => `Design ${v}`,
       },
@@ -617,8 +617,12 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
         questionCluster: 'revisions_terms',
         questionTemplate: 'Can we define 2 consolidated revision rounds with one combined feedback list per round?',
         whyItMatters: 'Scattered piecemeal feedback turns into endless iterations.',
-        patterns: [/\b(\d{1,2})\s*(?:rounds?\s+of\s+)?revisions?\b/i],
-        valueExtractor: (m) => `${extractFirstNumber(m)} revision round(s)`,
+        patterns: [
+          /\b(?:(?:max(?:imum)?|up\s+to)\s+)?(\d{1,2})\s+(?:consolidated\s+)?(?:rounds?|rondes?|rondas?|rodadas?)\s+(?:of|de)\s+(?:revis(?:i(?:ons?|ones?|onen)?|[oõ]es)|r[eé]visions?|refinements?|edits?|feedback)\b/i,
+          /\b(?:(?:max(?:imum)?|up\s+to)\s+)?(\d{1,2})\s+(?:(?:[A-Za-zÀ-ÿ&/-]+\s+){0,4})?(?:revis(?:i(?:ons?|ones?|onen)?|[oõ]es)(?:\s+rounds?)?|r[eé]visions?|refinement\s+rounds?|korrekturschleifen?|korrekturrunden?|[aä]nderungsrunden?|iterations?|feedback\s+rounds?)\b/i,
+          /\b(?:(?:max(?:imum)?|up\s+to)\s+)?(one|two|three|four|five|zwei|drei|vier|deux|trois|dos|tres|dois)\s+(?:(?:[A-Za-zÀ-ÿ&/-]+\s+){0,4})?(?:revis(?:i(?:ons?|ones?|onen)?|[oõ]es)(?:\s+rounds?)?|r[eé]visions?|refinement\s+rounds?|korrekturschleifen?|korrekturrunden?|[aä]nderungsrunden?|iterations?|feedback\s+rounds?)\b/i,
+        ],
+        valueExtractor: (m) => `${parseCountToken(m)} revision round(s)`,
       },
       {
         key: 'brand_guidelines',
@@ -653,7 +657,9 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
         questionCluster: 'design_legal',
         questionTemplate: 'Upon final payment, do you expect full copyright transfer or a scoped commercial license?',
         whyItMatters: 'Undefined IP terms create post-launch ownership conflicts.',
-        patterns: [/\b(?:ip\s+transfer|copyright\s+ownership|work\s+made\s+for\s+hire|usage\s+license)\b/i],
+        patterns: [
+          /\b(?:ip[-\s]+(?:transfer|[uü]bertragung|assignment|ownership)|nutzungsrechte|urheberrecht(?:s[uü]bertragung)?|copyright\s+(?:ownership|transfer)|work\s+made\s+for\s+hire|usage\s+license|cession\s+des\s+droits)\b/i,
+        ],
         valueExtractor: (m) => m.trim(),
       },
       {
@@ -956,8 +962,12 @@ export const DOMAIN_CONFIGS: DomainConfig[] = [
         questionCluster: 'revisions_terms',
         questionTemplate: 'Does 2 rounds of edit revisions (timestamps consolidated once per round) fit your review?',
         whyItMatters: 'Full re-renders after late script changes multiply editing time.',
-        patterns: [/\b(\d{1,2})\s*(?:rounds?\s+of\s+)?revisions?\b/i],
-        valueExtractor: (m) => `${extractFirstNumber(m)} revision round(s)`,
+        patterns: [
+          /\b(?:(?:max(?:imum)?|up\s+to)\s+)?(\d{1,2})\s+(?:consolidated\s+)?(?:rounds?|rondes?|rondas?|rodadas?)\s+(?:of|de)\s+(?:revis(?:i(?:ons?|ones?|onen)?|[oõ]es)|r[eé]visions?|refinements?|edits?|feedback)\b/i,
+          /\b(?:(?:max(?:imum)?|up\s+to)\s+)?(\d{1,2})\s+(?:(?:[A-Za-zÀ-ÿ&/-]+\s+){0,4})?(?:revis(?:i(?:ons?|ones?|onen)?|[oõ]es)(?:\s+rounds?)?|r[eé]visions?|refinement\s+rounds?|korrekturschleifen?|korrekturrunden?|[aä]nderungsrunden?|iterations?|feedback\s+rounds?)\b/i,
+          /\b(?:(?:max(?:imum)?|up\s+to)\s+)?(one|two|three|four|five|zwei|drei|vier|deux|trois|dos|tres|dois)\s+(?:(?:[A-Za-zÀ-ÿ&/-]+\s+){0,4})?(?:revis(?:i(?:ons?|ones?|onen)?|[oõ]es)(?:\s+rounds?)?|r[eé]visions?|refinement\s+rounds?|korrekturschleifen?|korrekturrunden?|[aä]nderungsrunden?|iterations?|feedback\s+rounds?)\b/i,
+        ],
+        valueExtractor: (m) => `${parseCountToken(m)} revision round(s)`,
       },
       {
         key: 'location_travel',

@@ -542,4 +542,29 @@ describe('Multilingual Romanized Cues, Typos, and SOV Trailing Negation', () => 
     expect(res.items.find((i) => i.fieldKey === 'credentials_security')?.status).toBe('confirmed');
     expect(res.items.find((i) => i.fieldKey === 'human_override')?.status).toBe('confirmed');
   });
+
+  it('avoids false same-day March 2 vs 2. März 2027 conflicts and parses UI/UX & Brand German terms', () => {
+    const brandText = [
+      'Need a UI/UX & Brand package in Figma with brand guidelines for a 12-screen app.',
+      'Includes 3 structured concept & refinement rounds and full IP-Übertragung upon final payment.',
+      'Project budget is €8,500 total (optional retainer EUR 500/month separately).',
+      '6. Januar kickoff call. Client will send logo assets by Jan 11 and photos by Jan 15.',
+      'Final brand kit handover deadline is March 2, 2027 (spätestens 2. März 2027).',
+    ].join('\n');
+
+    const res = assertAllQuotesExact(brandText);
+    expect(res.domain).toBe('design');
+    expect(res.items.some((i) => i.smellCategory === 'timeline_conflict')).toBe(false);
+    expect(res.questions.some((q) => q.reason === 'Conflicting dates')).toBe(false);
+    const timelineItems = res.items.filter((i) => i.fieldKey === 'timeline');
+    expect(timelineItems).toHaveLength(1);
+    expect(timelineItems[0].status).toBe('confirmed');
+    expect(timelineItems[0].normalizedValue).toBe('2 Mar 2027');
+    expect(res.items.find((i) => i.fieldKey === 'budget')?.normalizedValue).toBe('€8,500');
+    expect(res.items.find((i) => i.fieldKey === 'screen_asset_count')?.status).toBe('confirmed');
+    expect(res.items.find((i) => i.fieldKey === 'revision_rounds')?.normalizedValue).toBe(
+      '3 revision round(s)',
+    );
+    expect(res.items.find((i) => i.fieldKey === 'ip_ownership')?.status).toBe('confirmed');
+  });
 });

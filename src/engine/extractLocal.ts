@@ -412,11 +412,11 @@ function classifyDateMention(
   const localCtx = clause.text.slice(subStart, subEnd).toLowerCase();
   const low = clause.text.toLowerCase();
   const hasMeetingCue =
-    /\b(?:kick[- ]?off|call|meeting|sync|standup|check[- ]?in|demo\s+call|intro\s+call|discovery\s+call|press(?:\s+release|\s+embargo)?|interview|webinar|workshop|gespr[aä]ch|termin|r[eé]union|llamada|reuni[oó]n)\b/.test(
+    /\b(?:kick[- ]?off|auftakt|call|meeting|sync|standup|check[- ]?in|demo\s+call|intro\s+call|discovery\s+call|press(?:\s+release|\s+embargo)?|interview|webinar|workshop|gespr[aä]ch|termin|r[eé]union|llamada|reuni[oó]n)\b/.test(
       localCtx,
     );
   const hasDirectLaunchCue =
-    /\b(?:launch|go[- ]?live|mvp|deadline|sp[aä]testens|livraison|lanzamiento|lan[çc]amento|hard\s+launch|target\s+date|final\s+delivery)\b/.test(
+    /\b(?:launch|go[- ]?live|mvp|deadline|sp[aä]testens|livraison|lanzamiento|lan[çc]amento|hard\s+launch|target\s+date|final\s+(?:handover|delivery|files|pack|kit|design)|handoff|abgabe|fertigstellung|due\s+date)\b/.test(
       localCtx,
     );
   const hasLaunchCue =
@@ -679,7 +679,7 @@ function findDateClashesAndSchedules(
       const monthIdx = EURO_MONTH_MAP[em[2].toLowerCase()];
       const year = Number(em[3]);
       if (day < 1 || day > 31 || monthIdx === undefined) continue;
-      const d = new Date(year, monthIdx, day);
+      const d = new Date(year, monthIdx, day, 12, 0, 0);
       if (Number.isNaN(d.getTime())) continue;
       const clause = getClauseWindow(text, start, end);
       const label = classifyDateMention(text, start, end, clause);
@@ -730,7 +730,7 @@ function findDateClashesAndSchedules(
 
   for (const ld of launchDates) {
     for (const ad of assetDates) {
-      if (ld.date.getTime() < ad.date.getTime()) {
+      if (formatIsoDate(ld.date) < formatIsoDate(ad.date)) {
         foundConflict = true;
         pushTimelineItem({
           status: 'unclear',
