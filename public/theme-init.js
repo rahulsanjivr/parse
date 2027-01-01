@@ -10,7 +10,7 @@
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', dark ? '#181816' : '#F7F7F5');
+      meta.setAttribute('content', dark ? '#131312' : '#F9F8F6');
     }
   } catch (_err) {
     // Ignore storage access errors in restricted private contexts.

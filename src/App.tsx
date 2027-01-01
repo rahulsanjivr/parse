@@ -1,33 +1,53 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ClientQuestionsPanel } from './components/ClientQuestionsPanel';
-import { DeliverablesChecklist } from './components/DeliverablesChecklist';
-import { EditableBriefPanel } from './components/EditableBriefPanel';
-import { GuideDrawer } from './components/GuideDrawer';
-import { NaiveComparisonView } from './components/NaiveComparisonView';
-import { PiiConsentDialog } from './components/PiiConsentDialog';
-import { ReviewCardsPane } from './components/ReviewCardsPane';
-import { RiskMeterBar } from './components/RiskMeterBar';
+import { AuditList } from './components/AuditList';
+import { BriefSheet } from './components/BriefSheet';
+import { DiffView } from './components/DiffView';
+import { HelpDialog } from './components/HelpDialog';
+import {
+  ArrowRightIcon,
+  AuditIcon,
+  BriefIcon,
+  QueriesIcon,
+  SourceIcon,
+} from './components/Icons';
+import { PrivacyDialog } from './components/PrivacyDialog';
+import { QueriesPane } from './components/QueriesPane';
+import { ReadinessBar } from './components/ReadinessBar';
 import { SourcePane } from './components/SourcePane';
+import { TasksList } from './components/TasksList';
 import { TopBar } from './components/TopBar';
 import { analyzeRequest, buildDerivedState } from './engine/analyze';
 import { runCloudPass } from './engine/cloudPass';
+import { mergeGlossaryEntries, parseGlossaryInput } from './engine/customGlossary';
 import {
+  formatFullBriefJson,
   formatFullBriefMarkdown,
   formatFullBriefWhatsApp,
   formatQuestionsMarkdown,
   formatQuestionsWhatsApp,
 } from './engine/exporters';
+import { ensurePosEngineLoaded } from './engine/extractLocal';
 import { redactPii } from './engine/piiRedactor';
 import { buildClientQuestions } from './engine/questionBuilder';
 import { calculateRisk } from './engine/riskMeter';
 import {
   appendConsentRecord,
   clearSavedWorkspace,
+  loadCustomGlossary,
   loadSavedWorkspace,
+  saveCustomGlossary,
   saveWorkspace,
   useTheme,
 } from './hooks/usePersistedWorkspace';
-import { DomainId, ExtractedItem, RequirementStatus, ReviewResult } from './types/brief';
+import {
+  BaselineClaim,
+  CustomTermEntry,
+  CustomTermKind,
+  DomainId,
+  ExtractedItem,
+  RequirementStatus,
+  ReviewResult,
+} from './types/brief';
 
 async function copyTextSafely(text: string): Promise<boolean> {
   try {
@@ -56,6 +76,7 @@ async function copyTextSafely(text: string): Promise<boolean> {
 export default function App() {
   const { dark, toggleTheme } = useTheme();
   const initialSaved = useMemo(() => loadSavedWorkspace(), []);
+  const [customTerms, setCustomTerms] = useState<CustomTermEntry[]>(() => loadCustomGlossary());
 
   const [draftText, setDraftText] = useState<string>(initialSaved.rawInput);
   const [domainOverride, setDomainOverride] = useState<DomainId | null>(initialSaved.domainOverride);
@@ -63,12 +84,14 @@ export default function App() {
     initialSaved.rawInput.trim()
       ? analyzeRequest(initialSaved.rawInput, {
           overrideDomain: initialSaved.domainOverride ?? undefined,
+          customTerms: loadCustomGlossary(),
         })
       : null,
   );
   const [isEditingSource, setIsEditingSource] = useState<boolean>(!initialSaved.rawInput.trim());
   const [validationError, setValidationError] = useState<string | null>(null);
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
+  const [activeRightTab, setActiveRightTab] = useState<'audit' | 'brief' | 'questions'>('audit');
   const [viewMode, setViewMode] = useState<'strict' | 'compare'>('strict');
   const [cloudOpen, setCloudOpen] = useState(false);
   const [cloudLoading, setCloudLoading] = useState(false);
@@ -76,8 +99,33 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
 
   const auditContainerRef = useRef<HTMLPreElement | null>(null);
+  const rightScrollRef = useRef<HTMLDivElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(() => {
+        void ensurePosEngineLoaded();
+      }, { timeout: 2000 });
+      return () => {
+        if (typeof win.cancelIdleCallback === 'function') win.cancelIdleCallback(idleId);
+      };
+    }
+    const timerId = window.setTimeout(() => {
+      void ensurePosEngineLoaded();
+    }, 600);
+    return () => window.clearTimeout(timerId);
+  }, []);
+
+  const selectRightTab = useCallback((tab: 'audit' | 'brief' | 'questions') => {
+    setActiveRightTab(tab);
+    rightScrollRef.current?.scrollTo({ top: 0 });
+  }, []);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -93,45 +141,94 @@ export default function App() {
   }, []);
 
   const runAnalysis = useCallback(
-    (text: string, override?: DomainId | null) => {
+    (text: string, override?: DomainId | null, termsOverride?: CustomTermEntry[]) => {
       const trimmed = text.trim();
       if (!trimmed) {
-        setValidationError('Paste a client request first, or pick one of the sample messages below.');
+        setValidationError('Paste source text or pick a sample.');
         return;
       }
       setValidationError(null);
       const nextOverride = override === undefined ? null : override;
       const result = analyzeRequest(text, {
         overrideDomain: nextOverride ?? undefined,
+        customTerms: termsOverride ?? customTerms,
       });
       setDomainOverride(nextOverride);
       setReview(result);
       setDraftText(text);
       setIsEditingSource(false);
       setActiveItemId(null);
+      setActiveRightTab('audit');
       setViewMode('strict');
       saveWorkspace({ rawInput: text, domainOverride: nextOverride });
     },
-    [],
+    [customTerms],
   );
 
-  const handleLoadSample = useCallback(
-    (sampleText: string) => {
-      runAnalysis(sampleText, null);
+  const handleInsertExample = useCallback((sampleText: string) => {
+    abortRef.current?.abort();
+    setReview(null);
+    setDraftText(sampleText);
+    setDomainOverride(null);
+    setValidationError(null);
+    setActiveItemId(null);
+    setActiveRightTab('audit');
+    setViewMode('strict');
+    setIsEditingSource(true);
+    saveWorkspace({ rawInput: sampleText, domainOverride: null });
+  }, []);
+
+  const handleAddCustomTerms = useCallback(
+    (raw: string, kind: CustomTermKind, fieldKey?: string) => {
+      const parsed = parseGlossaryInput(raw, kind, fieldKey);
+      if (parsed.length === 0) return;
+      const next = mergeGlossaryEntries(customTerms, parsed);
+      setCustomTerms(next);
+      saveCustomGlossary(next);
+      showToast(`Saved ${parsed.length} term${parsed.length === 1 ? '' : 's'}`);
+      if (review) {
+        setReview(
+          analyzeRequest(review.rawInput, {
+            overrideDomain: domainOverride ?? undefined,
+            customTerms: next,
+          }),
+        );
+      }
     },
-    [runAnalysis],
+    [customTerms, domainOverride, review, showToast],
+  );
+
+  const handleRemoveCustomTerm = useCallback(
+    (id: string) => {
+      const next = customTerms.filter((t) => t.id !== id);
+      setCustomTerms(next);
+      saveCustomGlossary(next);
+      if (review) {
+        setReview(
+          analyzeRequest(review.rawInput, {
+            overrideDomain: domainOverride ?? undefined,
+            customTerms: next,
+          }),
+        );
+      }
+    },
+    [customTerms, domainOverride, review],
   );
 
   const handleDomainChange = useCallback(
     (nextDomain: DomainId) => {
       if (!review) return;
-      const next = analyzeRequest(review.rawInput, { overrideDomain: nextDomain });
+      const next = analyzeRequest(review.rawInput, {
+        overrideDomain: nextDomain,
+        customTerms,
+      });
       setDomainOverride(nextDomain);
       setReview(next);
       setActiveItemId(null);
+      setActiveRightTab('audit');
       saveWorkspace({ rawInput: review.rawInput, domainOverride: nextDomain });
     },
-    [review],
+    [review, customTerms],
   );
 
   const handleOverrideStatus = useCallback((itemId: string, nextStatus: RequirementStatus) => {
@@ -159,21 +256,143 @@ export default function App() {
     });
   }, []);
 
+  const handleEditAuditItem = useCallback((itemId: string, value: string) => {
+    setReview((prev) => {
+      if (!prev) return prev;
+      const target = prev.items.find((it) => it.id === itemId);
+      if (!target) return prev;
+      const isCanonicalField = prev.briefFields.some((f) => f.fieldKey === target.fieldKey);
+      const trimmed = value.trim();
+      const isTbcEdit = !trimmed || /^to be confirmed\b/i.test(trimmed) || /^tbc$/i.test(trimmed);
+      let nextStatus: RequirementStatus = target.status;
+      let nextManualOverride = target.manualOverride;
+      if (isCanonicalField && !isTbcEdit && (target.status === 'missing' || target.status === 'unclear')) {
+        nextStatus = 'confirmed';
+        nextManualOverride = 'confirmed';
+      } else if (isCanonicalField && isTbcEdit && target.status !== 'missing') {
+        nextStatus = 'unclear';
+        nextManualOverride = 'unclear';
+      }
+      const items = prev.items.map((it) =>
+        it.id === itemId
+          ? {
+              ...it,
+              normalizedValue: isCanonicalField ? (isTbcEdit ? it.normalizedValue : trimmed) : value,
+              status: nextStatus,
+              editedByUser: true,
+              manualOverride: nextManualOverride,
+            }
+          : it,
+      );
+      const { briefFields: freshFields, deliverables: freshDeliverables } = buildDerivedState(
+        prev.domain,
+        items,
+      );
+      const editedMap = new Map(
+        prev.briefFields
+          .filter((f) => f.editedByUser && f.fieldKey !== target.fieldKey)
+          .map((f) => [f.id, f]),
+      );
+      const briefFields = freshFields.map((f) =>
+        f.fieldKey === target.fieldKey
+          ? isCanonicalField
+            ? {
+                ...f,
+                value: isTbcEdit ? '' : trimmed,
+                isTbc: isTbcEdit,
+                status: nextStatus,
+                editedByUser: true,
+              }
+            : { ...f, editedByUser: true }
+          : editedMap.get(f.id) ?? f,
+      );
+      const checkedMap = new Map(prev.deliverables.map((d) => [d.id, d.checked]));
+      const userAdded = prev.deliverables.filter((d) => d.userAdded);
+      const deliverables = [
+        ...freshDeliverables.map((d) =>
+          checkedMap.has(d.id) ? { ...d, checked: checkedMap.get(d.id)! } : d,
+        ),
+        ...userAdded,
+      ];
+      const risk = calculateRisk(prev.domain, items);
+      const { questions: freshQuestions, deferredExclusionsCount } = buildClientQuestions(
+        prev.domain,
+        items,
+        prev.auditLog.dateClashes,
+      );
+      const editedQMap = new Map(prev.questions.filter((q) => q.editedByUser).map((q) => [q.id, q]));
+      const questions = freshQuestions.map((q) => editedQMap.get(q.id) ?? q);
+      return {
+        ...prev,
+        items,
+        briefFields,
+        deliverables,
+        risk,
+        questions,
+        deferredExclusionsCount,
+      };
+    });
+  }, []);
+
   const handleUpdateBriefField = useCallback((fieldId: string, value: string, isTbc: boolean) => {
     setReview((prev) => {
       if (!prev) return prev;
+      const targetField = prev.briefFields.find((f) => f.id === fieldId);
+      if (!targetField) return prev;
+      const nextStatus: RequirementStatus = isTbc ? 'unclear' : 'confirmed';
       const briefFields = prev.briefFields.map((f) =>
         f.id === fieldId
           ? {
               ...f,
               value: isTbc ? '' : value,
               isTbc,
-              status: isTbc ? ('unclear' as const) : ('confirmed' as const),
+              status: nextStatus,
               editedByUser: true,
             }
           : f,
       );
-      return { ...prev, briefFields };
+      let synced = false;
+      const items = prev.items.map((it) => {
+        if (synced) return it;
+        const matches = targetField.linkedItemId
+          ? it.id === targetField.linkedItemId
+          : it.fieldKey === targetField.fieldKey;
+        if (!matches) return it;
+        synced = true;
+        return {
+          ...it,
+          normalizedValue: isTbc ? targetField.tbcText : value,
+          status: nextStatus,
+          manualOverride: nextStatus,
+          editedByUser: true,
+        };
+      });
+      const { deliverables: freshDeliverables } = buildDerivedState(prev.domain, items);
+      const checkedMap = new Map(prev.deliverables.map((d) => [d.id, d.checked]));
+      const userAdded = prev.deliverables.filter((d) => d.userAdded);
+      const deliverables = [
+        ...freshDeliverables.map((d) =>
+          checkedMap.has(d.id) ? { ...d, checked: checkedMap.get(d.id)! } : d,
+        ),
+        ...userAdded,
+      ];
+      const risk = calculateRisk(prev.domain, items);
+      const { questions: freshQuestions, deferredExclusionsCount } = buildClientQuestions(
+        prev.domain,
+        items,
+        prev.auditLog.dateClashes,
+      );
+      const editedQMap = new Map(prev.questions.filter((q) => q.editedByUser).map((q) => [q.id, q]));
+      const questions = freshQuestions.map((q) => editedQMap.get(q.id) ?? q);
+      return {
+        ...prev,
+        items,
+        briefFields,
+        deliverables,
+        risk,
+        questions,
+        deferredExclusionsCount,
+      };
     });
   }, []);
 
@@ -232,16 +451,22 @@ export default function App() {
 
   const handleSelectFromSource = useCallback((itemId: string) => {
     setActiveItemId(itemId);
-    const el = document.getElementById(`card-${itemId}`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    setActiveRightTab('audit');
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const el = document.getElementById(`card-${itemId}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    });
   }, []);
 
   const handleSelectFromCard = useCallback((item: ExtractedItem) => {
     setActiveItemId(item.id);
     const container = auditContainerRef.current;
     if (!container || item.startOffset === null || item.endOffset === null) return;
+    const scrollHost = container.closest('.pane-left') as HTMLElement | null;
     const textNode = container.firstChild;
     if (textNode && textNode.nodeType === Node.TEXT_NODE) {
       const len = textNode.textContent?.length ?? 0;
@@ -251,7 +476,15 @@ export default function App() {
           range.setStart(textNode, item.startOffset);
           range.setEnd(textNode, item.endOffset);
           const rect = range.getBoundingClientRect();
-          if (rect.top < 72 || rect.bottom > window.innerHeight - 40) {
+          if (scrollHost && scrollHost.scrollHeight > scrollHost.clientHeight + 2) {
+            const hostRect = scrollHost.getBoundingClientRect();
+            if (rect.top < hostRect.top + 24 || rect.bottom > hostRect.bottom - 24) {
+              scrollHost.scrollBy({
+                top: rect.top - hostRect.top - hostRect.height * 0.3,
+                behavior: 'smooth',
+              });
+            }
+          } else if (rect.top < 72 || rect.bottom > window.innerHeight - 40) {
             window.scrollBy({
               top: rect.top - window.innerHeight * 0.32,
               behavior: 'smooth',
@@ -300,10 +533,31 @@ export default function App() {
       const existingQuotes = new Set(
         prev.items.map((i) => `${i.fieldKey}:${(i.verbatimQuote ?? '').toLowerCase()}`),
       );
-      const mergedCloudItems = cloud.verifiedItems.filter(
-        (ci) => !existingQuotes.has(`${ci.fieldKey}:${(ci.verbatimQuote ?? '').toLowerCase()}`),
+      const existingSpans = prev.items.filter(
+        (i): i is ExtractedItem & { startOffset: number; endOffset: number } =>
+          i.startOffset !== null && i.endOffset !== null,
       );
-      const nextItems = [...prev.items, ...mergedCloudItems];
+      const mergedCloudItems = cloud.verifiedItems.filter((ci) => {
+        if (existingQuotes.has(`${ci.fieldKey}:${(ci.verbatimQuote ?? '').toLowerCase()}`)) {
+          return false;
+        }
+        if (ci.startOffset !== null && ci.endOffset !== null) {
+          const overlaps = existingSpans.some(
+            (es) => ci.startOffset! < es.endOffset && ci.endOffset! > es.startOffset,
+          );
+          if (overlaps) return false;
+        }
+        return true;
+      });
+      const upgradedFieldKeys = new Set(
+        mergedCloudItems
+          .filter((ci) => ci.status === 'confirmed' || ci.status === 'unclear')
+          .map((ci) => ci.fieldKey),
+      );
+      const retainedLocalItems = prev.items.filter(
+        (li) => !(li.status === 'missing' && upgradedFieldKeys.has(li.fieldKey)),
+      );
+      const nextItems = [...retainedLocalItems, ...mergedCloudItems];
       const { briefFields: freshFields, deliverables: freshDeliverables } = buildDerivedState(
         prev.domain,
         nextItems,
@@ -338,14 +592,23 @@ export default function App() {
         verifiedQuotes: nextItems.filter((i) => i.verbatimQuote !== null).length,
         rejectedClaims: [...prev.auditLog.rejectedClaims, ...cloud.rejectedClaims],
       };
-      const nextNaive = cloud.naiveClaims
-        ? {
-            source: 'cloud_llm' as const,
-            summary: `Zero-shot cloud response returned ${cloud.naiveClaims.filter((c) => c.invented).length} ungrounded claim(s).`,
-            claims: cloud.naiveClaims,
-            inventionCount: cloud.naiveClaims.filter((c) => c.invented).length,
-          }
-        : prev.naiveBaseline;
+      const cloudCompat = cloud as {
+        baselineClaims?: BaselineClaim[] | null;
+        naiveClaims?: BaselineClaim[] | null;
+      };
+      const cloudBaselineClaims: BaselineClaim[] | null =
+        cloudCompat.baselineClaims ?? cloudCompat.naiveClaims ?? null;
+      const nextBaseline = cloudBaselineClaims
+        ? (() => {
+            const invented = cloudBaselineClaims.filter((c) => c.invented).length;
+            return {
+              source: 'cloud_llm' as const,
+              summary: `Standard unverified response returned ${invented} ungrounded claim${invented === 1 ? '' : 's'}.`,
+              claims: cloudBaselineClaims,
+              inventionCount: invented,
+            };
+          })()
+        : prev.baselineDiff;
       return {
         ...prev,
         items: nextItems,
@@ -355,7 +618,7 @@ export default function App() {
         deferredExclusionsCount,
         risk: calculateRisk(prev.domain, nextItems),
         auditLog: nextAudit,
-        naiveBaseline: nextNaive,
+        baselineDiff: nextBaseline,
       };
     });
 
@@ -370,6 +633,7 @@ export default function App() {
     setIsEditingSource(true);
     setValidationError(null);
     setActiveItemId(null);
+    setActiveRightTab('audit');
     setViewMode('strict');
     clearSavedWorkspace();
   }, []);
@@ -405,8 +669,9 @@ export default function App() {
       />
 
       {review && (
-        <RiskMeterBar
+        <ReadinessBar
           risk={review.risk}
+          items={review.items}
           auditLog={review.auditLog}
           isMixedDomain={review.isMixedDomain}
         />
@@ -422,7 +687,7 @@ export default function App() {
       )}
 
       {review && viewMode === 'compare' ? (
-        <NaiveComparisonView review={review} />
+        <DiffView review={review} />
       ) : (
         <main id="main-content" className="workspace">
           <div className="pane-left">
@@ -440,109 +705,163 @@ export default function App() {
                 saveWorkspace({ rawInput: val, domainOverride });
               }}
               onReviewSubmit={() => runAnalysis(draftText, null)}
-              onLoadSample={handleLoadSample}
+              onInsertExample={handleInsertExample}
               onEditToggle={setIsEditingSource}
               onSelectItem={handleSelectFromSource}
               onClear={handleResetAll}
               auditContainerRef={auditContainerRef}
             />
-
-            {review && (
-              <>
-                <EditableBriefPanel
-                  fields={review.briefFields}
-                  onUpdateField={handleUpdateBriefField}
-                />
-                <DeliverablesChecklist
-                  items={review.deliverables}
-                  onToggle={handleToggleDeliverable}
-                  onAdd={handleAddDeliverable}
-                  onRemove={handleRemoveDeliverable}
-                />
-              </>
-            )}
           </div>
 
-          <div className="pane-right">
+          <div className={`pane-right ${review ? 'pane-right-tabbed' : ''}`}>
             {!review ? (
-              <section className="empty-overview" aria-label="Workspace overview">
-                <h2 className="section-title">What PARSE produces</h2>
-                <ol className="empty-steps">
-                  <li className="empty-step">
-                    <span className="step-num">1.</span>
-                    <span>
-                      <strong>Quote-linked review.</strong> Confirmed facts and unclear wording stay
-                      anchored to exact substrings in the client message. Unstated checklist items are
-                      marked Missing.
-                    </span>
-                  </li>
-                  <li className="empty-step">
-                    <span className="step-num">2.</span>
-                    <span>
-                      <strong>Editable brief and checklist.</strong> Only confirmed details populate
-                      the draft. Unresolved items stay locked as To be confirmed until you enter a
-                      verified answer.
-                    </span>
-                  </li>
-                  <li className="empty-step">
-                    <span className="step-num">3.</span>
-                    <span>
-                      <strong>Client questions.</strong> Up to 7 prioritized, option-framed questions
-                      ready to edit and copy for WhatsApp or Markdown.
-                    </span>
-                  </li>
-                </ol>
-                <span className="card-reason">
-                  Runs locally in your browser across 6 project types (67 checklist checks). No login
-                  or API key required.
-                </span>
+              <section className="empty-dropzone" aria-label="Workspace ready">
+                <h2 className="empty-ready">
+                  <SourceIcon />
+                  Ready
+                </h2>
+                <div className="empty-flow" aria-hidden="true">
+                  <span className="empty-flow-step">
+                    <SourceIcon />
+                    Source
+                  </span>
+                  <ArrowRightIcon />
+                  <span className="empty-flow-step">
+                    <AuditIcon />
+                    Audit
+                  </span>
+                  <ArrowRightIcon />
+                  <span className="empty-flow-step">
+                    <BriefIcon />
+                    Brief
+                  </span>
+                </div>
               </section>
             ) : (
               <>
-                <ClientQuestionsPanel
-                  questions={review.questions}
-                  deferredExclusionsCount={review.deferredExclusionsCount}
-                  onUpdateQuestion={handleUpdateQuestion}
-                  onCopyQuestionsWhatsApp={() =>
-                    handleCopy(formatQuestionsWhatsApp(review.questions), 'WhatsApp questions')
-                  }
-                  onCopyQuestionsMarkdown={() =>
-                    handleCopy(formatQuestionsMarkdown(review.questions), 'Markdown questions')
-                  }
-                  onCopyFullBriefWhatsApp={() =>
-                    handleCopy(
-                      formatFullBriefWhatsApp(
-                        review.domain,
-                        review.briefFields,
-                        review.deliverables,
-                        review.questions,
-                        review.risk.score,
-                        review.risk.bandLabel,
-                      ),
-                      'WhatsApp brief',
-                    )
-                  }
-                  onCopyFullBriefMarkdown={() =>
-                    handleCopy(
-                      formatFullBriefMarkdown(
-                        review.domain,
-                        review.briefFields,
-                        review.deliverables,
-                        review.questions,
-                        review.risk.score,
-                        review.risk.bandLabel,
-                      ),
-                      'Markdown brief',
-                    )
-                  }
-                />
+                <div className="workspace-tabs" role="tablist" aria-label="Review sections">
+                  <button
+                    type="button"
+                    role="tab"
+                    id="tab-audit"
+                    aria-selected={activeRightTab === 'audit'}
+                    aria-controls="panel-audit"
+                    className="workspace-tab"
+                    data-testid="tab-audit"
+                    onClick={() => selectRightTab('audit')}
+                  >
+                    <AuditIcon />
+                    Audit
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    id="tab-brief"
+                    aria-selected={activeRightTab === 'brief'}
+                    aria-controls="panel-brief"
+                    className="workspace-tab"
+                    data-testid="tab-brief"
+                    onClick={() => selectRightTab('brief')}
+                  >
+                    <BriefIcon />
+                    Brief
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    id="tab-questions"
+                    aria-selected={activeRightTab === 'questions'}
+                    aria-controls="panel-questions"
+                    className="workspace-tab"
+                    data-testid="tab-questions"
+                    onClick={() => selectRightTab('questions')}
+                  >
+                    <QueriesIcon />
+                    Queries
+                  </button>
+                </div>
 
-                <ReviewCardsPane
-                  items={review.items}
-                  activeItemId={activeItemId}
-                  onSelectItem={handleSelectFromCard}
-                  onOverrideStatus={handleOverrideStatus}
-                />
+                <div className="pane-right-scroll" ref={rightScrollRef}>
+                  {activeRightTab === 'audit' && (
+                    <div id="panel-audit" role="tabpanel" aria-labelledby="tab-audit">
+                      <AuditList
+                        items={review.items}
+                        activeItemId={activeItemId}
+                        customTerms={customTerms}
+                        onSelectItem={handleSelectFromCard}
+                        onOverrideStatus={handleOverrideStatus}
+                        onEditItem={handleEditAuditItem}
+                        onAddCustomTerms={handleAddCustomTerms}
+                        onRemoveCustomTerm={handleRemoveCustomTerm}
+                      />
+                    </div>
+                  )}
+
+                  {activeRightTab === 'brief' && (
+                    <div
+                      id="panel-brief"
+                      role="tabpanel"
+                      aria-labelledby="tab-brief"
+                      className="tab-panel-stack"
+                    >
+                      <BriefSheet
+                        fields={review.briefFields}
+                        onUpdateField={handleUpdateBriefField}
+                      />
+                      <TasksList
+                        items={review.deliverables}
+                        onToggle={handleToggleDeliverable}
+                        onAdd={handleAddDeliverable}
+                        onRemove={handleRemoveDeliverable}
+                      />
+                    </div>
+                  )}
+
+                  {activeRightTab === 'questions' && (
+                    <div id="panel-questions" role="tabpanel" aria-labelledby="tab-questions">
+                      <QueriesPane
+                        questions={review.questions}
+                        deferredExclusionsCount={review.deferredExclusionsCount}
+                        onUpdateQuestion={handleUpdateQuestion}
+                        onCopyQuestionsWhatsApp={() =>
+                          handleCopy(formatQuestionsWhatsApp(review.questions), 'WhatsApp questions')
+                        }
+                        onCopyQuestionsMarkdown={() =>
+                          handleCopy(formatQuestionsMarkdown(review.questions), 'Markdown questions')
+                        }
+                        onCopyFullBriefWhatsApp={() =>
+                          handleCopy(
+                            formatFullBriefWhatsApp(
+                              review.domain,
+                              review.briefFields,
+                              review.deliverables,
+                              review.questions,
+                              review.risk.score,
+                              review.risk.bandLabel,
+                            ),
+                            'WhatsApp brief',
+                          )
+                        }
+                        onCopyFullBriefMarkdown={() =>
+                          handleCopy(
+                            formatFullBriefMarkdown(
+                              review.domain,
+                              review.briefFields,
+                              review.deliverables,
+                              review.questions,
+                              review.risk.score,
+                              review.risk.bandLabel,
+                            ),
+                            'Markdown brief',
+                          )
+                        }
+                        onCopyFullBriefJson={() =>
+                          handleCopy(formatFullBriefJson(review), 'JSON brief')
+                        }
+                      />
+                    </div>
+                  )}
+                </div>
               </>
             )}
           </div>
@@ -562,14 +881,14 @@ export default function App() {
         </span>
       </footer>
 
-      <PiiConsentDialog
+      <PrivacyDialog
         open={cloudOpen}
         redaction={redaction}
         onClose={() => setCloudOpen(false)}
         onConfirmSend={handleConfirmCloudSend}
       />
 
-      <GuideDrawer open={guideOpen} onClose={() => setGuideOpen(false)} />
+      <HelpDialog open={guideOpen} onClose={() => setGuideOpen(false)} />
 
       <div className="toast-region" role="status" aria-live="polite" aria-atomic="true">
         {toast && <div className="toast-msg">{toast}</div>}

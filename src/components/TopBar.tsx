@@ -1,6 +1,6 @@
 import { DOMAIN_CONFIGS } from '../data/checklists';
 import { DomainId } from '../types/brief';
-import { MoonIcon, SunIcon } from './Icons';
+import { CloudLockIcon, DiffIcon, HelpIcon, MoonIcon, ShieldIcon, SunIcon } from './Icons';
 
 interface TopBarProps {
   hasReview: boolean;
@@ -51,7 +51,7 @@ export function TopBar({
 
         {hasReview && (
           <label className="domain-select-wrap" htmlFor="domain-selector">
-            <span>Project type</span>
+            <span className="sr-only">Project type</span>
             <select
               id="domain-selector"
               name="domain"
@@ -77,18 +77,22 @@ export function TopBar({
               <button
                 type="button"
                 className="mode-btn"
+                title="Verified review workspace"
                 aria-pressed={viewMode === 'strict'}
                 onClick={() => onViewModeChange('strict')}
               >
-                Strict Review
+                <ShieldIcon />
+                Review
               </button>
               <button
                 type="button"
                 className="mode-btn"
+                title="Compare baseline vs verified brief"
                 aria-pressed={viewMode === 'compare'}
                 onClick={() => onViewModeChange('compare')}
               >
-                Typical AI Diff
+                <DiffIcon />
+                Diff
               </button>
             </div>
 
@@ -98,13 +102,15 @@ export function TopBar({
               onClick={onOpenCloud}
               disabled={cloudLoading}
             >
-              {cloudLoading ? 'Checking…' : 'Cloud Check'}
+              <CloudLockIcon />
+              {cloudLoading ? 'Wait…' : 'Verify'}
             </button>
           </>
         )}
 
         <button type="button" className="btn btn-quiet" onClick={onOpenGuide}>
-          Guide
+          <HelpIcon />
+          Help
         </button>
 
         <button

@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { BriefField } from '../types/brief';
+import { BriefIcon, QuestionIcon } from './Icons';
 
-interface EditableBriefPanelProps {
+interface BriefSheetProps {
   fields: BriefField[];
   onUpdateField: (fieldId: string, value: string, isTbc: boolean) => void;
 }
 
-export function EditableBriefPanel({ fields, onUpdateField }: EditableBriefPanelProps) {
+export function BriefSheet({ fields, onUpdateField }: BriefSheetProps) {
   const [editingTbcId, setEditingTbcId] = useState<string | null>(null);
   const [draftVal, setDraftVal] = useState('');
   const [guardedId, setGuardedId] = useState<string | null>(null);
@@ -20,9 +21,9 @@ export function EditableBriefPanel({ fields, onUpdateField }: EditableBriefPanel
     <section className="section-block" aria-labelledby="brief-heading">
       <div className="section-head">
         <h2 className="section-title" id="brief-heading">
-          Editable Brief
+          <BriefIcon />
+          Brief
         </h2>
-        <span className="card-meta">Confirmed values only</span>
       </div>
 
       <table className="brief-table">
@@ -38,7 +39,8 @@ export function EditableBriefPanel({ fields, onUpdateField }: EditableBriefPanel
             return (
               <tr key={field.id} className="brief-row">
                 <th scope="row" className="brief-cell-label">
-                  {field.label}
+                  <span>{field.label}</span>
+                  {field.editedByUser && <span className="edited-badge">Edited</span>}
                 </th>
                 <td className="brief-cell-value">
                   {field.isTbc && !isEditingTbc ? (
@@ -57,7 +59,8 @@ export function EditableBriefPanel({ fields, onUpdateField }: EditableBriefPanel
                       }}
                       aria-label={`${field.label}: To be confirmed. Click to enter a confirmed value.`}
                     >
-                      To be confirmed
+                      <QuestionIcon />
+                      <span>To be confirmed</span>
                     </button>
                   ) : field.isTbc && isEditingTbc ? (
                     <div className="brief-input-row">
@@ -70,7 +73,7 @@ export function EditableBriefPanel({ fields, onUpdateField }: EditableBriefPanel
                         className="brief-input"
                         value={draftVal}
                         onChange={(e) => setDraftVal(e.target.value)}
-                        placeholder={`Enter confirmed ${field.label.toLowerCase()}…`}
+                        placeholder={`Confirmed ${field.label.toLowerCase()}…`}
                         autoFocus
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') {

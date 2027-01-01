@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { CloseIcon } from './Icons';
 
-interface GuideDrawerProps {
+interface HelpDialogProps {
   open: boolean;
   onClose: () => void;
 }
 
-export function GuideDrawer({ open, onClose }: GuideDrawerProps) {
+export function HelpDialog({ open, onClose }: HelpDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -25,9 +25,9 @@ export function GuideDrawer({ open, onClose }: GuideDrawerProps) {
     >
       <div className="modal-header">
         <h2 className="modal-title" id="guide-title">
-          How PARSE Works
+          Help
         </h2>
-        <button type="button" className="icon-btn" onClick={onClose} aria-label="Close guide">
+        <button type="button" className="icon-btn" onClick={onClose} aria-label="Close help">
           <CloseIcon />
         </button>
       </div>
@@ -36,31 +36,31 @@ export function GuideDrawer({ open, onClose }: GuideDrawerProps) {
         <tbody>
           <tr>
             <td><strong>Confirmed</strong></td>
-            <td>Explicit fact linked to an exact UTF-16 substring in the client message.</td>
+            <td>Exact UTF-16 substring quote from the source text.</td>
           </tr>
           <tr>
             <td><strong>Unclear</strong></td>
-            <td>Vague phrasing, Hinglish cue, date clash, conflict, or deferred decision.</td>
+            <td>Vague wording, Hinglish cue, date clash, conflict, or deferred decision.</td>
           </tr>
           <tr>
             <td><strong>Missing</strong></td>
-            <td>Standard checklist decision absent from the message. Locked as To be confirmed.</td>
+            <td>Unstated checklist field, locked as To be confirmed.</td>
           </tr>
           <tr>
-            <td><strong>2-way sync</strong></td>
-            <td>Click an underlined phrase on the left or a card on the right to cross-highlight.</td>
+            <td><strong>Sync</strong></td>
+            <td>Click an underlined span or audit item to highlight both panes.</td>
           </tr>
           <tr>
-            <td><strong>Keyboard</strong></td>
-            <td>Press Ctrl/Cmd + Enter inside the input box to review. Escape closes dialogs.</td>
+            <td><strong>Keys</strong></td>
+            <td>Ctrl/Cmd + Enter runs review. Escape closes dialogs.</td>
           </tr>
           <tr>
             <td><strong>Privacy</strong></td>
-            <td>Local drafts auto-save in browser storage only. Optional cloud checks redact PII first.</td>
+            <td>Drafts stay in browser storage. Edge verification redacts PII first.</td>
           </tr>
           <tr>
             <td><strong>Boundary</strong></td>
-            <td>Drafting and clarification aid only. Generated briefs are not legal advice or contracts.</td>
+            <td>Drafting and clarification aid only, not legal advice or contracts.</td>
           </tr>
         </tbody>
       </table>

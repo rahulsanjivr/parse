@@ -1,15 +1,19 @@
 import { useState } from 'react';
-import { AuditLog, RiskBreakdown } from '../types/brief';
+import { AuditLog, ExtractedItem, RiskBreakdown } from '../types/brief';
 
-interface RiskMeterBarProps {
+interface ReadinessBarProps {
   risk: RiskBreakdown;
+  items: ExtractedItem[];
   auditLog: AuditLog;
   isMixedDomain: boolean;
 }
 
-export function RiskMeterBar({ risk, auditLog, isMixedDomain }: RiskMeterBarProps) {
+export function ReadinessBar({ risk, items, auditLog, isMixedDomain }: ReadinessBarProps) {
   const [showFormula, setShowFormula] = useState(false);
-  const fillWidth = Math.max(0, Math.min(148, Math.round((risk.score / 100) * 148)));
+  const fillWidth = Math.max(0, Math.min(132, Math.round((risk.score / 100) * 132)));
+  const confirmedCount = items.filter((i) => i.status === 'confirmed').length;
+  const unclearCount = items.filter((i) => i.status === 'unclear').length;
+  const missingCount = items.filter((i) => i.status === 'missing').length;
 
   return (
     <section className="status-bar" aria-label="Scope readiness summary">
@@ -25,25 +29,25 @@ export function RiskMeterBar({ risk, auditLog, isMixedDomain }: RiskMeterBarProp
 
         <svg
           className="risk-meter-svg"
-          viewBox="0 0 148 8"
+          viewBox="0 0 132 6"
           role="img"
           aria-label={`Scope readiness index ${risk.score} out of 100, ${risk.bandLabel}`}
         >
-          <rect className="risk-track" x="0" y="0" width="148" height="8" rx="2" />
+          <rect className="risk-track" x="0" y="0" width="132" height="6" rx="2" />
           <rect
             className={`risk-fill-${risk.band}`}
             x="0"
             y="0"
             width={fillWidth}
-            height="8"
+            height="6"
             rx="2"
           />
         </svg>
 
         <div className="risk-metrics">
-          <span className="metric-chip">{risk.confirmedCount} Confirmed</span>
-          <span className="metric-chip">{risk.unclearCount} Unclear fields</span>
-          <span className="metric-chip">{risk.missingCount} Missing</span>
+          <span className="metric-chip">{confirmedCount} Confirmed</span>
+          <span className="metric-chip">{unclearCount} Unclear</span>
+          <span className="metric-chip">{missingCount} Missing</span>
           {auditLog.rejectedClaims.length > 0 && (
             <span className="metric-chip">{auditLog.rejectedClaims.length} Rejected</span>
           )}
@@ -53,29 +57,27 @@ export function RiskMeterBar({ risk, auditLog, isMixedDomain }: RiskMeterBarProp
             aria-expanded={showFormula}
             onClick={() => setShowFormula((v) => !v)}
           >
-            {showFormula ? 'Hide formula' : 'Formula'}
+            {showFormula ? 'Hide' : 'Formula'}
           </button>
         </div>
       </div>
 
       <div className="status-right">
-        {isMixedDomain && <span>Mixed signals detected</span>}
+        {isMixedDomain && <span>Mixed</span>}
         <span className="pass-indicator">
-          Local {auditLog.localDurationMs.toFixed(1)} ms
           {auditLog.cloudStatus === 'ok' && auditLog.cloudModel
-            ? ` · Cloud ${auditLog.cloudDurationMs ?? 0} ms`
-            : ' · Offline ready'}
+            ? `Cloud ${auditLog.cloudDurationMs ?? 0} ms`
+            : `Local ${auditLog.localDurationMs.toFixed(1)} ms`}
         </span>
       </div>
 
       {showFormula && (
-        <div className="audit-log-box" role="region" aria-label="Readiness score formula">
+        <div className="formula-bar" role="region" aria-label="Readiness score formula">
+          Blocker = 5 pts, High = 3 pts, Medium = 1 pt; Missing = 100%, Unclear = 50%, plus 0.5 pt
+          per extra vague phrase (max 4 pts), scaled to 0–100. Current:{' '}
           <span className="tabular">
-            Readiness index = ({risk.weightedGaps} weighted gaps / {risk.maxWeight} max domain weight) × 100 = {risk.score}.
-          </span>{' '}
-          Weights: Blocker 5, High 3, Medium 1. Multipliers: Missing 1.0, Unclear 0.5, Confirmed 0.0,
-          plus 0.5 per extra vague phrase (capped at 4.0). Structural readiness indicator only, not a
-          financial loss estimate.
+            {risk.weightedGaps} / {risk.maxWeight} ({risk.score}/100).
+          </span>
         </div>
       )}
     </section>

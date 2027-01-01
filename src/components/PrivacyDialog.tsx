@@ -1,21 +1,21 @@
 import { useEffect, useRef } from 'react';
 import { getCloudWorkerUrl } from '../engine/cloudPass';
 import { RedactionResult } from '../types/brief';
-import { CloseIcon } from './Icons';
+import { CloseIcon, CloudUploadIcon, LocalIcon } from './Icons';
 
-interface PiiConsentDialogProps {
+interface PrivacyDialogProps {
   open: boolean;
   redaction: RedactionResult;
   onClose: () => void;
   onConfirmSend: () => void;
 }
 
-export function PiiConsentDialog({
+export function PrivacyDialog({
   open,
   redaction,
   onClose,
   onConfirmSend,
-}: PiiConsentDialogProps) {
+}: PrivacyDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const workerConfigured = Boolean(getCloudWorkerUrl());
 
@@ -35,7 +35,7 @@ export function PiiConsentDialog({
     >
       <div className="modal-header">
         <h2 className="modal-title" id="pii-dialog-title">
-          Optional Cloud Check & PII Redaction Preview
+          Verify
         </h2>
         <button type="button" className="icon-btn" onClick={onClose} aria-label="Close dialog">
           <CloseIcon />
@@ -43,17 +43,16 @@ export function PiiConsentDialog({
       </div>
 
       <p className="card-reason">
-        Local verification runs on your device and sends 0 bytes. Before any optional Cloudflare
-        Workers AI pass runs, detected contact and tax identifiers are replaced locally. Returned
-        quotes must still pass the exact UTF-16 substring gate before appearing as Confirmed.
+        Local checks send 0 bytes. Optional edge verification sends only the redacted preview below
+        and re-checks returned quotes against your original text.
       </p>
 
       {redaction.entities.length > 0 ? (
-        <table className="pii-table">
+        <table className="pii-table pii-table-mono">
           <thead>
             <tr>
               <th>Type</th>
-              <th>Detected value</th>
+              <th>Detected</th>
               <th>Sent as</th>
             </tr>
           </thead>
@@ -68,22 +67,24 @@ export function PiiConsentDialog({
           </tbody>
         </table>
       ) : (
-        <p className="card-meta">No phone, email, UPI, GSTIN, or tokenized URL detected.</p>
+        <p className="card-meta">
+          No email, phone, GSTIN, PAN, Aadhaar, IFSC, bank account, UPI, or tokenized URL detected.
+        </p>
       )}
 
-      <div className="card-meta">Payload preview sent to stateless edge proxy</div>
+      <div className="card-meta">Redacted payload</div>
       <div className="redacted-preview">{redaction.redactedText || '(Empty)'}</div>
 
       {!workerConfigured && (
         <div className="inline-error">
-          No cloud Worker URL is set in this build. Set VITE_CLOUD_WORKER_URL to enable live edge
-          checks. Local parsing remains fully functional.
+          VITE_CLOUD_WORKER_URL is unset. Local verification remains active.
         </div>
       )}
 
       <div className="modal-footer">
         <button type="button" className="btn" onClick={onClose}>
-          Stay Local
+          <LocalIcon />
+          Local
         </button>
         <button
           type="button"
@@ -91,7 +92,8 @@ export function PiiConsentDialog({
           onClick={onConfirmSend}
           disabled={!workerConfigured}
         >
-          Send Redacted Copy
+          <CloudUploadIcon />
+          Send Redacted
         </button>
       </div>
     </dialog>

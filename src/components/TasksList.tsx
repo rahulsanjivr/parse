@@ -1,20 +1,17 @@
 import { useState } from 'react';
 import { DeliverableItem } from '../types/brief';
+import { PlusIcon, TasksIcon, TrashIcon } from './Icons';
 
-interface DeliverablesChecklistProps {
+interface TasksListProps {
   items: DeliverableItem[];
   onToggle: (id: string) => void;
   onAdd: (text: string) => void;
   onRemove: (id: string) => void;
 }
 
-export function DeliverablesChecklist({
-  items,
-  onToggle,
-  onAdd,
-  onRemove,
-}: DeliverablesChecklistProps) {
+export function TasksList({ items, onToggle, onAdd, onRemove }: TasksListProps) {
   const [newText, setNewText] = useState('');
+  const confirmedCount = items.filter((i) => i.confirmed).length;
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,11 +24,11 @@ export function DeliverablesChecklist({
     <section className="section-block" aria-labelledby="checklist-heading">
       <div className="section-head">
         <h2 className="section-title" id="checklist-heading">
-          Deliverables Checklist
+          <TasksIcon />
+          Tasks
         </h2>
-        <span className="card-meta">
-          {items.filter((i) => i.confirmed).length} confirmed ·{' '}
-          {items.filter((i) => !i.confirmed).length} pending
+        <span className="card-meta tabular">
+          {confirmedCount}/{items.length}
         </span>
       </div>
 
@@ -59,11 +56,12 @@ export function DeliverablesChecklist({
               {item.userAdded && (
                 <button
                   type="button"
-                  className="btn btn-sm btn-quiet"
+                  className="icon-btn"
                   onClick={() => onRemove(item.id)}
                   aria-label={`Remove ${item.text}`}
+                  title={`Remove ${item.text}`}
                 >
-                  Remove
+                  <TrashIcon />
                 </button>
               )}
             </li>
@@ -81,10 +79,11 @@ export function DeliverablesChecklist({
           className="add-input"
           value={newText}
           onChange={(e) => setNewText(e.target.value)}
-          placeholder="Add a confirmed deliverable…"
+          placeholder="Add task…"
           autoComplete="off"
         />
         <button type="submit" className="btn">
+          <PlusIcon />
           Add
         </button>
       </form>

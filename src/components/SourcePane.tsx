@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
-import { BENCHMARK_SAMPLES } from '../data/samples';
-import { ExtractedItem } from '../types/brief';
+import { useEffect, useMemo, useRef } from 'react';
+import { UI_EXAMPLES } from '../data/samples';
 import { useHighlightSync } from '../hooks/useHighlightSync';
+import { ExtractedItem } from '../types/brief';
+import { EditIcon, ResetIcon, SourceIcon } from './Icons';
 
 interface SourcePaneProps {
   draftText: string;
@@ -13,7 +14,7 @@ interface SourcePaneProps {
   validationError: string | null;
   onDraftChange: (value: string) => void;
   onReviewSubmit: () => void;
-  onLoadSample: (text: string) => void;
+  onInsertExample: (text: string) => void;
   onEditToggle: (editing: boolean) => void;
   onSelectItem: (itemId: string) => void;
   onClear: () => void;
@@ -26,7 +27,11 @@ interface TextSlice {
   itemId?: string;
 }
 
-function buildFallbackSlices(text: string, items: ExtractedItem[], activeItemId: string | null): TextSlice[] {
+function buildFallbackSlices(
+  text: string,
+  items: ExtractedItem[],
+  activeItemId: string | null,
+): TextSlice[] {
   const spans = items
     .filter((i) => i.startOffset !== null && i.endOffset !== null && i.status !== 'missing')
     .map((i) => ({
@@ -64,12 +69,14 @@ export function SourcePane({
   validationError,
   onDraftChange,
   onReviewSubmit,
-  onLoadSample,
+  onInsertExample,
   onEditToggle,
   onSelectItem,
   onClear,
   auditContainerRef,
 }: SourcePaneProps) {
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
   const { cssHighlightSupported, resolveItemAtPoint } = useHighlightSync(
     auditContainerRef,
     normalizedText,
@@ -78,35 +85,61 @@ export function SourcePane({
     !isEditing && hasReview,
   );
 
+  useEffect(() => {
+    if (isEditing && hasReview) {
+      textareaRef.current?.focus();
+    }
+  }, [isEditing, hasReview]);
+
   const fallbackSlices = useMemo(() => {
     if (cssHighlightSupported || isEditing || !hasReview) return [];
     return buildFallbackSlices(normalizedText, items, activeItemId);
   }, [cssHighlightSupported, isEditing, hasReview, normalizedText, items, activeItemId]);
 
-  const handleAuditClick = (e: React.MouseEvent<HTMLPreElement>) => {
+  const handleAuditWrapClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const selection = window.getSelection();
     if (selection && selection.toString().length > 0) return;
-    if (!cssHighlightSupported) return;
+    if (!cssHighlightSupported) {
+      const target = e.target as HTMLElement;
+      if (target.closest('[data-item-id]')) return;
+      onEditToggle(true);
+      return;
+    }
     const hit = resolveItemAtPoint(e.clientX, e.clientY);
-    if (hit) onSelectItem(hit.id);
+    if (hit) {
+      onSelectItem(hit.id);
+      return;
+    }
+    onEditToggle(true);
   };
-
-  const quickSamples = BENCHMARK_SAMPLES.slice(0, 5);
 
   return (
     <section className="section-block" aria-labelledby="source-heading">
       <div className="section-head">
         <h1 className="section-title" id="source-heading">
-          {isEditing || !hasReview ? 'Project Request' : 'Original Request'}
+          <SourceIcon />
+          Source
         </h1>
         <div className="section-actions">
           {hasReview && !isEditing && (
             <>
-              <button type="button" className="btn btn-sm" onClick={() => onEditToggle(true)}>
-                Edit Message
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => onEditToggle(true)}
+                aria-label="Edit"
+                title="Edit"
+              >
+                <EditIcon />
               </button>
-              <button type="button" className="btn btn-sm btn-quiet" onClick={onClear}>
-                New Request
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={onClear}
+                aria-label="Reset"
+                title="Reset"
+              >
+                <ResetIcon />
               </button>
             </>
           )}
@@ -125,6 +158,7 @@ export function SourcePane({
               Paste a client project request from WhatsApp, Slack, or email
             </label>
             <textarea
+              ref={textareaRef}
               id="project-request-input"
               name="projectRequest"
               className="source-textarea"
@@ -136,32 +170,54 @@ export function SourcePane({
                   onReviewSubmit();
                 }
               }}
-              placeholder="Paste a client WhatsApp message, email, or chat thread…"
+              placeholder="Paste source text…"
               autoComplete="off"
               maxLength={24000}
             />
             <div className="source-footer">
-              <span className="char-hint">{draftText.length.toLocaleString('en-US')} / 24,000 chars</span>
+              <div className="source-footer-left">
+                <div className="example-row" role="group" aria-label="Examples">
+                  <span className="card-meta">Examples</span>
+                  {UI_EXAMPLES.map((ex) => (
+                    <button
+                      key={ex.id}
+                      type="button"
+                      className="sample-btn"
+                      onClick={() => {
+                        onInsertExample(ex.text);
+                        window.requestAnimationFrame(() => textareaRef.current?.focus());
+                      }}
+                    >
+                      {ex.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div className="section-actions">
+                <span className="char-hint">{draftText.length.toLocaleString('en-US')} / 24,000</span>
                 <button
                   type="button"
                   className="btn btn-primary"
                   onClick={onReviewSubmit}
                   data-testid="review-submit"
                 >
-                  Review Brief
+                  Review
                 </button>
               </div>
             </div>
           </>
         ) : (
           <>
-            <div className="source-audit-wrap">
+            <div
+              className="source-audit-wrap"
+              data-testid="source-audit-wrap"
+              onClick={handleAuditWrapClick}
+              onDoubleClick={() => onEditToggle(true)}
+            >
               {cssHighlightSupported ? (
                 <pre
                   ref={auditContainerRef}
                   className="source-text"
-                  onClick={handleAuditClick}
                   data-testid="source-audit-text"
                 >
                   {normalizedText}
@@ -176,10 +232,13 @@ export function SourcePane({
                         tabIndex={0}
                         data-item-id={s.itemId}
                         className={`span-${s.status}`}
-                        onClick={() => onSelectItem(s.itemId!)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
+                        onClick={(ev) => {
+                          ev.stopPropagation();
+                          onSelectItem(s.itemId!);
+                        }}
+                        onKeyDown={(ev) => {
+                          if (ev.key === 'Enter' || ev.key === ' ') {
+                            ev.preventDefault();
                             onSelectItem(s.itemId!);
                           }
                         }}
@@ -194,9 +253,22 @@ export function SourcePane({
               )}
             </div>
             <div className="legend-row">
-              <span className="legend-confirmed">Confirmed quote</span>
-              <span className="legend-unclear">Unclear phrasing</span>
-              <span className="char-hint">Click any underlined phrase to jump to its card</span>
+              <div className="legend-items">
+                <span className="legend-confirmed">Confirmed</span>
+                <span className="legend-unclear">Unclear</span>
+              </div>
+              <div className="example-row" role="group" aria-label="Examples">
+                {UI_EXAMPLES.map((ex) => (
+                  <button
+                    key={ex.id}
+                    type="button"
+                    className="sample-btn"
+                    onClick={() => onInsertExample(ex.text)}
+                  >
+                    {ex.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </>
         )}
@@ -207,39 +279,6 @@ export function SourcePane({
           {validationError}
         </div>
       )}
-
-      <div className="section-block">
-        <div className="section-head">
-          <span className="card-meta">Try a sample request</span>
-        </div>
-        <div className="sample-strip">
-          {quickSamples.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className="sample-btn"
-              onClick={() => onLoadSample(s.text)}
-            >
-              {s.shortTitle}
-            </button>
-          ))}
-        </div>
-        <details className="samples-details">
-          <summary className="samples-summary">All 11 samples</summary>
-          <div className="sample-strip">
-            {BENCHMARK_SAMPLES.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                className="sample-btn"
-                onClick={() => onLoadSample(s.text)}
-              >
-                {s.id} · {s.shortTitle}
-              </button>
-            ))}
-          </div>
-        </details>
-      </div>
     </section>
   );
 }
